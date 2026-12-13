@@ -1332,6 +1332,527 @@ const CHAPTER_IMAGES = {
   'w16': 'images/ch9-presentation.jpg'
 };
 
+/* ==========================================================================
+   Prioritized 5-Step Chapter Modules (Video, Game, Worksheet, Mini-Quiz)
+   For ALL 9 Chapters (TH & EN)
+   ========================================================================== */
+const CHAPTER_MODULES = {
+  'w1-2': {
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 1: นักสืบ Software Failure',
+        prompt: 'เหตุการณ์จรวด Ariane 5 ระเบิดหลังปล่อยเพียง 37 วินาที เกิดจากสาเหตุหลักข้อใดทางวิศวกรรมซอฟต์แวร์?',
+        opts: ['อินเทอร์เน็ตล่มระหว่างปล่อยจรวด', 'นำโค้ดเดิมมาใช้โดยไม่ทดสอบซ้ำจนเกิด Integer Overflow (64-bit → 16-bit)', 'แบตเตอรี่จรวดหมดกลางอากาศ', 'ลืมติดตั้งระบบปฏิบัติการ'],
+        ans: 1,
+        exp: 'ถูกต้อง! การนำโค้ดจาก Ariane 4 มาใช้ซ้ำใน Ariane 5 โดยไม่ทวนสอบข้อกำหนดใหม่ ทำให้เกิด Integer Overflow'
+      },
+      en: {
+        badge: '🎮 Ch.1 Game: Software Failure Detective',
+        prompt: 'What was the primary software engineering root cause of the Ariane 5 Flight 501 explosion?',
+        opts: ['Internet outage during launch', 'Unvalidated legacy code reuse causing 64-bit to 16-bit Integer Overflow', 'Low rocket battery', 'Missing OS installation'],
+        ans: 1,
+        exp: 'Correct! Reusing Ariane 4 code without re-validating against Ariane 5 flight parameters caused an uncaught Integer Overflow.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 1: วิเคราะห์กรณีศึกษา Software Failure & เปรียบเทียบ AI',
+        steps: [
+          'เลือกกรณีศึกษาความล้มเหลวของซอฟต์แวร์จริง 1 เหตุการณ์ (เช่น Ariane 5, Therac-25 หรือ CrowdStrike)',
+          'วิเคราะห์สาเหตุหลัก (Root Cause) และบทเรียนด้าน Process / Methods / Tools ด้วยตนเองก่อน',
+          'นำโจทย์ไปถาม ChatGPT หรือ Claude แล้วเปรียบเทียบจุดที่ AI วิเคราะห์ตรง/ต่างจากตนเอง',
+          'สรุปเป็นรายงานสั้น 1 หน้า ส่งใน Google Classroom'
+        ],
+        prompt: 'ช่วยวิเคราะห์กรณีศึกษาความล้มเหลวของซอฟต์แวร์ Ariane 5 Flight 501 โดยแยกสาเหตุตามกรอบ SE Framework (Process, Methods, Tools) พร้อมสรุปบทเรียนด้านจริยธรรมวิศวกรรมซอฟต์แวร์ 3 ข้อ'
+      },
+      en: {
+        title: '📋 Worksheet 1: Software Failure Case Study & AI Comparison',
+        steps: [
+          'Select 1 real-world Software Failure case (e.g., Ariane 5, Therac-25, or CrowdStrike).',
+          'Independently analyze Root Causes and lessons across Process, Methods, and Tools.',
+          'Prompt ChatGPT or Claude on the same case and critically compare AI outputs vs. your own.',
+          'Submit your 1-page comparison summary on Google Classroom.'
+        ],
+        prompt: 'Analyze the Ariane 5 Flight 501 software failure using the SE Framework (Process, Methods, Tools) and summarize 3 key software engineering ethics lessons.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'ชั้นฐานราก (Bedrock) ที่รองรับ Process, Methods และ Tools ใน SE Framework คือข้อใด?', opts: ['A Quality Focus (การมุ่งเน้นคุณภาพ)', 'Hardware Speed', 'Marketing Plan', 'Social Media'], ans: 0, exp: 'SE Framework วางอยู่บนฐานรากของการมุ่งเน้นคุณภาพ (A Quality Focus)' },
+        { q: 'จริยธรรมวิศวกรรมซอฟต์แวร์ให้ความสำคัญกับเรื่องใดมากที่สุด?', opts: ['เขียนโค้ดให้สั้นที่สุดเสมอ', 'ความปลอดภัย ประโยชน์สาธารณะ และความรับผิดชอบต่อผู้ใช้', 'ซ่อนบั๊กไว้ไม่ให้ลูกค้าเห็น', 'ไม่ใช้เครื่องมือใด ๆ'], ans: 1, exp: 'วิศวกรซอฟต์แวร์ต้องยึดถือความปลอดภัยและประโยชน์สาธารณะ (Public Interest) เป็นสำคัญ' }
+      ],
+      en: [
+        { q: 'What is the bedrock layer supporting Process, Methods, and Tools in the SE Framework?', opts: ['A Quality Focus', 'Hardware Speed', 'Marketing Plan', 'Social Media'], ans: 0, exp: 'The SE Framework rests upon a commitment to quality (A Quality Focus).' },
+        { q: 'What is the highest priority in Software Engineering Ethics?', opts: ['Shortest code possible', 'Public safety, welfare, and professional accountability', 'Hiding software defects', 'Avoiding modern tools'], ans: 1, exp: 'Software engineers must act consistently with the public interest and user safety.' }
+      ]
+    }
+  },
+
+  'w3-4': {
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 2: Agile Sprint Master',
+        prompt: 'ทีมของคุณมี User Story ที่ซับซ้อนและยังไม่ชัดเจนเรื่อง API ภายนอก ควรให้คะแนน Story Point แบบใดใน Planning Poker?',
+        opts: ['1 คะแนน (ง่ายมาก)', '2 คะแนน (ทำเสร็จใน 1 ชม.)', '8 หรือ 13 คะแนน (ซับซ้อน/มีความเสี่ยงสูง ควรแตกงานย่อย)', '0 คะแนน (ไม่ต้องทำ)'],
+        ans: 2,
+        exp: 'เยี่ยมมาก! งานที่ซับซ้อนและมีความไม่แน่นอนสูงจะได้ Story Point สูง (8–13) เพื่อเป็นสัญญาณให้ทีมแตก Story เป็นงานย่อย'
+      },
+      en: {
+        badge: '🎮 Ch.2 Game: Agile Sprint Master',
+        prompt: 'Your team has a complex User Story with uncertain third-party API behavior. What Story Point estimate fits best?',
+        opts: ['1 point (trivial)', '2 points (very easy)', '8 or 13 points (high complexity/risk — consider splitting)', '0 points'],
+        ans: 2,
+        exp: 'Great! High Fibonacci points (8–13) signal complexity and risk, prompting the team to break the story down.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 2: วางแผน Sprint Backlog & Burndown Chart ใน Jira/Trello',
+        steps: [
+          'สร้างโปรเจกต์ Scrum ใน Jira (หรือ Kanban Board ใน Trello) สำหรับโครงงานกลุ่ม',
+          'เขียน User Stories อย่างน้อย 6 รายการ พร้อมประเมิน Story Points ด้วย Planning Poker',
+          'จัดลำดับความสำคัญเข้า Sprint Backlog (Sprint 1 — 2 สัปดาห์)',
+          'จำลองการอัปเดตสถานะงานเพื่อดู Burndown Chart แล้วแนบลิงก์บอร์ดส่งใน Google Classroom'
+        ],
+        prompt: ''
+      },
+      en: {
+        title: '📋 Worksheet 2: Sprint Backlog & Burndown Chart in Jira/Trello',
+        steps: [
+          'Create a Scrum project in Jira (or Kanban Board in Trello) for your team project.',
+          'Write at least 6 User Stories and estimate Story Points via Planning Poker.',
+          'Prioritize items into Sprint Backlog (Sprint 1 — 2 weeks).',
+          'Update task progress to inspect the Burndown Chart and submit your board link on Google Classroom.'
+        ],
+        prompt: ''
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'ถ้าเส้นกราฟจริงใน Burndown Chart อยู่ "สูงกว่า" เส้นแนวทาง (Guideline) ตลอดสัปดาห์ แปลว่าอะไร?', opts: ['งานเสร็จเร็วกว่ากำหนด', 'งานคืบหน้าช้ากว่าแผน อาจไม่ทันจบ Sprint', 'ไม่ต้องทำ Daily Scrum', 'Story Point เป็นศูนย์'], ans: 1, exp: 'เส้นจริงอยู่สูงกว่าเส้น Guideline แปลว่ายังมีงานเหลือมากกว่าที่วางแผนไว้ ต้องรีบปรับแผนหรือลดอุปสรรค' },
+        { q: 'ข้อใดคือหน้าที่หลักของ Risk Management ในโครงการซอฟต์แวร์?', opts: ['ระบุ ประเมิน และวางแผนรับมือความเสี่ยงล่วงหน้า', 'รอให้ระบบล่มก่อนแล้วค่อยแก้', 'ตัดขั้นตอนการทดสอบออก', 'เพิ่มจำนวนฟีเจอร์เรื่อย ๆ'], ans: 0, exp: 'การบริหารความเสี่ยงช่วยลดโอกาสและผลกระทบก่อนที่ปัญหาจะเกิดขึ้นจริง' }
+      ],
+      en: [
+        { q: 'If the actual line on a Sprint Burndown Chart stays ABOVE the ideal guideline, what does it indicate?', opts: ['Ahead of schedule', 'Behind schedule — more work remains than planned', 'Sprint is finished', 'Zero technical debt'], ans: 1, exp: 'Being above the guideline means remaining effort is higher than planned, signaling a risk of missing the Sprint goal.' },
+        { q: 'What is the core purpose of Software Risk Management?', opts: ['Proactively identify, assess, and mitigate risks', 'Wait for failures in production', 'Skip testing phases', 'Add unplanned scope'], ans: 0, exp: 'Risk management identifies and mitigates threats before they derail the project.' }
+      ]
+    }
+  },
+
+  'w5-6': {
+    videos: [
+      {
+        tool: 'SOLID • Clean Code',
+        vid: 'WBPxN2C_PNg',
+        th: { title: 'สรุปหลักการออกแบบ SOLID ทั้ง 5 ข้อใน 5 นาที', desc: 'ทำความเข้าใจ SRP, OCP, LSP, ISP และ DIP ด้วยภาพตัวอย่างเข้าใจง่าย ก่อนลงมือตรวจโค้ดใน Lab บทที่ 3' },
+        en: { title: 'SOLID Principles Explained in 5 Minutes', desc: 'Clear visual breakdown of SRP, OCP, LSP, ISP, and DIP before auditing sample code in Chapter 3 Lab.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 3: SOLID Code Clinic',
+        prompt: 'คลาส `OrderManager` ทำทั้งคำนวณราคา, บันทึกลงฐานข้อมูล, ส่งอีเมล และพิมพ์ใบเสร็จ PDF คลาสนี้ละเมิดหลักการ SOLID ข้อใดมากที่สุด?',
+        opts: ['S — Single Responsibility Principle (SRP)', 'L — Liskov Substitution Principle', 'I — Interface Segregation Principle', 'D — Dependency Inversion Principle'],
+        ans: 0,
+        exp: 'แม่นมาก! คลาสเดียวรับผิดชอบหลายหน้าที่เกินไป ละเมิด SRP ควรแยกเป็น OrderCalculator, OrderRepository, EmailService และ InvoicePrinter'
+      },
+      en: {
+        badge: '🎮 Ch.3 Game: SOLID Code Clinic',
+        prompt: 'A single `OrderManager` class calculates totals, writes to SQL, sends emails, and exports PDFs. Which SOLID principle is violated?',
+        opts: ['S — Single Responsibility Principle (SRP)', 'L — Liskov Substitution Principle', 'I — Interface Segregation Principle', 'D — Dependency Inversion Principle'],
+        ans: 0,
+        exp: 'Spot on! Having multiple unrelated responsibilities violates SRP; split it into cohesive single-purpose classes.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 3: ตรวจหาการละเมิด SOLID ด้วยตนเอง + AI + SonarQube',
+        steps: [
+          'เปิดโค้ดตัวอย่างที่อาจารย์มอบหมาย แล้วระบุจุดที่ละเมิด SOLID และจุดที่ Coupling สูงด้วยตนเอง',
+          'ใช้ GitHub Copilot Chat หรือ ChatGPT วิเคราะห์โค้ดเดียวกันและเสนอโค้ดที่ปรับปรุงแล้ว',
+          'เปรียบเทียบผลจาก AI กับการวิเคราะห์ตนเองและผลจาก SonarQube พร้อมวาดแผนภาพโครงสร้างใหม่ใน draw.io',
+          'ส่งไฟล์รายงานเปรียบเทียบและโค้ดใหม่ใน Google Classroom'
+        ],
+        prompt: 'ช่วยวิเคราะห์โค้ดต่อไปนี้ว่าละเมิดหลักการ SOLID ข้อใดบ้าง อธิบายเหตุผลทีละข้อ และเสนอโค้ดที่ปรับปรุงให้มี High Cohesion และ Low Coupling'
+      },
+      en: {
+        title: '📋 Worksheet 3: SOLID Audit with Self-Review, AI & SonarQube',
+        steps: [
+          'Inspect the sample code independently to spot SOLID violations and tight coupling.',
+          'Prompt GitHub Copilot Chat or ChatGPT to audit the same code and propose improvements.',
+          'Compare AI results with your review and SonarQube findings, and diagram the improved structure in draw.io.',
+          'Submit your comparison report and refactored code on Google Classroom.'
+        ],
+        prompt: 'Analyze the following code for SOLID principle violations, explain each issue clearly, and propose a refactored version with High Cohesion and Low Coupling.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'โครงสร้างซอฟต์แวร์ที่ดีควรมีลักษณะการเกาะกลุ่มและการพึ่งพาอย่างไร?', opts: ['Low Cohesion, High Coupling', 'High Cohesion, Low Coupling', 'Low Cohesion, Low Coupling', 'High Cohesion, High Coupling'], ans: 1, exp: 'ซอฟต์แวร์ที่ดีควรมี High Cohesion (ภายในโมดูลทำงานสอดคล้องกัน) และ Low Coupling (พึ่งพาโมดูลอื่นน้อย)' },
+        { q: 'Open/Closed Principle (OCP) แนะนำการเพิ่มฟีเจอร์ใหม่อย่างไร?', opts: ['เปิดรับการขยาย (Extension) โดยไม่ต้องแก้โค้ดเดิมที่เสถียรแล้ว', 'ลบโค้ดเดิมทิ้งทั้งหมด', 'เขียนทุกอย่างไว้ในฟังก์ชัน main()', 'ห้ามสร้างคลาสเพิ่ม'], ans: 0, exp: 'OCP ช่วยลดโอกาสเกิดบั๊กในโค้ดเดิมเมื่อต้องเพิ่มความสามารถใหม่' }
+      ],
+      en: [
+        { q: 'What combination characterizes a well-designed modular software architecture?', opts: ['Low Cohesion, High Coupling', 'High Cohesion, Low Coupling', 'Low Cohesion, Low Coupling', 'High Cohesion, High Coupling'], ans: 1, exp: 'High Cohesion and Low Coupling make modules easier to maintain, test, and reuse.' },
+        { q: 'How does the Open/Closed Principle (OCP) guide adding new features?', opts: ['Open for extension, closed for modifying existing stable code', 'Rewrite all existing code', 'Put all logic in one function', 'Avoid abstractions'], ans: 0, exp: 'OCP minimizes regressions by extending behavior via interfaces/polymorphism rather than editing tested code.' }
+      ]
+    }
+  },
+
+  'w7-8': {
+    videos: [
+      {
+        tool: 'Design Patterns • UML',
+        vid: 'tv-_1er1mWI',
+        th: { title: 'สรุป 10 Design Patterns ยอดนิยมใน 10 นาที (Fireship)', desc: 'เห็นภาพรวม Creational, Structural และ Behavioral Patterns เช่น Singleton, Factory, Observer และ Strategy' },
+        en: { title: '10 Design Patterns Explained in 10 Minutes (Fireship)', desc: 'Fast-paced visual overview of Creational, Structural, and Behavioral patterns with practical examples.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 4: Design Pattern Detective',
+        prompt: 'ระบบแจ้งเตือนข่าวสารต้องการให้เมื่อมีประกาศใหม่ ผู้สมัครรับข่าวสารทุกคนได้รับแจ้งเตือนอัตโนมัติ ควรเลือกใช้ Pattern ใด?',
+        opts: ['Singleton Pattern', 'Observer Pattern (Behavioral)', 'Adapter Pattern', 'God Object (Anti-Pattern)'],
+        ans: 1,
+        exp: 'ถูกต้อง! Observer Pattern ออกแบบมาเพื่อความสัมพันธ์แบบ 1-to-many เมื่อ Subject เปลี่ยนแปลง Observers ทุกตัวจะได้รับแจ้งเตือนทันที'
+      },
+      en: {
+        badge: '🎮 Ch.4 Game: Design Pattern Detective',
+        prompt: 'When a new announcement is posted, all subscribed students should be notified automatically. Which pattern fits best?',
+        opts: ['Singleton Pattern', 'Observer Pattern (Behavioral)', 'Adapter Pattern', 'God Object (Anti-Pattern)'],
+        ans: 1,
+        exp: 'Correct! The Observer Pattern defines a one-to-many dependency so all subscribers are notified automatically.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 4: เลือก Design Pattern & วาด Class Diagram ด้วย draw.io',
+        steps: [
+          'อ่านโจทย์สถานการณ์ปัญหา แล้วอธิบายโจทย์ให้ AI แนะนำ Design Pattern ที่เหมาะสม',
+          'ให้ AI ร่าง Class Diagram เบื้องต้น แล้วนำมาตรวจสอบความถูกต้องด้วยตนเอง',
+          'ปรับปรุงและวาด Class Diagram ฉบับสมบูรณ์ด้วย draw.io พร้อมระบุความสัมพันธ์ให้ถูกต้อง',
+          'เขียนบทวิจารณ์ 3 ข้อว่า AI แนะนำถูก/พลาดตรงจุดใด และส่งใน Google Classroom'
+        ],
+        prompt: 'จากโจทย์ระบบชำระเงินที่รองรับทั้ง PromptPay, บัตรเครดิต และ Mobile Banking ควรใช้ Design Pattern ใด พร้อมอธิบายเหตุผลและโครงสร้าง Class Diagram'
+      },
+      en: {
+        title: '📋 Worksheet 4: Design Pattern Selection & UML Class Diagram',
+        steps: [
+          'Prompt AI with the assigned scenario to recommend an appropriate Design Pattern.',
+          'Have AI draft an initial Class Diagram, then verify relationships and design soundness yourself.',
+          'Refine and draw the final UML Class Diagram in draw.io.',
+          'Write 3 critique points on AI accuracy and submit on Google Classroom.'
+        ],
+        prompt: 'For a payment system supporting PromptPay, Credit Card, and Mobile Banking, which Design Pattern is most appropriate? Explain why and outline the Class Diagram.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'Adapter Pattern จัดอยู่ใน Design Pattern กลุ่มใด?', opts: ['Creational Patterns', 'Structural Patterns', 'Behavioral Patterns', 'Anti-Patterns'], ans: 1, exp: 'Adapter Pattern อยู่ในกลุ่ม Structural Patterns ใช้เชื่อมต่ออินเทอร์เฟซที่เข้ากันไม่ได้ให้ทำงานร่วมกันได้' },
+        { q: 'ข้อใดเป็นตัวอย่างของ Anti-Pattern ที่ควรหลีกเลี่ยง?', opts: ['Strategy Pattern', 'Factory Method', 'God Object / Spaghetti Code', 'Observer Pattern'], ans: 2, exp: 'God Object (คลาสเดียวทำทุกอย่าง) และ Spaghetti Code เป็น Anti-Pattern ที่ทำให้ระบบดูแลรักษายากมาก' }
+      ],
+      en: [
+        { q: 'Which category does the Adapter Pattern belong to?', opts: ['Creational Patterns', 'Structural Patterns', 'Behavioral Patterns', 'Anti-Patterns'], ans: 1, exp: 'Adapter is a Structural Pattern that allows incompatible interfaces to collaborate.' },
+        { q: 'Which of the following is an Anti-Pattern to avoid?', opts: ['Strategy Pattern', 'Factory Method', 'God Object / Spaghetti Code', 'Observer Pattern'], ans: 2, exp: 'God Object and Spaghetti Code are classic Anti-Patterns that severely hurt maintainability.' }
+      ]
+    }
+  },
+
+  'w10-11': {
+    videos: [
+      {
+        tool: 'Postman • API Testing',
+        vid: 'VywxIQ2ZXw4',
+        th: { title: 'คอร์สเริ่มต้นทดสอบ API ด้วย Postman (freeCodeCamp)', desc: 'เรียนรู้การส่ง Request (GET/POST/PUT/DELETE), ตรวจ Status Code และสร้าง Test Scripts ใน Postman' },
+        en: { title: 'Postman Beginner\'s Course — API Testing (freeCodeCamp)', desc: 'Hands-on guide covering HTTP requests, collections, status checks, and automated API tests.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 5: QA Bug Hunter',
+        prompt: 'ช่องกรอกอายุรับค่าได้ 18–60 ปี ถ้าใช้เทคนิค Boundary Value Analysis (BVA) ควรเลือกทดสอบค่าขอบเขตชุดใด?',
+        opts: ['25, 30, 40', '17, 18, 60, 61', '100, 200, 300', 'ทดสอบแค่เลข 35 ค่าเดียว'],
+        ans: 1,
+        exp: 'ยอดเยี่ยม! Boundary Value Analysis เน้นทดสอบค่าที่ขอบพอดี (18, 60) และค่าที่เกิน/ต่ำกว่าขอบเล็กน้อย (17, 61) เพราะบั๊กมักซ่อนอยู่ตรงขอบเขต'
+      },
+      en: {
+        badge: '🎮 Ch.5 Game: QA Bug Hunter',
+        prompt: 'An age field accepts 18–60. Using Boundary Value Analysis (BVA), which test values should you prioritize?',
+        opts: ['25, 30, 40', '17, 18, 60, 61', '100, 200, 300', 'Only 35'],
+        ans: 1,
+        exp: 'Awesome! BVA targets exact boundaries (18, 60) and immediate off-by-one neighbors (17, 61) where defects cluster.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 5: ออกแบบ Test Case + ทดสอบ API ด้วย Postman',
+        steps: [
+          'ป้อน Requirements ของระบบให้ AI ช่วยร่าง Test Case (ทั้ง Normal Case และ Edge Case)',
+          'ตรวจสอบความครอบคลุม ปรับปรุง Test Case และจัดทำ Test Plan ให้ครบถ้วน',
+          'เปิด Postman สร้าง Collection ทดสอบ API (GET, POST, Error 400/404) พร้อมจับภาพผลลัพธ์',
+          'ส่งตาราง Test Case, Test Plan และไฟล์ Export Collection ใน Google Classroom'
+        ],
+        prompt: 'จาก Requirement "ระบบลงทะเบียนเรียนออนไลน์ที่ตรวจสอบหน่วยกิตสูงสุด 22 หน่วยกิต" ช่วยสร้างตาราง Test Case โดยใช้เทคนิค Equivalence Partitioning และ Boundary Value Analysis'
+      },
+      en: {
+        title: '📋 Worksheet 5: Test Case Design & Postman API Testing',
+        steps: [
+          'Feed system requirements to AI to draft initial Test Cases (normal & edge cases).',
+          'Review coverage, refine the Test Cases, and assemble a concise Test Plan.',
+          'Run API requests (GET, POST, 400/404 checks) in Postman and capture test results.',
+          'Submit your Test Plan and Postman Collection export on Google Classroom.'
+        ],
+        prompt: 'Given the requirement "Online course registration enforcing a maximum of 22 credits", generate a Test Case table using Equivalence Partitioning and Boundary Value Analysis.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'การทดสอบระดับใดที่ทดสอบการทำงานของฟังก์ชันหรือเมธอดย่อยทีละหน่วย?', opts: ['Unit Testing', 'System Testing', 'Acceptance Testing (UAT)', 'Deployment'], ans: 0, exp: 'Unit Testing เป็นระดับฐานล่างสุดที่ทดสอบหน่วยโค้ดย่อยที่สุดอย่างรวดเร็ว' },
+        { q: 'Black-Box Testing แตกต่างจาก White-Box Testing อย่างไร?', opts: ['Black-Box ทดสอบจาก Input/Output ตาม Requirements โดยไม่ดูโค้ดภายใน', 'Black-Box ต้องอ่านซอร์สโค้ดทุกบรรทัด', 'ทั้งสองแบบเหมือนกันทุกประการ', 'Black-Box ใช้เฉพาะทดสอบฮาร์ดแวร์'], ans: 0, exp: 'Black-Box เน้นพฤติกรรมตามสเปก ส่วน White-Box เน้นโครงสร้างและเส้นทางในซอร์สโค้ด' }
+      ],
+      en: [
+        { q: 'Which testing level verifies individual functions or methods in isolation?', opts: ['Unit Testing', 'System Testing', 'Acceptance Testing (UAT)', 'Deployment'], ans: 0, exp: 'Unit Testing forms the base of the test pyramid, verifying smallest code units.' },
+        { q: 'How does Black-Box Testing differ from White-Box Testing?', opts: ['Black-Box tests inputs/outputs against requirements without inspecting internal code', 'Black-Box requires reading every line of source code', 'They are identical', 'Black-Box is only for hardware'], ans: 0, exp: 'Black-Box focuses on external specification behavior, whereas White-Box inspects internal code paths.' }
+      ]
+    }
+  },
+
+  'w12-13': {
+    videos: [
+      {
+        tool: 'SonarQube • SQA',
+        vid: '16zCTx6FC7k',
+        th: { title: 'การใช้งาน SonarQube สำหรับวิเคราะห์โค้ดแบบสถิต (Static Analysis)', desc: 'สาธิตการตรวจหา Bugs, Vulnerabilities, Code Smells และอ่านค่าคุณภาพบน SonarQube Dashboard' },
+        en: { title: 'How to Use SonarQube — Code Quality & Static Analysis', desc: 'Step-by-step walkthrough inspecting Bugs, Vulnerabilities, Code Smells, and Quality Gates.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 6: ISO/IEC 25010 Quality Inspector',
+        prompt: 'เว็บไซต์รายวิชาโหลดหน้าเว็บเสร็จภายใน 0.8 วินาที และรองรับนักศึกษาเข้าพร้อมกัน 500 คนได้ดี คุณสมบัตินี้ตรงกับด้านใดของ ISO/IEC 25010?',
+        opts: ['Performance Efficiency (ประสิทธิภาพ)', 'Portability (ความสามารถในการพกพา)', 'Compatibility (ความเข้ากันได้)', 'Security (ความปลอดภัย)'],
+        ans: 0,
+        exp: 'ถูกต้อง! เวลาตอบสนอง (Time Behaviour) และการใช้ทรัพยากรจัดอยู่ในด้าน Performance Efficiency ของ ISO/IEC 25010'
+      },
+      en: {
+        badge: '🎮 Ch.6 Game: ISO/IEC 25010 Quality Inspector',
+        prompt: 'A course portal loads in 0.8s and smoothly serves 500 concurrent students. Which ISO/IEC 25010 characteristic is this?',
+        opts: ['Performance Efficiency', 'Portability', 'Compatibility', 'Security'],
+        ans: 0,
+        exp: 'Correct! Response time and resource utilization fall under Performance Efficiency in ISO/IEC 25010.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 6: ประเมินคุณภาพด้วย ISO/IEC 25010 Checklist + SonarQube',
+        steps: [
+          'เลือกซอฟต์แวร์หรือโปรเจกต์กลุ่ม 1 ระบบ แล้วประเมินตาม ISO/IEC 25010 Checklist (8 ด้าน)',
+          'ทำการ Code Review ร่วมกับเพื่อนในทีมเพื่อตรวจหาจุดเสี่ยงและ Code Smells',
+          'ทดลองสแกนโค้ดด้วย SonarQube และบันทึกค่า Bugs, Vulnerabilities และ Maintainability Rating',
+          'สรุปข้อเสนอแนะปรับปรุงคุณภาพและส่งใน Google Classroom'
+        ],
+        prompt: ''
+      },
+      en: {
+        title: '📋 Worksheet 6: ISO/IEC 25010 Quality Audit & SonarQube Scan',
+        steps: [
+          'Evaluate your team project against the 8-characteristic ISO/IEC 25010 Checklist.',
+          'Conduct a peer Code Review to identify defects and maintainability issues.',
+          'Scan the repository with SonarQube and log Bugs, Vulnerabilities, and Code Smells.',
+          'Submit your SQA Evaluation Report on Google Classroom.'
+        ],
+        prompt: ''
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'Static Code Analysis (การวิเคราะห์โค้ดแบบสถิต) มีลักษณะเด่นอย่างไร?', opts: ['ตรวจหาบั๊กและช่องโหว่จากซอร์สโค้ดโดย "ไม่ต้องรันโปรแกรมจริง"', 'ต้องให้ผู้ใช้จริงคลิกทดสอบทุกหน้า', 'ใช้ได้เฉพาะหลัง Deploy ขึ้นเซิร์ฟเวอร์แล้ว', 'ทำหน้าที่ออกแบบกราฟิก'], ans: 0, exp: 'Static Analysis (เช่น SonarQube) วิเคราะห์โค้ดได้ตั้งแต่ก่อนรันโปรแกรม ช่วยเจอปัญหาได้เร็วมาก' },
+        { q: 'ข้อใดไม่ใช่คุณลักษณะคุณภาพในมาตรฐาน ISO/IEC 25010?', opts: ['Security', 'Maintainability', 'Usability', 'Social Media Likes'], ans: 3, exp: 'ISO/IEC 25010 ประกอบด้วย 8 ด้าน เช่น Functional Suitability, Reliability, Performance, Usability, Security, Compatibility, Maintainability และ Portability' }
+      ],
+      en: [
+        { q: 'What defines Static Code Analysis?', opts: ['Inspecting source code for bugs and smells WITHOUT executing the program', 'Manual clicking by end users', 'Only running after production release', 'Graphic design auditing'], ans: 0, exp: 'Static analysis tools like SonarQube inspect code directly before execution to catch defects early.' },
+        { q: 'Which of the following is NOT an ISO/IEC 25010 quality characteristic?', opts: ['Security', 'Maintainability', 'Usability', 'Social Media Likes'], ans: 3, exp: 'ISO/IEC 25010 covers 8 engineering quality attributes including Security, Maintainability, Usability, Reliability, etc.' }
+      ]
+    }
+  },
+
+  'w14': {
+    videos: [
+      {
+        tool: 'GitHub Actions • CI/CD',
+        vid: 'FbV57lDXEbY',
+        th: { title: 'เริ่มต้นสร้าง CI/CD Pipeline ด้วย GitHub Actions (YAML Workflow)', desc: 'เรียนรู้ Triggers, Jobs, Steps และ Runners เพื่อสร้าง Workflow ทดสอบและ Deploy อัตโนมัติ' },
+        en: { title: 'GitHub Actions — CI/CD, YAML, Triggers & Runners', desc: 'Beginner walkthrough of building automated CI/CD workflows in GitHub Actions.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 7: CI/CD Pipeline Builder',
+        prompt: 'ลำดับขั้นตอนมาตรฐานของ CI/CD Pipeline เมื่อนักพัฒนา Push โค้ดขึ้น GitHub ข้อใดเรียงได้ถูกต้องที่สุด?',
+        opts: ['Deploy → Code → Test → Build', 'Commit/Push → Build → Automated Test → Deploy', 'Test → Deploy → Commit → Build', 'Delete → Build → Commit'],
+        ans: 1,
+        exp: 'เป๊ะเลย! CI/CD ที่ปลอดภัยต้องเริ่มจาก Commit/Push → Build → Automated Test ให้ผ่านก่อน แล้วจึง Deploy'
+      },
+      en: {
+        badge: '🎮 Ch.7 Game: CI/CD Pipeline Builder',
+        prompt: 'What is the correct standard sequence of a CI/CD Pipeline triggered on a GitHub push?',
+        opts: ['Deploy → Code → Test → Build', 'Commit/Push → Build → Automated Test → Deploy', 'Test → Deploy → Commit → Build', 'Delete → Build → Commit'],
+        ans: 1,
+        exp: 'Spot on! Code is pushed, built, verified by automated tests, and only then deployed.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 7: สร้าง GitHub Actions CI/CD Workflow จริง + AI Debug',
+        steps: [
+          'ออกแบบแผนภาพ CI/CD Pipeline สำหรับโปรเจกต์ของกลุ่ม',
+          'ให้ AI ช่วยสร้างไฟล์ YAML Workflow (.github/workflows/ci.yml) สำหรับ GitHub Actions',
+          'ทดลอง Push และรัน Workflow จริงบน GitHub หากเกิด Error ให้วิเคราะห์และแก้ร่วมกับ AI',
+          'บันทึกตาราง "สิ่งที่ AI สร้างถูก / ผิด และสิ่งที่ต้องแก้เอง" ส่งใน Google Classroom'
+        ],
+        prompt: 'ช่วยสร้างไฟล์ GitHub Actions YAML Workflow ที่ทำงานอัตโนมัติเมื่อมีการ push ไปยัง branch main โดยรันขั้นตอน checkout, ตรวจสอบ syntax ของโค้ด และรายงานสถานะ'
+      },
+      en: {
+        title: '📋 Worksheet 7: Live GitHub Actions CI/CD Pipeline & AI Debugging',
+        steps: [
+          'Design a CI/CD Pipeline diagram for your team repository.',
+          'Prompt AI to generate a GitHub Actions YAML workflow (.github/workflows/ci.yml).',
+          'Push and run the live workflow on GitHub; debug any failures with AI assistance.',
+          'Log what AI generated accurately vs. what required manual fixes, and submit on Google Classroom.'
+        ],
+        prompt: 'Create a GitHub Actions YAML workflow triggered on push to the main branch that runs checkout, validates code syntax/tests, and reports build status.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'เป้าหมายหลักของ Continuous Integration (CI) คือข้อใด?', opts: ['รวมโค้ดของทีมบ่อย ๆ พร้อม Build และทดสอบอัตโนมัติเพื่อเจอบั๊กทันที', 'รวมโค้ดปีละ 1 ครั้ง', 'ไม่ต้องใช้ Git', 'Deploy โค้ดโดยไม่ทดสอบ'], ans: 0, exp: 'CI ช่วยให้ทีมตรวจพบ Integration Conflict และบั๊กได้เร็วตั้งแต่วันแรก' },
+        { q: 'วัฒนธรรม DevOps เน้นความร่วมมือระหว่างฝ่ายใด?', opts: ['ฝ่ายบัญชีกับฝ่ายบุคคล', 'ฝ่ายพัฒนา (Development) กับฝ่ายปฏิบัติการ (Operations)', 'ฝ่ายขายกับลูกค้าเท่านั้น', 'ไม่เน้นการทำงานร่วมกัน'], ans: 1, exp: 'DevOps ผสานการทำงานระหว่าง Dev และ Ops เพื่อส่งมอบซอฟต์แวร์ได้เร็วและเสถียรขึ้น' }
+      ],
+      en: [
+        { q: 'What is the primary goal of Continuous Integration (CI)?', opts: ['Frequently merge code with automated builds & tests to catch bugs early', 'Merge code once a year', 'Avoid version control', 'Deploy without testing'], ans: 0, exp: 'CI detects integration conflicts and regressions immediately on every commit.' },
+        { q: 'Which two teams does DevOps culture unify?', opts: ['Accounting & HR', 'Development & Operations', 'Sales & Marketing', 'None'], ans: 1, exp: 'DevOps bridges Development and Operations for faster, more reliable software delivery.' }
+      ]
+    }
+  },
+
+  'w15': {
+    videos: [
+      {
+        tool: 'Refactoring • Tech Debt',
+        vid: 'nXMYHrERh80',
+        th: { title: 'เข้าใจและจัดการ Technical Debt อย่างมืออาชีพ (Web Dev Simplified)', desc: 'อธิบายหนี้ทางเทคนิค ผลกระทบระยะยาว และกลยุทธ์การ Refactoring โค้ดอย่างปลอดภัย' },
+        en: { title: 'How To Manage Technical Debt (Web Dev Simplified)', desc: 'Explains technical debt interest, trade-offs, and safe incremental refactoring strategies.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 8: Refactoring Strategist',
+        prompt: 'ก่อนลงมือ Refactoring โค้ดเก่าที่มี Technical Debt สูง สิ่งใดสำคัญที่สุดที่ควรมีก่อนแก้โค้ด?',
+        opts: ['ลบโค้ดเก่าทิ้งแล้วเขียนใหม่หมดในคืนเดียว', 'มี Automated Tests ครอบคลุม เพื่อยืนยันว่าพฤติกรรมเดิมไม่พัง', 'ปิดระบบแจ้งเตือน Error ทั้งหมด', 'เปลี่ยนชื่อไฟล์อย่างเดียว'],
+        ans: 1,
+        exp: 'ยอดเยี่ยม! Automated Tests คือตาข่ายนิรภัยที่ยืนยันว่าการ Refactoring ไม่ได้ทำให้ฟังก์ชันเดิมเสียหาย'
+      },
+      en: {
+        badge: '🎮 Ch.8 Game: Refactoring Strategist',
+        prompt: 'Before refactoring legacy code with high Technical Debt, what is the most critical safety net to have?',
+        opts: ['Delete everything and rewrite overnight', 'Automated Tests confirming external behavior stays intact', 'Disable all error alerts', 'Only rename files'],
+        ans: 1,
+        exp: 'Spot on! Automated tests act as a safety net ensuring refactoring preserves existing behavior.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 8: วิเคราะห์ Technical Debt & ประเมินแผน Refactoring จาก AI',
+        steps: [
+          'ศึกษากรณีศึกษาโค้ดเก่าและระบุจุดที่เกิด Technical Debt (เช่น โค้ดซ้ำซ้อน, ฟังก์ชันยาวเกินไป)',
+          'ให้ AI เสนอแผนการปรับปรุงโครงสร้างโค้ด (Refactoring Plan) พร้อมจัดลำดับความสำคัญ',
+          'นักศึกษาประเมินแผนของ AI ว่ามีความเสี่ยง ปลอดภัย และคุ้มค่าต่อการทำจริงหรือไม่',
+          'ส่งใบงานวิเคราะห์และแผน Refactoring ฉบับปรับปรุงใน Google Classroom'
+        ],
+        prompt: 'ช่วยวิเคราะห์ Technical Debt ในโค้ดต่อไปนี้ และเสนอแผน Refactoring แบบค่อยเป็นค่อยไป (Incremental Refactoring) พร้อมระบุความเสี่ยงและวิธีทดสอบหลังแก้ไข'
+      },
+      en: {
+        title: '📋 Worksheet 8: Technical Debt Audit & Evaluating AI Refactoring Plans',
+        steps: [
+          'Inspect the legacy code case study and catalog Technical Debt items (duplication, long methods, etc.).',
+          'Ask AI to propose a prioritized Refactoring Plan.',
+          'Critically evaluate whether the AI plan is safe, practical, and low-risk.',
+          'Submit your evaluation worksheet on Google Classroom.'
+        ],
+        prompt: 'Analyze the Technical Debt in the following code and propose a safe Incremental Refactoring Plan, including risks and regression testing steps.'
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'การแก้ไขซอฟต์แวร์เพื่อปรับให้รองรับระบบปฏิบัติการเวอร์ชันใหม่จัดเป็นการบำรุงรักษาประเภทใด?', opts: ['Corrective Maintenance', 'Adaptive Maintenance', 'Preventive Maintenance', 'Emergency Delete'], ans: 1, exp: 'Adaptive Maintenance คือการปรับซอฟต์แวร์ให้เข้ากับสภาพแวดล้อมหรือแพลตฟอร์มที่เปลี่ยนไป' },
+        { q: 'ข้อใดกล่าวถูกต้องเกี่ยวกับ Technical Debt?', opts: ['คือต้นทุนงานแก้ในอนาคตที่เกิดจากการเลือกทางลัดในการเขียนโค้ด', 'คือค่าไฟของเซิร์ฟเวอร์', 'คือราคาซอฟต์แวร์', 'ไม่มีผลต่อความเร็วในการพัฒนาฟีเจอร์ใหม่'], ans: 0, exp: 'หนี้ทางเทคนิคสะสมดอกเบี้ยในรูปของเวลาที่ต้องเสียเพิ่มเมื่อแก้หรือเพิ่มฟีเจอร์ในอนาคต' }
+      ],
+      en: [
+        { q: 'Updating software to remain compatible with a new OS version is which type of maintenance?', opts: ['Corrective Maintenance', 'Adaptive Maintenance', 'Preventive Maintenance', 'None'], ans: 1, exp: 'Adaptive Maintenance modifies software to keep it usable in a changed environment.' },
+        { q: 'Which statement accurately defines Technical Debt?', opts: ['Implied future rework cost caused by choosing quick shortcuts today', 'Server electricity bill', 'Software license fee', 'Has no impact on future velocity'], ans: 0, exp: 'Unaddressed Technical Debt compounds like interest, slowing down future changes.' }
+      ]
+    }
+  },
+
+  'w16': {
+    videos: [
+      {
+        tool: 'SE Career Paths',
+        vid: 'xuxTJUIi7nQ',
+        th: { title: 'เส้นทางอาชีพด้านวิศวกรรมซอฟต์แวร์ (Frontend, Backend, DevOps, QA)', desc: 'สำรวจบทบาทและเส้นทางเติบโตในสายอาชีพ Software Engineering หลังเรียนจบ' },
+        en: { title: 'The Career Paths in Software Engineering (Tiff In Tech)', desc: 'Explore Frontend, Backend, Full-Stack, QA, DevOps, and Engineering leadership tracks.' }
+      }
+    ],
+    game: {
+      th: {
+        badge: '🎮 เกมบทที่ 9: SE Career Matcher',
+        prompt: 'หากนักศึกษาชอบออกแบบ Pipeline อัตโนมัติ, Docker, GitHub Actions และดูแลความเสถียรบน Cloud สายอาชีพใดเหมาะที่สุด?',
+        opts: ['DevOps / Cloud Engineer', 'UI Illustrator', 'Copywriter', 'Data Entry'],
+        ans: 0,
+        exp: 'ใช่เลย! DevOps / Cloud Engineer เชี่ยวชาญด้าน CI/CD, Infrastructure as Code และความเสถียรของระบบ'
+      },
+      en: {
+        badge: '🎮 Ch.9 Game: SE Career Matcher',
+        prompt: 'If you enjoy building CI/CD pipelines, GitHub Actions, Docker, and cloud reliability, which SE role fits best?',
+        opts: ['DevOps / Cloud Engineer', 'UI Illustrator', 'Copywriter', 'Data Entry'],
+        ans: 0,
+        exp: 'Correct! DevOps and Cloud Engineers specialize in automated delivery pipelines and resilient infrastructure.'
+      }
+    },
+    worksheet: {
+      th: {
+        title: '📋 ใบงานที่ 9: นำเสนอโครงงานกลุ่ม (Group Project Presentation) & Peer Review',
+        steps: [
+          'เตรียมสไลด์นำเสนอโครงงานกลุ่ม (ภาพรวมระบบ, แผน Sprint, สถาปัตยกรรม/Design Patterns, ผลทดสอบ Postman/SonarQube และ CI/CD)',
+          'สาธิตการทำงานจริงของซอฟต์แวร์ (Live Demo) และตอบคำถามในชั้นเรียน',
+          'ร่วมประเมินผลงานเพื่อนต่างกลุ่ม (Peer Evaluation) อย่างสร้างสรรค์',
+          'ส่งสไลด์ ลิงก์ Repository และแบบประเมินใน Google Classroom'
+        ],
+        prompt: ''
+      },
+      en: {
+        title: '📋 Worksheet 9: Group Project Presentation & Peer Evaluation',
+        steps: [
+          'Prepare your team presentation (Overview, Sprint Plan, Design Patterns, Testing/SonarQube results, and CI/CD).',
+          'Deliver a live software demo and participate in Q&A.',
+          'Complete constructive Peer Evaluations for classmate teams.',
+          'Submit final slides and repository link on Google Classroom.'
+        ],
+        prompt: ''
+      }
+    },
+    quiz: {
+      th: [
+        { q: 'ในการนำเสนอโครงงานกลุ่มบทที่ 9 ใครเป็นผู้ร่วมประเมินผล?', opts: ['ประเมินร่วมกันโดยเพื่อนร่วมชั้น (Peer) และอาจารย์ผู้สอน', 'ไม่ต้องมีการประเมิน', 'คอมพิวเตอร์สุ่มคะแนน', 'ประเมินเฉพาะหน้าปกสไลด์'], ans: 0, exp: 'ตาม มคอ.3 บทที่ 9 ใช้การประเมินร่วมกันโดย Peer (เพื่อนร่วมชั้น) และอาจารย์ผู้สอน' },
+        { q: 'ทักษะสำคัญที่สุดของวิศวกรซอฟต์แวร์ยุค AI คือข้อใด?', opts: ['ก๊อปปี้โค้ด AI โดยไม่อ่าน', 'คิดวิเคราะห์เชิงวิพากษ์ ออกแบบระบบ ทดสอบ และตรวจสอบความถูกต้องของ AI ได้', 'เลิกเรียนรู้เทคโนโลยีใหม่', 'ทำงานคนเดียวไม่สื่อสารกับทีม'], ans: 1, exp: 'AI เป็นผู้ช่วยที่ทรงพลัง แต่วิศวกรซอฟต์แวร์ต้องเข้าใจหลักการ ออกแบบ ทดสอบ และตัดสินใจอย่างมีวิจารณญาณ' }
+      ],
+      en: [
+        { q: 'Who evaluates the Group Project Presentations in Chapter 9?', opts: ['Both Peers and the Instructor', 'No evaluation', 'Random score', 'Slide cover only'], ans: 0, exp: 'Per TQF3, Chapter 9 presentations are assessed by both Peers and the Instructor.' },
+        { q: 'What is the most vital skill for a Software Engineer in the AI era?', opts: ['Blindly copy-pasting AI output', 'Critical thinking, system design, testing, and verifying AI outputs', 'Stopping continuous learning', 'Avoiding teamwork'], ans: 1, exp: 'Engineers leverage AI effectively by applying strong design, testing, and critical evaluation skills.' }
+      ]
+    }
+  }
+};
+
 function loadGamify() {
   try {
     const raw = localStorage.getItem('se4613240_gamify');
@@ -1355,6 +1876,9 @@ const state = {
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   gamify: loadGamify(),
   activeDomain: 0,
+  chapterTabs: {},
+  chapterGameAns: {},
+  chapterQuizAns: {},
   activeLabTab: 'quiz',
   quizIdx: 0,
   quizScore: 0,
@@ -1518,21 +2042,184 @@ function renderSyllabus() {
       const isOpen = state.openWeeks.has(item.id);
       const chapterImg = CHAPTER_IMAGES[item.id] || '';
       const isDone = state.gamify.completedChapters.includes(item.id);
+      const mod = CHAPTER_MODULES[item.id];
+      const activeTab = state.chapterTabs[item.id] || 'content';
+      const isTh = state.lang === 'th';
+
+      // Gather videos (either from item.videos or from mod.videos)
+      const videos =
+        item.videos && item.videos.length
+          ? item.videos
+          : mod && mod.videos
+            ? mod.videos.map((v) => ({ tool: v.tool, vid: v.vid, title: v[state.lang].title, desc: v[state.lang].desc }))
+            : [];
+
+      let bodyInner = '';
+      if (item.isExam || !mod) {
+        bodyInner = `
+          <div class="week-body-grid">
+            <div>
+              <div class="week-subhead">${t.topicsLabel}</div>
+              <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
+            </div>
+            <div>
+              <div class="callout callout-lab"><strong>${t.labLabel}</strong><span>${item.lab}</span></div>
+            </div>
+          </div>`;
+      } else {
+        const stepperHtml = `
+          <div class="chapter-stepper" role="tablist" aria-label="Chapter Learning Steps">
+            <button type="button" class="step-tab ${activeTab === 'content' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="content"><span class="step-num">1</span> 📖 ${isTh ? 'เนื้อหา' : 'Content'}</button>
+            <button type="button" class="step-tab ${activeTab === 'video' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="video"><span class="step-num">2</span> 🎬 ${isTh ? 'วิดีโอ' : 'Video'}</button>
+            <button type="button" class="step-tab ${activeTab === 'game' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="game"><span class="step-num">3</span> 🎮 ${isTh ? 'เกมประจำบท' : 'Mini-Game'}</button>
+            <button type="button" class="step-tab ${activeTab === 'worksheet' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="worksheet"><span class="step-num">4</span> 📋 ${isTh ? 'ใบงาน' : 'Worksheet'}</button>
+            <button type="button" class="step-tab ${activeTab === 'quiz' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="quiz"><span class="step-num">5</span> 📝 ${isTh ? 'แบบทดสอบ' : 'Mini-Quiz'}</button>
+          </div>`;
+
+        let tabContent = '';
+        if (activeTab === 'content') {
+          tabContent = `
+            <div class="week-body-grid">
+              <div>
+                <div class="week-subhead">${t.topicsLabel}</div>
+                <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
+                <div class="week-subhead">${t.mediaLabel}</div>
+                <div class="media-chips">${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}</div>
+              </div>
+              <div>
+                ${chapterImg ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>` : ''}
+                <div class="callout callout-lab"><strong>${t.labLabel}</strong><span>${item.lab}</span></div>
+              </div>
+            </div>`;
+        } else if (activeTab === 'video') {
+          tabContent = `
+            <div class="week-subhead">${t.videoSectionLabel}</div>
+            <div class="video-case-grid">
+              ${videos
+                .map(
+                  (v) => `
+                  <div class="video-case-card">
+                    <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
+                      <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+                      <span class="video-play-btn" aria-hidden="true">▶</span>
+                    </div>
+                    <div class="video-case-body">
+                      <span class="video-tool-badge">${v.tool}</span>
+                      <div class="video-case-title">${v.title}</div>
+                      <p class="video-case-desc">${v.desc}</p>
+                      <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
+                    </div>
+                  </div>`
+                )
+                .join('')}
+            </div>`;
+        } else if (activeTab === 'game') {
+          const g = mod.game[state.lang];
+          const picked = state.chapterGameAns[item.id];
+          const answered = picked !== undefined;
+          const ok = picked === g.ans;
+          tabContent = `
+            <div class="ch-activity-box">
+              <span class="ch-activity-badge">${g.badge}</span>
+              <div class="ch-game-prompt">${g.prompt}</div>
+              <div class="quiz-options">
+                ${g.opts
+                  .map((o, i) => {
+                    let cls = 'quiz-opt';
+                    if (answered) {
+                      if (i === g.ans) cls += ' correct';
+                      else if (i === picked) cls += ' wrong';
+                    }
+                    return `<button type="button" class="${cls} js-ch-game-opt" data-ch-id="${item.id}" data-opt-i="${i}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${o}</button>`;
+                  })
+                  .join('')}
+              </div>
+              ${answered ? `<div class="quiz-feedback"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${g.exp}</div>` : ''}
+              ${answered ? `<button type="button" class="btn btn-secondary btn-xs js-ch-game-reset" data-ch-id="${item.id}">${isTh ? 'เล่นเกมนี้อีกครั้ง' : 'Play Again'}</button>` : ''}
+            </div>`;
+        } else if (activeTab === 'worksheet') {
+          const ws = mod.worksheet[state.lang];
+          tabContent = `
+            <div class="worksheet-card">
+              <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--text);">${ws.title}</h4>
+              <ol class="worksheet-steps">
+                ${ws.steps.map((st) => `<li>${st}</li>`).join('')}
+              </ol>
+              ${
+                item.aiActivity
+                  ? `<div class="callout callout-ai">
+                      <strong>${t.aiLabel}</strong>
+                      <span>${item.aiActivity}</span>
+                      ${
+                        ws.prompt
+                          ? `<div class="prompt-box">
+                              <div class="prompt-box-top">
+                                <span>✨ ${isTh ? 'ตัวอย่าง Prompt สำหรับลองใช้กับ AI' : 'Sample AI Prompt'}</span>
+                                <button type="button" class="btn btn-secondary btn-xs js-copy-prompt" data-prompt="${ws.prompt.replace(/"/g, '&quot;')}">${isTh ? '📋 คัดลอก Prompt' : '📋 Copy Prompt'}</button>
+                              </div>
+                              <div>${ws.prompt}</div>
+                            </div>`
+                          : ''
+                      }
+                    </div>`
+                  : ''
+              }
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px;">
+                <button type="button" class="quest-complete-btn ${isDone ? 'done' : ''}" style="margin-top: 0;" data-quest-id="${item.id}">
+                  ${isDone ? t.questBtnDone : t.questBtnTodo}
+                </button>
+                <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-xs">${t.btnClassroom} ↗</a>
+              </div>
+            </div>`;
+        } else if (activeTab === 'quiz') {
+          const qs = mod.quiz[state.lang];
+          tabContent = `
+            <div class="ch-activity-box">
+              <span class="ch-activity-badge">📝 ${isTh ? 'แบบทดสอบสั้นเช็กความเข้าใจประจำบท (2 ข้อ)' : 'Chapter Mini-Quiz (2 Questions)'}</span>
+              ${qs
+                .map((qObj, qIdx) => {
+                  const key = `${item.id}_${qIdx}`;
+                  const picked = state.chapterQuizAns[key];
+                  const answered = picked !== undefined;
+                  const ok = picked === qObj.ans;
+                  return `
+                    <div class="ch-mini-q-card">
+                      <div style="font-weight: 700; margin-bottom: 10px;">${qIdx + 1}. ${qObj.q}</div>
+                      <div class="quiz-options" style="margin-bottom: ${answered ? '10px' : '0'};">
+                        ${qObj.opts
+                          .map((opt, oi) => {
+                            let cls = 'quiz-opt';
+                            if (answered) {
+                              if (oi === qObj.ans) cls += ' correct';
+                              else if (oi === picked) cls += ' wrong';
+                            }
+                            return `<button type="button" class="${cls} js-ch-quiz-opt" data-qkey="${key}" data-oi="${oi}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+                          })
+                          .join('')}
+                      </div>
+                      ${answered ? `<div class="quiz-feedback" style="margin-bottom: 0;"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${qObj.exp}</div>` : ''}
+                    </div>`;
+                })
+                .join('')}
+              <button type="button" class="btn btn-secondary btn-xs js-ch-quiz-reset" data-ch-id="${item.id}">${isTh ? 'ทำแบบทดสอบบทนี้ใหม่' : 'Retry Chapter Quiz'}</button>
+            </div>`;
+        }
+
+        bodyInner = stepperHtml + tabContent;
+      }
+
       return `
         <article class="week-card ${item.isExam ? 'exam-card' : ''} ${isOpen ? 'open' : ''}" data-week-id="${item.id}">
           <button type="button" class="week-trigger" aria-expanded="${isOpen}">
             <div class="week-trigger-left">
               <span class="week-pill">${item.week}</span>
-              ${
-                chapterImg
-                  ? `<div class="week-thumb"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></div>`
-                  : ''
-              }
+              ${chapterImg ? `<div class="week-thumb"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></div>` : ''}
               <div class="week-title-wrap">
                 <div class="week-title">${item.title}</div>
                 <div class="week-meta-row">
                   ${item.hours ? `<span class="tag tag-hours">⏱ ${item.hours} ${t.hoursUnit}</span>` : ''}
                   ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
+                  ${!item.isExam ? `<span class="tag tag-hours">1→5 ${isTh ? 'เนื้อหา•วิดีโอ•เกม•ใบงาน•สอบ' : 'Content•Video•Game•Lab•Quiz'}</span>` : ''}
                   ${item.isExam ? `<span class="tag tag-exam">📝 20%</span>` : ''}
                   ${isDone ? `<span class="tag" style="background: var(--success-soft); color: var(--success);">✅ +80 XP</span>` : ''}
                 </div>
@@ -1543,76 +2230,65 @@ function renderSyllabus() {
             </svg>
           </button>
 
-          <div class="week-body">
-            <div class="week-body-grid">
-              <div>
-                <div class="week-subhead">${t.topicsLabel}</div>
-                <ul class="topic-list">
-                  ${item.topics.map((topic) => `<li>${topic}</li>`).join('')}
-                </ul>
-                <div class="week-subhead">${t.mediaLabel}</div>
-                <div class="media-chips">
-                  ${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}
-                </div>
-                ${
-                  !item.isExam
-                    ? `<button type="button" class="quest-complete-btn ${isDone ? 'done' : ''}" data-quest-id="${item.id}">
-                        ${isDone ? t.questBtnDone : t.questBtnTodo}
-                      </button>`
-                    : ''
-                }
-              </div>
-              <div>
-                ${
-                  chapterImg
-                    ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>`
-                    : ''
-                }
-                <div class="callout callout-lab">
-                  <strong>${t.labLabel}</strong>
-                  <span>${item.lab}</span>
-                </div>
-                ${
-                  item.aiActivity
-                    ? `<div class="callout callout-ai">
-                        <strong>${t.aiLabel}</strong>
-                        <span>${item.aiActivity}</span>
-                      </div>`
-                    : ''
-                }
-              </div>
-            </div>
-            ${
-              item.videos && item.videos.length
-                ? `<div class="video-case-section">
-                    <div class="week-subhead">${t.videoSectionLabel}</div>
-                    <div class="video-case-grid">
-                      ${item.videos
-                        .map(
-                          (v) => `
-                          <div class="video-case-card">
-                            <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
-                              <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
-                              <span class="video-play-btn" aria-hidden="true">▶</span>
-                            </div>
-                            <div class="video-case-body">
-                              <span class="video-tool-badge">${v.tool}</span>
-                              <div class="video-case-title">${v.title}</div>
-                              <p class="video-case-desc">${v.desc}</p>
-                              <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
-                            </div>
-                          </div>`
-                        )
-                        .join('')}
-                    </div>
-                  </div>`
-                : ''
-            }
-          </div>
+          <div class="week-body">${bodyInner}</div>
         </article>
       `;
     })
     .join('');
+
+  // Chapter Stepper Tabs
+  listEl.querySelectorAll('.step-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.chapterTabs[tab.getAttribute('data-ch-id')] = tab.getAttribute('data-ch-tab');
+      renderSyllabus();
+    });
+  });
+
+  // Chapter Mini-Game Options
+  listEl.querySelectorAll('.js-ch-game-opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const chId = btn.getAttribute('data-ch-id');
+      state.chapterGameAns[chId] = Number(btn.getAttribute('data-opt-i'));
+      renderSyllabus();
+    });
+  });
+  listEl.querySelectorAll('.js-ch-game-reset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      delete state.chapterGameAns[btn.getAttribute('data-ch-id')];
+      renderSyllabus();
+    });
+  });
+
+  // Copy AI Prompt Button
+  listEl.querySelectorAll('.js-copy-prompt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const promptText = btn.getAttribute('data-prompt');
+      if (navigator.clipboard && promptText) {
+        navigator.clipboard.writeText(promptText).then(() => {
+          btn.textContent = state.lang === 'th' ? '✅ คัดลอกแล้ว!' : '✅ Copied!';
+          setTimeout(() => {
+            btn.textContent = state.lang === 'th' ? '📋 คัดลอก Prompt' : '📋 Copy Prompt';
+          }, 1800);
+        });
+      }
+    });
+  });
+
+  // Chapter Mini-Quiz Options
+  listEl.querySelectorAll('.js-ch-quiz-opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.chapterQuizAns[btn.getAttribute('data-qkey')] = Number(btn.getAttribute('data-oi'));
+      renderSyllabus();
+    });
+  });
+  listEl.querySelectorAll('.js-ch-quiz-reset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const chId = btn.getAttribute('data-ch-id');
+      delete state.chapterQuizAns[`${chId}_0`];
+      delete state.chapterQuizAns[`${chId}_1`];
+      renderSyllabus();
+    });
+  });
 
   listEl.querySelectorAll('.week-trigger').forEach((trigger) => {
     trigger.addEventListener('click', () => {
