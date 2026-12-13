@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-7" />
+  <link rel="stylesheet" href="styles.css?v=20261213-8" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -28,6 +28,7 @@
         <li><a href="#overview"><span class="sidebar-icon" aria-hidden="true">📖</span><span data-i18n="navOverview">ภาพรวม</span></a></li>
         <li><a href="#outcomes"><span class="sidebar-icon" aria-hidden="true">🎯</span><span data-i18n="navOutcomes">ผลการเรียนรู้</span></a></li>
         <li><a href="#syllabus"><span class="sidebar-icon" aria-hidden="true">🗓️</span><span data-i18n="navSyllabus">แผนการสอน</span></a></li>
+        <li><a href="#chapters"><span class="sidebar-icon" aria-hidden="true">📚</span><span data-i18n="navChapters">เนื้อหาแต่ละบท</span></a></li>
         <li><a href="#interactive"><span class="sidebar-icon" aria-hidden="true">🎮</span><span data-i18n="navInteractive">Interactive Lab</span></a></li>
         <li><a href="#assessment"><span class="sidebar-icon" aria-hidden="true">📊</span><span data-i18n="navAssessment">การประเมินผล</span></a></li>
         <li><a href="#resources"><span class="sidebar-icon" aria-hidden="true">🛠️</span><span data-i18n="navResources">เครื่องมือและเอกสาร</span></a></li>
@@ -265,14 +266,42 @@
       </div>
     </section>
 
-    <!-- Section 3: 17-Week Syllabus (TQF3 Section 5.1) -->
+    <!-- Section 3: 17-Week Teaching Schedule (TQF3 Section 5.1) -->
     <section id="syllabus" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-tag" data-i18n="syllabusTag">หมวดที่ 5.1 • แผนการสอน</span>
-          <h2 class="section-title" data-i18n="syllabusTitle">แผนการสอนรายสัปดาห์ (9 บทเรียน • 17 สัปดาห์)</h2>
+          <h2 class="section-title" data-i18n="syllabusTitle">แผนการสอนรายสัปดาห์ (17 สัปดาห์)</h2>
           <p class="section-subtitle" data-i18n="syllabusSubtitle">
-            คลิกที่แต่ละสัปดาห์เพื่อดูหัวข้อย่อย กิจกรรมฝึกปฏิบัติ การบูรณาการ AI และสื่อการสอน
+            ตารางภาพรวมการเรียนการสอนตลอดภาคการศึกษา พร้อมปุ่มเปิดดูเนื้อหา วิดีโอ เกม ใบงาน และแบบทดสอบของแต่ละบท
+          </p>
+        </div>
+
+        <div class="syllabus-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="syllabusSearch" placeholder="ค้นหาบทเรียน, หัวข้อ, เครื่องมือ เช่น SOLID, Postman, Jira..." aria-label="Search syllabus" />
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter syllabus">
+            <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">ทั้งหมด (17 สัปดาห์)</button>
+            <button type="button" class="filter-btn" data-filter="ai" data-i18n="filterAI">✨ บทเรียนที่มี AI Lab</button>
+            <button type="button" class="filter-btn" data-filter="exam" data-i18n="filterExam">📝 สอบกลางภาค / ปลายภาค</button>
+          </div>
+        </div>
+
+        <div id="syllabusList"></div>
+      </div>
+    </section>
+
+    <!-- Section 3B: Dedicated Chapter Learning Modules (Chapters 1-9) -->
+    <section id="chapters" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="chaptersTag">บทเรียนรายบท • บทที่ 1–9</span>
+          <h2 class="section-title" data-i18n="chaptersTitle">เนื้อหาและกิจกรรมการเรียนรู้แต่ละบท</h2>
+          <p class="section-subtitle" data-i18n="chaptersSubtitle">
+            เลือกบทเรียนที่ต้องการเพื่อศึกษาเรียงตามลำดับ 5 ขั้นตอน: 1. เนื้อหา → 2. วิดีโอ → 3. เกมประจำบท → 4. ใบงาน → 5. แบบทดสอบ
           </p>
         </div>
 
@@ -294,26 +323,13 @@
           </figure>
         </div>
 
-        <div class="syllabus-toolbar">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="search" id="syllabusSearch" placeholder="ค้นหาบทเรียน, หัวข้อ, เครื่องมือ เช่น SOLID, Postman, Jira..." aria-label="Search syllabus" />
-          </div>
-
-          <div class="filter-group" role="group" aria-label="Filter syllabus">
-            <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">ทั้งหมด (17 สัปดาห์)</button>
-            <button type="button" class="filter-btn" data-filter="ai" data-i18n="filterAI">✨ บทเรียนที่มี AI Lab</button>
-            <button type="button" class="filter-btn" data-filter="exam" data-i18n="filterExam">📝 สอบกลางภาค / ปลายภาค</button>
-            <button type="button" class="filter-btn" id="expandAllBtn" data-i18n="expandAll">ขยายทั้งหมด</button>
-          </div>
-        </div>
-
-        <div id="syllabusList" class="syllabus-list"></div>
+        <div id="chapterPicker" class="chapter-picker-grid" role="tablist" aria-label="Select Chapter"></div>
+        <div id="chapterHub" class="chapter-hub-card" role="tabpanel"></div>
       </div>
     </section>
 
     <!-- Section 3.5: Interactive Classroom Lab (Quiz, Flashcards, Planning Poker) -->
-    <section id="interactive" class="section section-alt">
+    <section id="interactive" class="section">
       <div class="container">
         <div class="section-header">
           <span class="section-tag" data-i18n="interactiveTag">Interactive Classroom Lab</span>
@@ -609,6 +625,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-7"></script>
+  <script src="script.js?v=20261213-8"></script>
 </body>
 </html>

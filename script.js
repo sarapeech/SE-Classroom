@@ -10,6 +10,7 @@ const CONTENT = {
     navOverview: 'ภาพรวม',
     navOutcomes: 'ผลการเรียนรู้',
     navSyllabus: 'แผนการสอน',
+    navChapters: 'เนื้อหาแต่ละบท',
     navInteractive: 'Interactive Lab',
     navAssessment: 'การประเมินผล',
     navResources: 'เครื่องมือและเอกสาร',
@@ -108,8 +109,11 @@ const CONTENT = {
     colEvaluation: 'วิธีการประเมินผล',
 
     syllabusTag: 'หมวดที่ 5.1 • แผนการสอน',
-    syllabusTitle: 'แผนการสอนรายสัปดาห์ (9 บทเรียน • 17 สัปดาห์)',
-    syllabusSubtitle: 'คลิกที่แต่ละสัปดาห์เพื่อดูหัวข้อย่อย กิจกรรมฝึกปฏิบัติ การบูรณาการ AI และสื่อการสอน',
+    syllabusTitle: 'แผนการสอนรายสัปดาห์ (17 สัปดาห์)',
+    syllabusSubtitle: 'ตารางภาพรวมการเรียนการสอนตลอดภาคการศึกษา พร้อมปุ่มเปิดดูเนื้อหา วิดีโอ เกม ใบงาน และแบบทดสอบของแต่ละบท',
+    chaptersTag: 'บทเรียนรายบท • บทที่ 1–9',
+    chaptersTitle: 'เนื้อหาและกิจกรรมการเรียนรู้แต่ละบท',
+    chaptersSubtitle: 'เลือกบทเรียนที่ต้องการเพื่อศึกษาเรียงตามลำดับ 5 ขั้นตอน: 1. เนื้อหา → 2. วิดีโอ → 3. เกมประจำบท → 4. ใบงาน → 5. แบบทดสอบ',
     searchPlaceholder: 'ค้นหาบทเรียน, หัวข้อ, เครื่องมือ เช่น SOLID, Postman, Jira...',
     filterAll: 'ทั้งหมด (17 สัปดาห์)',
     filterAI: '✨ บทเรียนที่มี AI Lab',
@@ -665,6 +669,7 @@ const CONTENT = {
     navOverview: 'Overview',
     navOutcomes: 'Outcomes',
     navSyllabus: 'Syllabus',
+    navChapters: 'Chapters (1–9)',
     navInteractive: 'Interactive Lab',
     navAssessment: 'Assessment',
     navResources: 'Resources',
@@ -762,9 +767,12 @@ const CONTENT = {
     colTeaching: 'Teaching Strategies',
     colEvaluation: 'Evaluation Methods',
 
-    syllabusTag: 'Section 5.1 • Teaching Plan',
-    syllabusTitle: 'Weekly Syllabus (9 Chapters • 17 Weeks)',
-    syllabusSubtitle: 'Click any week to inspect subtopics, hands-on labs, AI-assisted critical thinking activities, and tools',
+    syllabusTag: 'Section 5.1 • Course Schedule',
+    syllabusTitle: '17-Week Teaching Schedule',
+    syllabusSubtitle: 'Semester-wide overview with direct links to each chapter\'s content, videos, mini-game, worksheet, and quiz.',
+    chaptersTag: 'Chapter Modules • Chapters 1–9',
+    chaptersTitle: 'Chapter Content & Learning Activities',
+    chaptersSubtitle: 'Select any chapter to follow the 5-step learning path: 1. Content → 2. Video → 3. Mini-Game → 4. Worksheet → 5. Mini-Quiz.',
     searchPlaceholder: 'Search chapters, topics, tools e.g. SOLID, Postman, Jira...',
     filterAll: 'All (17 Weeks)',
     filterAI: '✨ AI-Integrated Labs',
@@ -1876,6 +1884,7 @@ const state = {
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   gamify: loadGamify(),
   activeDomain: 0,
+  activeChapterId: 'w1-2',
   chapterTabs: {},
   chapterGameAns: {},
   chapterQuizAns: {},
@@ -2014,21 +2023,13 @@ function renderSyllabus() {
   const t = CONTENT[state.lang];
   const listEl = document.getElementById('syllabusList');
   const q = state.searchQuery.trim().toLowerCase();
+  const isTh = state.lang === 'th';
 
   const filtered = t.syllabus.filter((item) => {
     if (state.syllabusFilter === 'ai' && !item.hasAI) return false;
     if (state.syllabusFilter === 'exam' && !item.isExam) return false;
     if (!q) return true;
-    const haystack = [
-      item.week,
-      item.title,
-      ...item.topics,
-      item.lab,
-      item.aiActivity,
-      ...item.media
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = [item.week, item.title, ...item.topics, item.lab, item.aiActivity, ...item.media].join(' ').toLowerCase();
     return haystack.includes(q);
   });
 
@@ -2037,290 +2038,322 @@ function renderSyllabus() {
     return;
   }
 
-  listEl.innerHTML = filtered
-    .map((item) => {
-      const isOpen = state.openWeeks.has(item.id);
-      const chapterImg = CHAPTER_IMAGES[item.id] || '';
-      const isDone = state.gamify.completedChapters.includes(item.id);
-      const mod = CHAPTER_MODULES[item.id];
-      const activeTab = state.chapterTabs[item.id] || 'content';
-      const isTh = state.lang === 'th';
-
-      // Gather videos (either from item.videos or from mod.videos)
-      const videos =
-        item.videos && item.videos.length
-          ? item.videos
-          : mod && mod.videos
-            ? mod.videos.map((v) => ({ tool: v.tool, vid: v.vid, title: v[state.lang].title, desc: v[state.lang].desc }))
-            : [];
-
-      let bodyInner = '';
-      if (item.isExam || !mod) {
-        bodyInner = `
-          <div class="week-body-grid">
-            <div>
-              <div class="week-subhead">${t.topicsLabel}</div>
-              <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
-            </div>
-            <div>
-              <div class="callout callout-lab"><strong>${t.labLabel}</strong><span>${item.lab}</span></div>
-            </div>
-          </div>`;
-      } else {
-        const stepperHtml = `
-          <div class="chapter-stepper" role="tablist" aria-label="Chapter Learning Steps">
-            <button type="button" class="step-tab ${activeTab === 'content' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="content"><span class="step-num">1</span> 📖 ${isTh ? 'เนื้อหา' : 'Content'}</button>
-            <button type="button" class="step-tab ${activeTab === 'video' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="video"><span class="step-num">2</span> 🎬 ${isTh ? 'วิดีโอ' : 'Video'}</button>
-            <button type="button" class="step-tab ${activeTab === 'game' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="game"><span class="step-num">3</span> 🎮 ${isTh ? 'เกมประจำบท' : 'Mini-Game'}</button>
-            <button type="button" class="step-tab ${activeTab === 'worksheet' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="worksheet"><span class="step-num">4</span> 📋 ${isTh ? 'ใบงาน' : 'Worksheet'}</button>
-            <button type="button" class="step-tab ${activeTab === 'quiz' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="quiz"><span class="step-num">5</span> 📝 ${isTh ? 'แบบทดสอบ' : 'Mini-Quiz'}</button>
-          </div>`;
-
-        let tabContent = '';
-        if (activeTab === 'content') {
-          tabContent = `
-            <div class="week-body-grid">
-              <div>
-                <div class="week-subhead">${t.topicsLabel}</div>
-                <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
-                <div class="week-subhead">${t.mediaLabel}</div>
-                <div class="media-chips">${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}</div>
-              </div>
-              <div>
-                ${chapterImg ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>` : ''}
-                <div class="callout callout-lab"><strong>${t.labLabel}</strong><span>${item.lab}</span></div>
-              </div>
-            </div>`;
-        } else if (activeTab === 'video') {
-          tabContent = `
-            <div class="week-subhead">${t.videoSectionLabel}</div>
-            <div class="video-case-grid">
-              ${videos
-                .map(
-                  (v) => `
-                  <div class="video-case-card">
-                    <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
-                      <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
-                      <span class="video-play-btn" aria-hidden="true">▶</span>
+  listEl.innerHTML = `
+    <div class="schedule-table-wrap">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>${isTh ? 'สัปดาห์' : 'Week'}</th>
+            <th>${isTh ? 'หัวข้อ / บทเรียน' : 'Chapter / Topic'}</th>
+            <th>${isTh ? 'ชม.' : 'Hrs'}</th>
+            <th>${isTh ? 'กิจกรรม / เครื่องมือ' : 'Activities & Tools'}</th>
+            <th style="text-align: right;">${isTh ? 'เข้าเรียน' : 'Action'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered
+            .map((item) => {
+              const isDone = state.gamify.completedChapters.includes(item.id);
+              return `
+                <tr class="${item.isExam ? 'exam-row' : ''}">
+                  <td><span class="week-pill" style="min-width: 78px; display: inline-block;">${item.week}</span></td>
+                  <td>
+                    <div style="font-weight: 700; color: var(--text);">${item.title}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${item.lab}</div>
+                  </td>
+                  <td style="white-space: nowrap; font-weight: 600;">${item.hours ? `${item.hours} ${t.hoursUnit}` : '—'}</td>
+                  <td>
+                    <div class="week-meta-row" style="margin-top: 0;">
+                      ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
+                      ${item.isExam ? `<span class="tag tag-exam">📝 20%</span>` : ''}
+                      ${isDone ? `<span class="tag" style="background: var(--success-soft); color: var(--success);">✅ ${isTh ? 'ผ่านแล้ว' : 'Done'}</span>` : ''}
+                      ${item.media.slice(0, 2).map((m) => `<span class="media-chip" style="font-size: 0.72rem; padding: 2px 7px;">${m}</span>`).join('')}
                     </div>
-                    <div class="video-case-body">
-                      <span class="video-tool-badge">${v.tool}</span>
-                      <div class="video-case-title">${v.title}</div>
-                      <p class="video-case-desc">${v.desc}</p>
-                      <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
-                    </div>
-                  </div>`
-                )
-                .join('')}
-            </div>`;
-        } else if (activeTab === 'game') {
-          const g = mod.game[state.lang];
-          const picked = state.chapterGameAns[item.id];
-          const answered = picked !== undefined;
-          const ok = picked === g.ans;
-          tabContent = `
-            <div class="ch-activity-box">
-              <span class="ch-activity-badge">${g.badge}</span>
-              <div class="ch-game-prompt">${g.prompt}</div>
-              <div class="quiz-options">
-                ${g.opts
-                  .map((o, i) => {
-                    let cls = 'quiz-opt';
-                    if (answered) {
-                      if (i === g.ans) cls += ' correct';
-                      else if (i === picked) cls += ' wrong';
+                  </td>
+                  <td style="text-align: right; white-space: nowrap;">
+                    ${
+                      !item.isExam
+                        ? `<button type="button" class="btn btn-secondary btn-xs js-jump-chapter" data-ch-id="${item.id}">${isTh ? 'เปิดบทเรียน →' : 'Open →'}</button>`
+                        : `<span style="font-size: 0.8rem; font-weight: 700; color: var(--exam-color);">${isTh ? 'สอบวัดผล' : 'Exam'}</span>`
                     }
-                    return `<button type="button" class="${cls} js-ch-game-opt" data-ch-id="${item.id}" data-opt-i="${i}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${o}</button>`;
-                  })
-                  .join('')}
-              </div>
-              ${answered ? `<div class="quiz-feedback"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${g.exp}</div>` : ''}
-              ${answered ? `<button type="button" class="btn btn-secondary btn-xs js-ch-game-reset" data-ch-id="${item.id}">${isTh ? 'เล่นเกมนี้อีกครั้ง' : 'Play Again'}</button>` : ''}
-            </div>`;
-        } else if (activeTab === 'worksheet') {
-          const ws = mod.worksheet[state.lang];
-          tabContent = `
-            <div class="worksheet-card">
-              <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--text);">${ws.title}</h4>
-              <ol class="worksheet-steps">
-                ${ws.steps.map((st) => `<li>${st}</li>`).join('')}
-              </ol>
-              ${
-                item.aiActivity
-                  ? `<div class="callout callout-ai">
-                      <strong>${t.aiLabel}</strong>
-                      <span>${item.aiActivity}</span>
-                      ${
-                        ws.prompt
-                          ? `<div class="prompt-box">
-                              <div class="prompt-box-top">
-                                <span>✨ ${isTh ? 'ตัวอย่าง Prompt สำหรับลองใช้กับ AI' : 'Sample AI Prompt'}</span>
-                                <button type="button" class="btn btn-secondary btn-xs js-copy-prompt" data-prompt="${ws.prompt.replace(/"/g, '&quot;')}">${isTh ? '📋 คัดลอก Prompt' : '📋 Copy Prompt'}</button>
-                              </div>
-                              <div>${ws.prompt}</div>
-                            </div>`
-                          : ''
-                      }
-                    </div>`
-                  : ''
-              }
-              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px;">
-                <button type="button" class="quest-complete-btn ${isDone ? 'done' : ''}" style="margin-top: 0;" data-quest-id="${item.id}">
-                  ${isDone ? t.questBtnDone : t.questBtnTodo}
-                </button>
-                <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-xs">${t.btnClassroom} ↗</a>
-              </div>
-            </div>`;
-        } else if (activeTab === 'quiz') {
-          const qs = mod.quiz[state.lang];
-          tabContent = `
-            <div class="ch-activity-box">
-              <span class="ch-activity-badge">📝 ${isTh ? 'แบบทดสอบสั้นเช็กความเข้าใจประจำบท (2 ข้อ)' : 'Chapter Mini-Quiz (2 Questions)'}</span>
-              ${qs
-                .map((qObj, qIdx) => {
-                  const key = `${item.id}_${qIdx}`;
-                  const picked = state.chapterQuizAns[key];
-                  const answered = picked !== undefined;
-                  const ok = picked === qObj.ans;
-                  return `
-                    <div class="ch-mini-q-card">
-                      <div style="font-weight: 700; margin-bottom: 10px;">${qIdx + 1}. ${qObj.q}</div>
-                      <div class="quiz-options" style="margin-bottom: ${answered ? '10px' : '0'};">
-                        ${qObj.opts
-                          .map((opt, oi) => {
-                            let cls = 'quiz-opt';
-                            if (answered) {
-                              if (oi === qObj.ans) cls += ' correct';
-                              else if (oi === picked) cls += ' wrong';
-                            }
-                            return `<button type="button" class="${cls} js-ch-quiz-opt" data-qkey="${key}" data-oi="${oi}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + oi)}. ${opt}</button>`;
-                          })
-                          .join('')}
-                      </div>
-                      ${answered ? `<div class="quiz-feedback" style="margin-bottom: 0;"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${qObj.exp}</div>` : ''}
-                    </div>`;
-                })
-                .join('')}
-              <button type="button" class="btn btn-secondary btn-xs js-ch-quiz-reset" data-ch-id="${item.id}">${isTh ? 'ทำแบบทดสอบบทนี้ใหม่' : 'Retry Chapter Quiz'}</button>
-            </div>`;
-        }
+                  </td>
+                </tr>`;
+            })
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
 
-        bodyInner = stepperHtml + tabContent;
-      }
+  listEl.querySelectorAll('.js-jump-chapter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeChapterId = btn.getAttribute('data-ch-id');
+      renderChaptersHub();
+      const target = document.getElementById('chapters');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
 
+function renderChaptersHub() {
+  const t = CONTENT[state.lang];
+  const pickerEl = document.getElementById('chapterPicker');
+  const hubEl = document.getElementById('chapterHub');
+  if (!pickerEl || !hubEl) return;
+
+  const isTh = state.lang === 'th';
+  const chapters = t.syllabus.filter((s) => !s.isExam);
+
+  pickerEl.innerHTML = chapters
+    .map((ch, idx) => {
+      const isActive = ch.id === state.activeChapterId;
+      const isDone = state.gamify.completedChapters.includes(ch.id);
+      const shortTitle = ch.title.replace(/^บทที่ \d+\s*/, '').replace(/^Ch\. \d+:\s*/, '').split('(')[0].trim();
       return `
-        <article class="week-card ${item.isExam ? 'exam-card' : ''} ${isOpen ? 'open' : ''}" data-week-id="${item.id}">
-          <button type="button" class="week-trigger" aria-expanded="${isOpen}">
-            <div class="week-trigger-left">
-              <span class="week-pill">${item.week}</span>
-              ${chapterImg ? `<div class="week-thumb"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></div>` : ''}
-              <div class="week-title-wrap">
-                <div class="week-title">${item.title}</div>
-                <div class="week-meta-row">
-                  ${item.hours ? `<span class="tag tag-hours">⏱ ${item.hours} ${t.hoursUnit}</span>` : ''}
-                  ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
-                  ${!item.isExam ? `<span class="tag tag-hours">1→5 ${isTh ? 'เนื้อหา•วิดีโอ•เกม•ใบงาน•สอบ' : 'Content•Video•Game•Lab•Quiz'}</span>` : ''}
-                  ${item.isExam ? `<span class="tag tag-exam">📝 20%</span>` : ''}
-                  ${isDone ? `<span class="tag" style="background: var(--success-soft); color: var(--success);">✅ +80 XP</span>` : ''}
-                </div>
-              </div>
-            </div>
-            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-
-          <div class="week-body">${bodyInner}</div>
-        </article>
-      `;
+        <button type="button" class="chapter-pick-btn ${isActive ? 'active' : ''}" data-pick-ch="${ch.id}" role="tab" aria-selected="${isActive}">
+          <span class="chapter-pick-top">
+            <span>${isTh ? `บทที่ ${idx + 1}` : `Ch. ${idx + 1}`} • ${ch.week}</span>
+            <span>${isDone ? '✅' : ch.hasAI ? '✨' : ''}</span>
+          </span>
+          <span class="chapter-pick-name">${shortTitle}</span>
+        </button>`;
     })
     .join('');
 
-  // Chapter Stepper Tabs
-  listEl.querySelectorAll('.step-tab').forEach((tab) => {
+  pickerEl.querySelectorAll('.chapter-pick-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeChapterId = btn.getAttribute('data-pick-ch');
+      renderChaptersHub();
+    });
+  });
+
+  const item = chapters.find((c) => c.id === state.activeChapterId) || chapters[0];
+  const mod = CHAPTER_MODULES[item.id];
+  const chapterImg = CHAPTER_IMAGES[item.id] || '';
+  const isDone = state.gamify.completedChapters.includes(item.id);
+  const activeTab = state.chapterTabs[item.id] || 'content';
+
+  const videos =
+    item.videos && item.videos.length
+      ? item.videos
+      : mod && mod.videos
+        ? mod.videos.map((v) => ({ tool: v.tool, vid: v.vid, title: v[state.lang].title, desc: v[state.lang].desc }))
+        : [];
+
+  let tabContent = '';
+  if (activeTab === 'content') {
+    tabContent = `
+      <div class="week-body-grid">
+        <div>
+          <div class="week-subhead">${t.topicsLabel}</div>
+          <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
+          <div class="week-subhead">${t.mediaLabel}</div>
+          <div class="media-chips">${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}</div>
+        </div>
+        <div>
+          ${chapterImg ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>` : ''}
+          <div class="callout callout-lab"><strong>${t.labLabel}</strong><span>${item.lab}</span></div>
+        </div>
+      </div>`;
+  } else if (activeTab === 'video') {
+    tabContent = `
+      <div class="week-subhead">${t.videoSectionLabel}</div>
+      <div class="video-case-grid">
+        ${videos
+          .map(
+            (v) => `
+            <div class="video-case-card">
+              <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
+                <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+                <span class="video-play-btn" aria-hidden="true">▶</span>
+              </div>
+              <div class="video-case-body">
+                <span class="video-tool-badge">${v.tool}</span>
+                <div class="video-case-title">${v.title}</div>
+                <p class="video-case-desc">${v.desc}</p>
+                <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
+              </div>
+            </div>`
+          )
+          .join('')}
+      </div>`;
+  } else if (activeTab === 'game') {
+    const g = mod.game[state.lang];
+    const picked = state.chapterGameAns[item.id];
+    const answered = picked !== undefined;
+    const ok = picked === g.ans;
+    tabContent = `
+      <div class="ch-activity-box">
+        <span class="ch-activity-badge">${g.badge}</span>
+        <div class="ch-game-prompt">${g.prompt}</div>
+        <div class="quiz-options">
+          ${g.opts
+            .map((o, i) => {
+              let cls = 'quiz-opt';
+              if (answered) {
+                if (i === g.ans) cls += ' correct';
+                else if (i === picked) cls += ' wrong';
+              }
+              return `<button type="button" class="${cls} js-ch-game-opt" data-ch-id="${item.id}" data-opt-i="${i}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + i)}. ${o}</button>`;
+            })
+            .join('')}
+        </div>
+        ${answered ? `<div class="quiz-feedback"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${g.exp}</div>` : ''}
+        ${answered ? `<button type="button" class="btn btn-secondary btn-xs js-ch-game-reset" data-ch-id="${item.id}">${isTh ? 'เล่นเกมนี้อีกครั้ง' : 'Play Again'}</button>` : ''}
+      </div>`;
+  } else if (activeTab === 'worksheet') {
+    const ws = mod.worksheet[state.lang];
+    tabContent = `
+      <div class="worksheet-card">
+        <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--text);">${ws.title}</h4>
+        <ol class="worksheet-steps">${ws.steps.map((st) => `<li>${st}</li>`).join('')}</ol>
+        ${
+          item.aiActivity
+            ? `<div class="callout callout-ai">
+                <strong>${t.aiLabel}</strong>
+                <span>${item.aiActivity}</span>
+                ${
+                  ws.prompt
+                    ? `<div class="prompt-box">
+                        <div class="prompt-box-top">
+                          <span>✨ ${isTh ? 'ตัวอย่าง Prompt สำหรับลองใช้กับ AI' : 'Sample AI Prompt'}</span>
+                          <button type="button" class="btn btn-secondary btn-xs js-copy-prompt" data-prompt="${ws.prompt.replace(/"/g, '&quot;')}">${isTh ? '📋 คัดลอก Prompt' : '📋 Copy Prompt'}</button>
+                        </div>
+                        <div>${ws.prompt}</div>
+                      </div>`
+                    : ''
+                }
+              </div>`
+            : ''
+        }
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px;">
+          <button type="button" class="quest-complete-btn ${isDone ? 'done' : ''}" style="margin-top: 0;" data-quest-id="${item.id}">
+            ${isDone ? t.questBtnDone : t.questBtnTodo}
+          </button>
+          <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-xs">${t.btnClassroom} ↗</a>
+        </div>
+      </div>`;
+  } else if (activeTab === 'quiz') {
+    const qs = mod.quiz[state.lang];
+    tabContent = `
+      <div class="ch-activity-box">
+        <span class="ch-activity-badge">📝 ${isTh ? 'แบบทดสอบสั้นเช็กความเข้าใจประจำบท (2 ข้อ)' : 'Chapter Mini-Quiz (2 Questions)'}</span>
+        ${qs
+          .map((qObj, qIdx) => {
+            const key = `${item.id}_${qIdx}`;
+            const picked = state.chapterQuizAns[key];
+            const answered = picked !== undefined;
+            const ok = picked === qObj.ans;
+            return `
+              <div class="ch-mini-q-card">
+                <div style="font-weight: 700; margin-bottom: 10px;">${qIdx + 1}. ${qObj.q}</div>
+                <div class="quiz-options" style="margin-bottom: ${answered ? '10px' : '0'};">
+                  ${qObj.opts
+                    .map((opt, oi) => {
+                      let cls = 'quiz-opt';
+                      if (answered) {
+                        if (oi === qObj.ans) cls += ' correct';
+                        else if (oi === picked) cls += ' wrong';
+                      }
+                      return `<button type="button" class="${cls} js-ch-quiz-opt" data-qkey="${key}" data-oi="${oi}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+                    })
+                    .join('')}
+                </div>
+                ${answered ? `<div class="quiz-feedback" style="margin-bottom: 0;"><strong>${ok ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${qObj.exp}</div>` : ''}
+              </div>`;
+          })
+          .join('')}
+        <button type="button" class="btn btn-secondary btn-xs js-ch-quiz-reset" data-ch-id="${item.id}">${isTh ? 'ทำแบบทดสอบบทนี้ใหม่' : 'Retry Chapter Quiz'}</button>
+      </div>`;
+  }
+
+  hubEl.innerHTML = `
+    <div class="chapter-hub-header">
+      <div>
+        <div class="week-meta-row" style="margin-top: 0; margin-bottom: 6px;">
+          <span class="week-pill">${item.week}</span>
+          <span class="tag tag-hours">⏱ ${item.hours} ${t.hoursUnit}</span>
+          ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
+          ${isDone ? `<span class="tag" style="background: var(--success-soft); color: var(--success);">✅ +80 XP</span>` : ''}
+        </div>
+        <h3 style="font-size: 1.25rem; line-height: 1.35;">${item.title}</h3>
+      </div>
+    </div>
+
+    <div class="chapter-stepper" role="tablist" aria-label="Chapter Learning Steps">
+      <button type="button" class="step-tab ${activeTab === 'content' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="content"><span class="step-num">1</span> 📖 ${isTh ? 'เนื้อหา' : 'Content'}</button>
+      <button type="button" class="step-tab ${activeTab === 'video' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="video"><span class="step-num">2</span> 🎬 ${isTh ? 'วิดีโอ' : 'Video'}</button>
+      <button type="button" class="step-tab ${activeTab === 'game' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="game"><span class="step-num">3</span> 🎮 ${isTh ? 'เกมประจำบท' : 'Mini-Game'}</button>
+      <button type="button" class="step-tab ${activeTab === 'worksheet' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="worksheet"><span class="step-num">4</span> 📋 ${isTh ? 'ใบงาน' : 'Worksheet'}</button>
+      <button type="button" class="step-tab ${activeTab === 'quiz' ? 'active' : ''}" data-ch-id="${item.id}" data-ch-tab="quiz"><span class="step-num">5</span> 📝 ${isTh ? 'แบบทดสอบ' : 'Mini-Quiz'}</button>
+    </div>
+
+    ${tabContent}
+  `;
+
+  hubEl.querySelectorAll('.step-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       state.chapterTabs[tab.getAttribute('data-ch-id')] = tab.getAttribute('data-ch-tab');
-      renderSyllabus();
+      renderChaptersHub();
     });
   });
 
-  // Chapter Mini-Game Options
-  listEl.querySelectorAll('.js-ch-game-opt').forEach((btn) => {
+  hubEl.querySelectorAll('.js-ch-game-opt').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const chId = btn.getAttribute('data-ch-id');
-      state.chapterGameAns[chId] = Number(btn.getAttribute('data-opt-i'));
-      renderSyllabus();
+      state.chapterGameAns[btn.getAttribute('data-ch-id')] = Number(btn.getAttribute('data-opt-i'));
+      renderChaptersHub();
     });
   });
-  listEl.querySelectorAll('.js-ch-game-reset').forEach((btn) => {
+  hubEl.querySelectorAll('.js-ch-game-reset').forEach((btn) => {
     btn.addEventListener('click', () => {
       delete state.chapterGameAns[btn.getAttribute('data-ch-id')];
-      renderSyllabus();
+      renderChaptersHub();
     });
   });
 
-  // Copy AI Prompt Button
-  listEl.querySelectorAll('.js-copy-prompt').forEach((btn) => {
+  hubEl.querySelectorAll('.js-copy-prompt').forEach((btn) => {
     btn.addEventListener('click', () => {
       const promptText = btn.getAttribute('data-prompt');
       if (navigator.clipboard && promptText) {
         navigator.clipboard.writeText(promptText).then(() => {
-          btn.textContent = state.lang === 'th' ? '✅ คัดลอกแล้ว!' : '✅ Copied!';
+          btn.textContent = isTh ? '✅ คัดลอกแล้ว!' : '✅ Copied!';
           setTimeout(() => {
-            btn.textContent = state.lang === 'th' ? '📋 คัดลอก Prompt' : '📋 Copy Prompt';
+            btn.textContent = isTh ? '📋 คัดลอก Prompt' : '📋 Copy Prompt';
           }, 1800);
         });
       }
     });
   });
 
-  // Chapter Mini-Quiz Options
-  listEl.querySelectorAll('.js-ch-quiz-opt').forEach((btn) => {
+  hubEl.querySelectorAll('.js-ch-quiz-opt').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.chapterQuizAns[btn.getAttribute('data-qkey')] = Number(btn.getAttribute('data-oi'));
-      renderSyllabus();
+      renderChaptersHub();
     });
   });
-  listEl.querySelectorAll('.js-ch-quiz-reset').forEach((btn) => {
+  hubEl.querySelectorAll('.js-ch-quiz-reset').forEach((btn) => {
     btn.addEventListener('click', () => {
       const chId = btn.getAttribute('data-ch-id');
       delete state.chapterQuizAns[`${chId}_0`];
       delete state.chapterQuizAns[`${chId}_1`];
-      renderSyllabus();
+      renderChaptersHub();
     });
   });
 
-  listEl.querySelectorAll('.week-trigger').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const card = trigger.closest('.week-card');
-      const id = card.getAttribute('data-week-id');
-      if (state.openWeeks.has(id)) {
-        state.openWeeks.delete(id);
-      } else {
-        state.openWeeks.add(id);
-      }
-      renderSyllabus();
-    });
-  });
-
-  // Chapter Quest Complete Buttons (+80 XP)
-  listEl.querySelectorAll('.quest-complete-btn').forEach((btn) => {
+  hubEl.querySelectorAll('.quest-complete-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const qid = btn.getAttribute('data-quest-id');
       const idx = state.gamify.completedChapters.indexOf(qid);
-      if (idx >= 0) {
-        state.gamify.completedChapters.splice(idx, 1);
-      } else {
-        state.gamify.completedChapters.push(qid);
-      }
+      if (idx >= 0) state.gamify.completedChapters.splice(idx, 1);
+      else state.gamify.completedChapters.push(qid);
       saveGamify();
       renderQuestHud();
       renderSyllabus();
+      renderChaptersHub();
     });
   });
 
-  // Inline click-to-play YouTube videos
-  listEl.querySelectorAll('.video-player-box').forEach((box) => {
+  hubEl.querySelectorAll('.video-player-box').forEach((box) => {
     const play = () => {
       const vid = box.getAttribute('data-yt-id');
       if (!vid || box.querySelector('iframe')) return;
@@ -2753,6 +2786,7 @@ function renderAll() {
   renderQuestHud();
   renderDomains();
   renderSyllabus();
+  renderChaptersHub();
   renderInteractiveLab();
   renderAssessment();
   renderResources();
@@ -3038,18 +3072,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Expand / Collapse All Weeks
-  document.getElementById('expandAllBtn').addEventListener('click', () => {
-    const t = CONTENT[state.lang];
-    state.allExpanded = !state.allExpanded;
-    if (state.allExpanded) {
-      t.syllabus.forEach((item) => state.openWeeks.add(item.id));
-    } else {
-      state.openWeeks.clear();
-    }
-    document.getElementById('expandAllBtn').textContent = state.allExpanded ? t.collapseAll : t.expandAll;
-    renderSyllabus();
-  });
+  // Expand / Collapse All Weeks (if button exists)
+  const expandBtnEl = document.getElementById('expandAllBtn');
+  if (expandBtnEl) {
+    expandBtnEl.addEventListener('click', () => {
+      const t = CONTENT[state.lang];
+      state.allExpanded = !state.allExpanded;
+      if (state.allExpanded) {
+        t.syllabus.forEach((item) => state.openWeeks.add(item.id));
+      } else {
+        state.openWeeks.clear();
+      }
+      expandBtnEl.textContent = state.allExpanded ? t.collapseAll : t.expandAll;
+      renderSyllabus();
+    });
+  }
 
   // Reset Grade Calculator
   document.getElementById('resetCalcBtn').addEventListener('click', () => {
