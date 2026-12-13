@@ -8,99 +8,104 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-4" />
+  <link rel="stylesheet" href="styles.css?v=20261213-5" />
 </head>
 <body>
-  <!-- Navigation Bar -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand">
-        <span class="brand-badge">4613240</span>
-        <span class="brand-text" data-i18n="brandTitle">วิศวกรรมซอฟต์แวร์</span>
+  <!-- Left Sidebar Navigation -->
+  <aside id="sidebar" class="sidebar" aria-label="Course Sidebar Navigation">
+    <div class="sidebar-header">
+      <a href="#top" class="sidebar-brand">
+        <div class="sidebar-brand-top">
+          <span class="brand-badge">4613240</span>
+          <span class="brand-text" data-i18n="brandTitle">วิศวกรรมซอฟต์แวร์</span>
+        </div>
+        <div class="sidebar-brand-sub">CS • SKRU • 1/2569</div>
       </a>
-
-      <nav aria-label="Primary Navigation">
-        <ul class="nav-links">
-          <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
-          <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
-          <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
-          <li><a href="#interactive" data-i18n="navInteractive">Interactive Lab</a></li>
-          <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
-          <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
-          <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-controls">
-        <!-- Font Size Controls -->
-        <div class="font-controls" role="group" aria-label="Font size controls">
-          <button type="button" id="fontDecrease" class="font-step-btn" aria-label="Decrease font size" title="ลดขนาดตัวอักษร">A-</button>
-          <button type="button" id="fontReset" class="font-step-btn active" aria-label="Default font size" title="ขนาดตัวอักษรปกติ">A</button>
-          <button type="button" id="fontIncrease" class="font-step-btn" aria-label="Increase font size" title="เพิ่มขนาดตัวอักษร">A+</button>
-        </div>
-
-        <!-- Template Picker -->
-        <div class="template-picker">
-          <button type="button" id="templateToggle" class="control-btn" aria-haspopup="true" aria-expanded="false" title="เลือก Template เว็บไซต์">
-            <span aria-hidden="true">🎨</span>
-            <span class="template-label-text" data-i18n="templateBtn">ธีม</span>
-          </button>
-          <div id="templateMenu" class="template-menu" role="menu" aria-label="Website Templates">
-            <div class="template-menu-title" data-i18n="templateMenuTitle">เลือก Template เว็บไซต์</div>
-            <button type="button" class="template-option active" data-template-choice="sky" role="menuitem">
-              <span class="swatch swatch-sky"></span>
-              <span data-i18n="tplSky">ฟ้า-ขาว (Sky Clean)</span>
-            </button>
-            <button type="button" class="template-option" data-template-choice="gamified" role="menuitem">
-              <span class="swatch swatch-gamified"></span>
-              <span data-i18n="tplGamified">🎮 Modern Gamified Classroom</span>
-            </button>
-            <button type="button" class="template-option" data-template-choice="tech" role="menuitem">
-              <span class="swatch swatch-tech"></span>
-              <span data-i18n="tplTech">เทค-ครามเข้ม (Modern Tech)</span>
-            </button>
-            <button type="button" class="template-option" data-template-choice="emerald" role="menuitem">
-              <span class="swatch swatch-emerald"></span>
-              <span data-i18n="tplEmerald">เขียว-มรกต (Emerald)</span>
-            </button>
-            <button type="button" class="template-option" data-template-choice="skru" role="menuitem">
-              <span class="swatch swatch-skru"></span>
-              <span data-i18n="tplSkru">น้ำเงิน-ทอง (SKRU Royal)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Language Switcher -->
-        <button type="button" id="langToggle" class="control-btn lang-toggle" aria-label="Switch Language (Thai / English)" title="สลับภาษา TH / EN">
-          <span class="lang-pill active" data-lang-pill="th">TH</span>
-          <span class="lang-pill" data-lang-pill="en">EN</span>
-        </button>
-
-        <!-- Light / Dark Mode Switcher -->
-        <button type="button" id="themeToggle" class="control-btn theme-btn" aria-label="Toggle Light/Dark Mode" title="สลับโหมดกลางวัน / กลางคืน">
-          <span id="themeIcon" aria-hidden="true">🌙</span>
-        </button>
-
-        <!-- Mobile Menu Button -->
-        <button type="button" id="menuToggle" class="control-btn menu-btn" aria-label="Toggle Menu" aria-expanded="false">
-          <span aria-hidden="true">☰</span>
-        </button>
-      </div>
     </div>
-  </header>
 
-  <!-- Mobile Navigation Drawer -->
-  <div id="mobileNav" class="mobile-nav" aria-label="Mobile Navigation">
-    <ul>
-      <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
-      <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
-      <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
-      <li><a href="#interactive" data-i18n="navInteractive">Interactive Lab</a></li>
-      <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
-      <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
-      <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
-    </ul>
-  </div>
+    <nav class="sidebar-nav" aria-label="Primary Navigation">
+      <ul>
+        <li><a href="#overview"><span class="sidebar-icon" aria-hidden="true">📖</span><span data-i18n="navOverview">ภาพรวม</span></a></li>
+        <li><a href="#outcomes"><span class="sidebar-icon" aria-hidden="true">🎯</span><span data-i18n="navOutcomes">ผลการเรียนรู้</span></a></li>
+        <li><a href="#syllabus"><span class="sidebar-icon" aria-hidden="true">🗓️</span><span data-i18n="navSyllabus">แผนการสอน</span></a></li>
+        <li><a href="#interactive"><span class="sidebar-icon" aria-hidden="true">🎮</span><span data-i18n="navInteractive">Interactive Lab</span></a></li>
+        <li><a href="#assessment"><span class="sidebar-icon" aria-hidden="true">📊</span><span data-i18n="navAssessment">การประเมินผล</span></a></li>
+        <li><a href="#resources"><span class="sidebar-icon" aria-hidden="true">🛠️</span><span data-i18n="navResources">เครื่องมือและเอกสาร</span></a></li>
+        <li><a href="#contact"><span class="sidebar-icon" aria-hidden="true">👩‍🏫</span><span data-i18n="navContact">ติดต่อผู้สอน</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="btn btn-secondary sidebar-qr-btn js-open-qr" data-i18n="ctaQr">📱 QR Code ห้องเรียน</button>
+    </div>
+  </aside>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- Main Content Shell -->
+  <div class="app-main">
+    <!-- Top Utility Bar -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <div class="topbar-left">
+          <button type="button" id="menuToggle" class="control-btn menu-btn" aria-label="Toggle Sidebar Menu" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <span class="topbar-title" data-i18n="heroSubtitle">4613240 Software Engineering</span>
+        </div>
+
+        <div class="nav-controls">
+          <!-- Font Size Controls -->
+          <div class="font-controls" role="group" aria-label="Font size controls">
+            <button type="button" id="fontDecrease" class="font-step-btn" aria-label="Decrease font size" title="ลดขนาดตัวอักษร">A-</button>
+            <button type="button" id="fontReset" class="font-step-btn active" aria-label="Default font size" title="ขนาดตัวอักษรปกติ">A</button>
+            <button type="button" id="fontIncrease" class="font-step-btn" aria-label="Increase font size" title="เพิ่มขนาดตัวอักษร">A+</button>
+          </div>
+
+          <!-- Template Picker -->
+          <div class="template-picker">
+            <button type="button" id="templateToggle" class="control-btn" aria-haspopup="true" aria-expanded="false" title="เลือก Template เว็บไซต์">
+              <span aria-hidden="true">🎨</span>
+              <span class="template-label-text" data-i18n="templateBtn">ธีม</span>
+            </button>
+            <div id="templateMenu" class="template-menu" role="menu" aria-label="Website Templates">
+              <div class="template-menu-title" data-i18n="templateMenuTitle">เลือก Template เว็บไซต์</div>
+              <button type="button" class="template-option active" data-template-choice="sky" role="menuitem">
+                <span class="swatch swatch-sky"></span>
+                <span data-i18n="tplSky">ฟ้า-ขาว (Sky Clean)</span>
+              </button>
+              <button type="button" class="template-option" data-template-choice="gamified" role="menuitem">
+                <span class="swatch swatch-gamified"></span>
+                <span data-i18n="tplGamified">🎮 Modern Gamified Classroom</span>
+              </button>
+              <button type="button" class="template-option" data-template-choice="tech" role="menuitem">
+                <span class="swatch swatch-tech"></span>
+                <span data-i18n="tplTech">เทค-ครามเข้ม (Modern Tech)</span>
+              </button>
+              <button type="button" class="template-option" data-template-choice="emerald" role="menuitem">
+                <span class="swatch swatch-emerald"></span>
+                <span data-i18n="tplEmerald">เขียว-มรกต (Emerald)</span>
+              </button>
+              <button type="button" class="template-option" data-template-choice="skru" role="menuitem">
+                <span class="swatch swatch-skru"></span>
+                <span data-i18n="tplSkru">น้ำเงิน-ทอง (SKRU Royal)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Language Switcher -->
+          <button type="button" id="langToggle" class="control-btn lang-toggle" aria-label="Switch Language (Thai / English)" title="สลับภาษา TH / EN">
+            <span class="lang-pill active" data-lang-pill="th">TH</span>
+            <span class="lang-pill" data-lang-pill="en">EN</span>
+          </button>
+
+          <!-- Light / Dark Mode Switcher -->
+          <button type="button" id="themeToggle" class="control-btn theme-btn" aria-label="Toggle Light/Dark Mode" title="สลับโหมดกลางวัน / กลางคืน">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
   <!-- Hero Section -->
   <main id="top">
@@ -133,7 +138,7 @@
         <div>
           <div class="hero-visual-wrap">
             <div class="hero-visual">
-              <img src="images/hero-banner.jpg" alt="Software Engineering Course Front Page Illustration" />
+              <img src="images/hero-banner.jpg?v=2" alt="Software Engineering Course Front Page Photo" />
             </div>
             <span class="hero-floating-badge">✨ Software Engineering • 4613240 • SKRU</span>
           </div>
@@ -482,6 +487,7 @@
       <div data-i18n="footerApproval">อ้างอิงตาม มคอ.3 (ฉบับปรับปรุง 22 มิถุนายน 2569)</div>
     </div>
   </footer>
+  </div><!-- /.app-main -->
 
   <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" title="กลับขึ้นด้านบน">↑</button>
 
@@ -528,6 +534,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-4"></script>
+  <script src="script.js?v=20261213-5"></script>
 </body>
 </html>

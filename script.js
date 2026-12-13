@@ -2274,19 +2274,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Mobile Menu
+  // Left Sidebar Drawer Toggle (Mobile / Tablet)
   const menuBtn = document.getElementById('menuToggle');
-  const mobileNav = document.getElementById('mobileNav');
-  menuBtn.addEventListener('click', () => {
-    const isOpen = mobileNav.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', String(isOpen));
-  });
-  mobileNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      mobileNav.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const closeSidebar = () => {
+    if (sidebar) sidebar.classList.remove('open');
+    if (sidebarBackdrop) sidebarBackdrop.classList.remove('open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  };
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', () => {
+      const isOpen = sidebar.classList.toggle('open');
+      if (sidebarBackdrop) sidebarBackdrop.classList.toggle('open', isOpen);
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
     });
-  });
+  }
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+  }
+  if (sidebar) {
+    sidebar.querySelectorAll('a, .js-open-qr').forEach((el) => {
+      el.addEventListener('click', closeSidebar);
+    });
+  }
 
   // Syllabus Search
   document.getElementById('syllabusSearch').addEventListener('input', (e) => {
@@ -2390,7 +2401,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Back to Top Button & Active Nav Highlight
   const backToTop = document.getElementById('backToTop');
   const sections = Array.from(document.querySelectorAll('main section[id]'));
-  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a'));
 
   window.addEventListener(
     'scroll',
