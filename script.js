@@ -10,6 +10,7 @@ const CONTENT = {
     navOverview: 'ภาพรวม',
     navOutcomes: 'ผลการเรียนรู้',
     navSyllabus: 'แผนการสอน',
+    navInteractive: 'Interactive Lab',
     navAssessment: 'การประเมินผล',
     navResources: 'เครื่องมือและเอกสาร',
     navContact: 'ติดต่อผู้สอน',
@@ -139,6 +140,104 @@ const CONTENT = {
     footerTitle: '4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering)',
     footerSub: 'สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา • ภาคการศึกษาที่ 1/2569',
     footerApproval: 'อ้างอิงตาม มคอ.3 (ฉบับปรับปรุง 22 มิถุนายน 2569)',
+
+    interactiveTag: 'Interactive Classroom Lab',
+    interactiveTitle: 'ห้องปฏิบัติการโต้ตอบสำหรับผู้เรียน',
+    interactiveSubtitle: 'ฝึกทำแบบทดสอบท้ายบท พลิกแฟลชการ์ดทบทวนก่อนสอบ และใช้การ์ด Planning Poker สำหรับ Workshop Agile ในชั้นเรียน',
+    labTabQuiz: '📝 Quiz ท้ายบท (8 ข้อ)',
+    labTabFlashcards: '🃏 Flashcards ทบทวน',
+    labTabPoker: '🎴 Planning Poker (บทที่ 2)',
+    quizScoreLabel: 'คะแนน',
+    quizNext: 'ข้อถัดไป →',
+    quizRestart: 'เริ่มทำใหม่',
+    quizFinishTitle: 'ทำแบบทดสอบครบทุกข้อแล้ว!',
+    quizCorrectPrefix: '✅ ถูกต้อง! ',
+    quizWrongPrefix: '❌ ยังไม่ถูก — ',
+    fcClickFlip: 'คลิกที่การ์ดเพื่อพลิกดูคำตอบ',
+    fcFrontTag: 'คำศัพท์ / แนวคิด',
+    fcBackTag: 'คำอธิบาย',
+    fcPrev: '← ก่อนหน้า',
+    fcNext: 'ถัดไป →',
+    fcShuffle: '🔀 สุ่มการ์ด',
+    pokerTitle: 'Agile Planning Poker (บทที่ 2)',
+    pokerDesc: 'เลือกการ์ด Story Point เพื่อประมาณการขนาดงาน (ซ่อนค่าไว้ก่อน) จากนั้นกด "เปิดการ์ด" พร้อมกันทั้งทีม',
+    pokerHidden: 'เลือกแล้ว (ซ่อนอยู่)',
+    pokerPickPrompt: 'เลือกการ์ดด้านล่าง',
+    pokerReveal: '👁️ เปิดการ์ด',
+    pokerHide: '🙈 ซ่อนการ์ด',
+    pokerReset: 'รีเซ็ต',
+
+    quiz: [
+      {
+        ch: 'บทที่ 1',
+        q: 'องค์ประกอบหลักของกรอบแนวคิดวิศวกรรมซอฟต์แวร์ (SE Framework) ประกอบด้วยอะไรบ้าง?',
+        opts: ['Hardware, Network, Database', 'Process, Methods, Tools', 'Coding, Marketing, Sales', 'HTML, CSS, JavaScript'],
+        ans: 1,
+        exp: 'SE Framework ประกอบด้วย 3 ชั้นหลักบนรากฐานคุณภาพ คือ Process (กระบวนการ), Methods (วิธีการ), และ Tools (เครื่องมือ)'
+      },
+      {
+        ch: 'บทที่ 2',
+        q: 'เครื่องมือใดใน Agile ที่ใช้แสดงปริมาณงานคงเหลือเทียบกับเวลาที่เหลืออยู่ใน Sprint?',
+        opts: ['Class Diagram', 'Burndown Chart', 'ER Diagram', 'Sequence Diagram'],
+        ans: 1,
+        exp: 'Burndown Chart ใช้ติดตามงานคงเหลือ (Story Points / Hours) ในแต่ละวันของ Sprint เพื่อดูแนวโน้มว่าจะเสร็จทันหรือไม่'
+      },
+      {
+        ch: 'บทที่ 3',
+        q: 'ตัวอักษร "S" ในหลักการออกแบบ SOLID หมายถึงข้อใด?',
+        opts: ['Simple Interface Principle', 'Single Responsibility Principle', 'Static Inheritance Principle', 'Structured Integration Principle'],
+        ans: 1,
+        exp: 'Single Responsibility Principle (SRP) ระบุว่าคลาสหนึ่งควรมีหน้าที่รับผิดชอบเพียงอย่างเดียว (มีเหตุผลเดียวที่จะเปลี่ยนแปลง)'
+      },
+      {
+        ch: 'บทที่ 4',
+        q: 'Design Pattern กลุ่มใดที่เน้นเรื่อง "กลไกการสร้างออบเจกต์" เช่น Factory Method และ Singleton?',
+        opts: ['Creational Patterns', 'Structural Patterns', 'Behavioral Patterns', 'Anti-Patterns'],
+        ans: 0,
+        exp: 'Creational Patterns (เช่น Singleton, Factory, Builder) ใช้จัดการการสร้างออบเจกต์ให้ยืดหยุ่นและลดการผูกมัดโดยตรง'
+      },
+      {
+        ch: 'บทที่ 5',
+        q: 'เครื่องมือใดในรายวิชานี้ที่ใช้สำหรับฝึกทดสอบ API (ส่ง Request และตรวจ Response)?',
+        opts: ['draw.io', 'Postman', 'Trello', 'SonarQube'],
+        ans: 1,
+        exp: 'Postman ใช้สำหรับออกแบบและทดสอบ REST API (ส่ง HTTP Request, ตรวจ Status Code และ JSON Response)'
+      },
+      {
+        ch: 'บทที่ 6',
+        q: 'มาตรฐานสากลใดที่ใช้ประเมินคุณลักษณะคุณภาพซอฟต์แวร์ (เช่น Reliability, Security, Maintainability)?',
+        opts: ['ISO 9001', 'ISO/IEC 25010', 'IEEE 802.11', 'HTTP/2'],
+        ans: 1,
+        exp: 'ISO/IEC 25010 เป็นมาตรฐานแบบจำลองคุณภาพผลิตภัณฑ์ซอฟต์แวร์ที่ใช้ในบทที่ 6 ร่วมกับ SQA Checklist และ SonarQube'
+      },
+      {
+        ch: 'บทที่ 7',
+        q: 'ไฟล์รูปแบบใดที่ใช้กำหนด Workflow ของ CI/CD Pipeline ใน GitHub Actions?',
+        opts: ['YAML (.yml)', 'SQL (.sql)', 'DOCX (.docx)', 'CSV (.csv)'],
+        ans: 0,
+        exp: 'GitHub Actions ใช้ไฟล์ YAML ในโฟลเดอร์ .github/workflows/ เพื่อกำหนดขั้นตอน Build, Test และ Deploy อัตโนมัติ'
+      },
+      {
+        ch: 'บทที่ 8',
+        q: 'การปรับปรุงโครงสร้างภายในของโค้ดให้สะอาดขึ้นโดย "ไม่เปลี่ยนพฤติกรรมภายนอก" เรียกว่าอะไร?',
+        opts: ['Deployment', 'Refactoring', 'Requirements Gathering', 'Planning Poker'],
+        ans: 1,
+        exp: 'Refactoring คือการปรับโครงสร้างโค้ดเพื่อลด Technical Debt และเพิ่มความสามารถในการบำรุงรักษาโดยผลลัพธ์ภายนอกยังเหมือนเดิม'
+      }
+    ],
+
+    flashcards: [
+      { tag: 'บทที่ 1 • SE Framework', term: 'Process, Methods, Tools', def: 'กรอบแนวคิดวิศวกรรมซอฟต์แวร์: กระบวนการจัดการ, วิธีการทางเทคนิค และเครื่องมือช่วยพัฒนา' },
+      { tag: 'บทที่ 2 • Agile', term: 'Story Point & Planning Poker', def: 'หน่วยวัดความซับซ้อน/ขนาดงานสัมพัทธ์ โดยให้ทีมร่วมกันประมาณการด้วยการ์ดลำดับ Fibonacci' },
+      { tag: 'บทที่ 3 • SOLID', term: 'High Cohesion & Low Coupling', def: 'โมดูลหนึ่งทำงานที่เกี่ยวข้องกันอย่างแน่นแฟ้น (Cohesion สูง) และพึ่งพาโมดูลอื่นให้น้อยที่สุด (Coupling ต่ำ)' },
+      { tag: 'บทที่ 3 • SOLID', term: 'Open/Closed Principle (OCP)', def: 'ซอฟต์แวร์ควรเปิดรับการขยายความสามารถ (Open for extension) แต่ปิดต่อการแก้ไขโค้ดเดิม (Closed for modification)' },
+      { tag: 'บทที่ 4 • Patterns', term: 'Creational / Structural / Behavioral', def: '3 กลุ่มหลักของ GoF Design Patterns: การสร้างออบเจกต์, การจัดโครงสร้างคลาส และพฤติกรรมการสื่อสารระหว่างออบเจกต์' },
+      { tag: 'บทที่ 4 • Anti-Pattern', term: 'Anti-Pattern', def: 'แนวทางแก้ปัญหาที่ดูเหมือนสะดวกในตอนแรก แต่สร้างปัญหาและความยากลำบากในการดูแลระยะยาว (เช่น God Object)' },
+      { tag: 'บทที่ 5 • Testing', term: 'Levels of Testing', def: 'ลำดับขั้นการทดสอบ: Unit Testing → Integration Testing → System Testing → Acceptance Testing (UAT)' },
+      { tag: 'บทที่ 6 • SQA', term: 'ISO/IEC 25010 & Static Analysis', def: 'มาตรฐานคุณภาพซอฟต์แวร์ 8 ด้าน และการตรวจคุณภาพโค้ดโดยไม่ต้องรันโปรแกรมจริงด้วยเครื่องมือเช่น SonarQube' },
+      { tag: 'บทที่ 7 • DevOps', term: 'CI / CD Pipeline', def: 'Continuous Integration (รวมโค้ดและทดสอบอัตโนมัติ) + Continuous Delivery/Deployment (ส่งมอบซอฟต์แวร์อย่างต่อเนื่อง)' },
+      { tag: 'บทที่ 8 • Maintenance', term: 'Technical Debt & Refactoring', def: 'ต้นทุนแฝงจากการเลือกวิธีลัดในการเขียนโค้ด ซึ่งลดลงได้ด้วยการ Refactoring ปรับโครงสร้างโค้ดอย่างเป็นระบบ' }
+    ],
 
     domains: [
       {
@@ -468,6 +567,7 @@ const CONTENT = {
     navOverview: 'Overview',
     navOutcomes: 'Outcomes',
     navSyllabus: 'Syllabus',
+    navInteractive: 'Interactive Lab',
     navAssessment: 'Assessment',
     navResources: 'Resources',
     navContact: 'Contact',
@@ -597,6 +697,104 @@ const CONTENT = {
     footerTitle: '4613240 Software Engineering',
     footerSub: 'Computer Science, Faculty of Science and Technology, Songkhla Rajabhat University • Semester 1/2026',
     footerApproval: 'Aligned with Official TQF3 (Revised 22 June 2026)',
+
+    interactiveTag: 'Interactive Classroom Lab',
+    interactiveTitle: 'Interactive Student Activities',
+    interactiveSubtitle: 'Test your knowledge with chapter quizzes, flip study flashcards, and run live Agile Planning Poker in class.',
+    labTabQuiz: '📝 Chapter Quiz (8 Qs)',
+    labTabFlashcards: '🃏 Study Flashcards',
+    labTabPoker: '🎴 Planning Poker (Ch. 2)',
+    quizScoreLabel: 'Score',
+    quizNext: 'Next Question →',
+    quizRestart: 'Restart Quiz',
+    quizFinishTitle: 'Quiz Completed!',
+    quizCorrectPrefix: '✅ Correct! ',
+    quizWrongPrefix: '❌ Not quite — ',
+    fcClickFlip: 'Click card to flip',
+    fcFrontTag: 'Term / Concept',
+    fcBackTag: 'Explanation',
+    fcPrev: '← Previous',
+    fcNext: 'Next →',
+    fcShuffle: '🔀 Shuffle',
+    pokerTitle: 'Agile Planning Poker (Chapter 2)',
+    pokerDesc: 'Pick a Story Point card privately (kept face-down), then click "Reveal Card" together with your Agile team.',
+    pokerHidden: 'Selected (Hidden)',
+    pokerPickPrompt: 'Pick a card below',
+    pokerReveal: '👁️ Reveal Card',
+    pokerHide: '🙈 Hide Card',
+    pokerReset: 'Reset',
+
+    quiz: [
+      {
+        ch: 'Chapter 1',
+        q: 'What are the three core layers of the Software Engineering (SE) Framework?',
+        opts: ['Hardware, Network, Database', 'Process, Methods, Tools', 'Coding, Marketing, Sales', 'HTML, CSS, JavaScript'],
+        ans: 1,
+        exp: 'The SE Framework sits on a quality focus and consists of Process, Methods, and Tools.'
+      },
+      {
+        ch: 'Chapter 2',
+        q: 'Which Agile chart tracks remaining work versus time left in a Sprint?',
+        opts: ['Class Diagram', 'Burndown Chart', 'ER Diagram', 'Sequence Diagram'],
+        ans: 1,
+        exp: 'A Burndown Chart visualizes remaining Story Points or hours across the Sprint timeline.'
+      },
+      {
+        ch: 'Chapter 3',
+        q: 'What does the "S" in SOLID design principles stand for?',
+        opts: ['Simple Interface Principle', 'Single Responsibility Principle', 'Static Inheritance Principle', 'Structured Integration Principle'],
+        ans: 1,
+        exp: 'Single Responsibility Principle (SRP) states that a class should have only one reason to change.'
+      },
+      {
+        ch: 'Chapter 4',
+        q: 'Which Design Pattern category focuses on object creation mechanisms (e.g., Factory, Singleton)?',
+        opts: ['Creational Patterns', 'Structural Patterns', 'Behavioral Patterns', 'Anti-Patterns'],
+        ans: 0,
+        exp: 'Creational Patterns abstract the instantiation process to keep systems flexible and decoupled.'
+      },
+      {
+        ch: 'Chapter 5',
+        q: 'Which tool covered in this course is used for API Testing (requests & responses)?',
+        opts: ['draw.io', 'Postman', 'Trello', 'SonarQube'],
+        ans: 1,
+        exp: 'Postman is used in Chapter 5 labs to design, send, and validate REST API test cases.'
+      },
+      {
+        ch: 'Chapter 6',
+        q: 'Which international standard defines software product quality characteristics (Reliability, Security, etc.)?',
+        opts: ['ISO 9001', 'ISO/IEC 25010', 'IEEE 802.11', 'HTTP/2'],
+        ans: 1,
+        exp: 'ISO/IEC 25010 defines the software quality model used alongside SQA Checklists and SonarQube.'
+      },
+      {
+        ch: 'Chapter 7',
+        q: 'Which file format is used to define CI/CD Workflows in GitHub Actions?',
+        opts: ['YAML (.yml)', 'SQL (.sql)', 'DOCX (.docx)', 'CSV (.csv)'],
+        ans: 0,
+        exp: 'GitHub Actions workflows are defined using YAML files inside .github/workflows/.'
+      },
+      {
+        ch: 'Chapter 8',
+        q: 'Improving internal code structure without changing its external behavior is called what?',
+        opts: ['Deployment', 'Refactoring', 'Requirements Gathering', 'Planning Poker'],
+        ans: 1,
+        exp: 'Refactoring reduces Technical Debt and improves maintainability while preserving external behavior.'
+      }
+    ],
+
+    flashcards: [
+      { tag: 'Ch. 1 • SE Framework', term: 'Process, Methods, Tools', def: 'The three foundational layers of Software Engineering built upon a commitment to quality.' },
+      { tag: 'Ch. 2 • Agile', term: 'Story Point & Planning Poker', def: 'Relative effort estimation technique where teams vote using Fibonacci-numbered cards.' },
+      { tag: 'Ch. 3 • SOLID', term: 'High Cohesion & Low Coupling', def: 'Modules should group closely related responsibilities while minimizing dependencies on other modules.' },
+      { tag: 'Ch. 3 • SOLID', term: 'Open/Closed Principle (OCP)', def: 'Software entities should be open for extension, yet closed for modification.' },
+      { tag: 'Ch. 4 • Patterns', term: 'Creational / Structural / Behavioral', def: 'The three GoF Design Pattern categories addressing object creation, class composition, and object interaction.' },
+      { tag: 'Ch. 4 • Anti-Pattern', term: 'Anti-Pattern', def: 'A common but counterproductive solution that causes long-term maintenance issues (e.g., God Object).' },
+      { tag: 'Ch. 5 • Testing', term: 'Levels of Testing', def: 'Testing progression: Unit Testing → Integration Testing → System Testing → Acceptance Testing (UAT).' },
+      { tag: 'Ch. 6 • SQA', term: 'ISO/IEC 25010 & Static Analysis', def: 'International software quality model paired with automated static code inspection tools like SonarQube.' },
+      { tag: 'Ch. 7 • DevOps', term: 'CI / CD Pipeline', def: 'Continuous Integration (automated build/test) combined with Continuous Delivery/Deployment.' },
+      { tag: 'Ch. 8 • Maintenance', term: 'Technical Debt & Refactoring', def: 'Implied future rework cost caused by quick shortcuts, repaid through disciplined code refactoring.' }
+    ],
 
     domains: [
       {
@@ -946,6 +1144,16 @@ const state = {
   template: localStorage.getItem('se4613240_template') || 'sky',
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   activeDomain: 0,
+  activeLabTab: 'quiz',
+  quizIdx: 0,
+  quizScore: 0,
+  quizSelected: null,
+  quizDone: false,
+  fcIdx: 0,
+  fcFlipped: false,
+  fcOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  pokerCard: null,
+  pokerRevealed: false,
   syllabusFilter: 'all',
   searchQuery: '',
   openWeeks: new Set(['w1-2']),
@@ -1283,10 +1491,224 @@ function applyFontSize(size) {
   if (incBtn) incBtn.classList.toggle('active', idx >= 2);
 }
 
+function renderInteractiveLab() {
+  const t = CONTENT[state.lang];
+  const panel = document.getElementById('labPanel');
+  if (!panel) return;
+
+  document.querySelectorAll('#labTabs .tab-btn').forEach((btn) => {
+    const isActive = btn.getAttribute('data-lab-tab') === state.activeLabTab;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+
+  if (state.activeLabTab === 'quiz') {
+    if (state.quizDone) {
+      const total = t.quiz.length;
+      const pct = Math.round((state.quizScore / total) * 100);
+      panel.innerHTML = `
+        <div style="text-align: center; padding: 20px 10px;">
+          <div style="font-size: 2.6rem; margin-bottom: 10px;">${pct >= 75 ? '🎉' : '💪'}</div>
+          <h3 style="font-size: 1.4rem; margin-bottom: 8px;">${t.quizFinishTitle}</h3>
+          <p style="font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-bottom: 18px;">
+            ${t.quizScoreLabel}: ${state.quizScore} / ${total} (${pct}%)
+          </p>
+          <button type="button" id="quizRestartBtn" class="btn btn-primary">${t.quizRestart}</button>
+        </div>
+      `;
+      document.getElementById('quizRestartBtn').addEventListener('click', () => {
+        state.quizIdx = 0;
+        state.quizScore = 0;
+        state.quizSelected = null;
+        state.quizDone = false;
+        renderInteractiveLab();
+      });
+      return;
+    }
+
+    const q = t.quiz[state.quizIdx];
+    const answered = state.quizSelected !== null;
+    const isCorrect = state.quizSelected === q.ans;
+
+    panel.innerHTML = `
+      <div class="quiz-header-row">
+        <span class="quiz-progress-pill">${q.ch} • ${state.quizIdx + 1} / ${t.quiz.length}</span>
+        <span class="quiz-progress-pill">${t.quizScoreLabel}: ${state.quizScore}</span>
+      </div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts
+          .map((opt, idx) => {
+            let cls = 'quiz-opt';
+            if (answered) {
+              if (idx === q.ans) cls += ' correct';
+              else if (idx === state.quizSelected) cls += ' wrong';
+            }
+            return `<button type="button" class="${cls}" data-opt-idx="${idx}" ${answered ? 'disabled' : ''}>${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+          })
+          .join('')}
+      </div>
+      ${
+        answered
+          ? `<div class="quiz-feedback"><strong>${isCorrect ? t.quizCorrectPrefix : t.quizWrongPrefix}</strong>${q.exp}</div>`
+          : ''
+      }
+      <div class="quiz-actions">
+        <button type="button" id="quizRestartBtn" class="btn btn-secondary">${t.quizRestart}</button>
+        ${answered ? `<button type="button" id="quizNextBtn" class="btn btn-primary">${t.quizNext}</button>` : ''}
+      </div>
+    `;
+
+    panel.querySelectorAll('.quiz-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-opt-idx'));
+        state.quizSelected = idx;
+        if (idx === q.ans) state.quizScore += 1;
+        renderInteractiveLab();
+      });
+    });
+
+    document.getElementById('quizRestartBtn').addEventListener('click', () => {
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizSelected = null;
+      state.quizDone = false;
+      renderInteractiveLab();
+    });
+
+    const nextBtn = document.getElementById('quizNextBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (state.quizIdx + 1 < t.quiz.length) {
+          state.quizIdx += 1;
+          state.quizSelected = null;
+        } else {
+          state.quizDone = true;
+        }
+        renderInteractiveLab();
+      });
+    }
+  } else if (state.activeLabTab === 'flashcards') {
+    const card = t.flashcards[state.fcOrder[state.fcIdx]];
+    panel.innerHTML = `
+      <div class="flashcard-stage">
+        <div id="flashcardEl" class="flashcard ${state.fcFlipped ? 'flipped' : ''}" role="button" tabindex="0" aria-label="Flip flashcard">
+          <div class="flashcard-face flashcard-front">
+            <div class="flashcard-tag">${card.tag} • ${state.fcIdx + 1}/${t.flashcards.length}</div>
+            <div class="flashcard-term">${card.term}</div>
+            <div class="flashcard-hint">👆 ${t.fcClickFlip}</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-tag">${t.fcBackTag}</div>
+            <div class="flashcard-def">${card.def}</div>
+            <div class="flashcard-hint">👆 ${t.fcClickFlip}</div>
+          </div>
+        </div>
+      </div>
+      <div class="flashcard-controls">
+        <button type="button" id="fcPrevBtn" class="btn btn-secondary">${t.fcPrev}</button>
+        <button type="button" id="fcShuffleBtn" class="btn btn-secondary">${t.fcShuffle}</button>
+        <button type="button" id="fcNextBtn" class="btn btn-primary">${t.fcNext}</button>
+      </div>
+    `;
+
+    const flipCard = () => {
+      state.fcFlipped = !state.fcFlipped;
+      document.getElementById('flashcardEl').classList.toggle('flipped', state.fcFlipped);
+    };
+    const fcEl = document.getElementById('flashcardEl');
+    fcEl.addEventListener('click', flipCard);
+    fcEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    document.getElementById('fcPrevBtn').addEventListener('click', () => {
+      state.fcIdx = (state.fcIdx - 1 + t.flashcards.length) % t.flashcards.length;
+      state.fcFlipped = false;
+      renderInteractiveLab();
+    });
+    document.getElementById('fcNextBtn').addEventListener('click', () => {
+      state.fcIdx = (state.fcIdx + 1) % t.flashcards.length;
+      state.fcFlipped = false;
+      renderInteractiveLab();
+    });
+    document.getElementById('fcShuffleBtn').addEventListener('click', () => {
+      state.fcOrder = [...state.fcOrder].sort(() => Math.random() - 0.5);
+      state.fcIdx = 0;
+      state.fcFlipped = false;
+      renderInteractiveLab();
+    });
+  } else if (state.activeLabTab === 'poker') {
+    const deck = ['1', '2', '3', '5', '8', '13', '21', '?'];
+    const displayVal = state.pokerCard === null ? '🃏' : state.pokerRevealed ? state.pokerCard : '🔒';
+    const displaySub =
+      state.pokerCard === null
+        ? t.pokerPickPrompt
+        : state.pokerRevealed
+          ? 'Story Points'
+          : t.pokerHidden;
+
+    panel.innerHTML = `
+      <div class="poker-stage">
+        <div style="text-align: center; max-width: 560px;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 6px;">${t.pokerTitle}</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">${t.pokerDesc}</p>
+        </div>
+
+        <div class="poker-display ${state.pokerRevealed && state.pokerCard !== null ? 'revealed' : ''}">
+          <div class="poker-big-val">${displayVal}</div>
+          <div class="poker-sub-val">${displaySub}</div>
+        </div>
+
+        <div class="poker-deck">
+          ${deck
+            .map(
+              (val) =>
+                `<button type="button" class="poker-card-btn ${state.pokerCard === val ? 'selected' : ''}" data-poker-val="${val}">${val}</button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="flashcard-controls">
+          <button type="button" id="pokerRevealBtn" class="btn btn-primary" ${state.pokerCard === null ? 'disabled' : ''}>
+            ${state.pokerRevealed ? t.pokerHide : t.pokerReveal}
+          </button>
+          <button type="button" id="pokerResetBtn" class="btn btn-secondary">${t.pokerReset}</button>
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll('.poker-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.pokerCard = btn.getAttribute('data-poker-val');
+        state.pokerRevealed = false;
+        renderInteractiveLab();
+      });
+    });
+
+    document.getElementById('pokerRevealBtn').addEventListener('click', () => {
+      if (state.pokerCard !== null) {
+        state.pokerRevealed = !state.pokerRevealed;
+        renderInteractiveLab();
+      }
+    });
+
+    document.getElementById('pokerResetBtn').addEventListener('click', () => {
+      state.pokerCard = null;
+      state.pokerRevealed = false;
+      renderInteractiveLab();
+    });
+  }
+}
+
 function renderAll() {
   renderStaticTexts();
   renderDomains();
   renderSyllabus();
+  renderInteractiveLab();
   renderAssessment();
   renderResources();
   applyTheme(state.theme);
@@ -1393,6 +1815,14 @@ document.addEventListener('DOMContentLoaded', () => {
       state.scores[w.id] = w.defaultVal;
     });
     renderAssessment();
+  });
+
+  // Interactive Lab Tab Switcher
+  document.querySelectorAll('#labTabs .tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeLabTab = btn.getAttribute('data-lab-tab');
+      renderInteractiveLab();
+    });
   });
 
   // Back to Top Button & Active Nav Highlight

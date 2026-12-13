@@ -24,6 +24,7 @@
           <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
           <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
           <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
+          <li><a href="#interactive" data-i18n="navInteractive">Interactive Lab</a></li>
           <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
           <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
           <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
@@ -90,6 +91,7 @@
       <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
       <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
       <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
+      <li><a href="#interactive" data-i18n="navInteractive">Interactive Lab</a></li>
       <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
       <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
       <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
@@ -281,6 +283,27 @@
         </div>
 
         <div id="syllabusList" class="syllabus-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 3.5: Interactive Classroom Lab (Quiz, Flashcards, Planning Poker) -->
+    <section id="interactive" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="interactiveTag">Interactive Classroom Lab</span>
+          <h2 class="section-title" data-i18n="interactiveTitle">ห้องปฏิบัติการโต้ตอบสำหรับผู้เรียน</h2>
+          <p class="section-subtitle" data-i18n="interactiveSubtitle">
+            ฝึกทำแบบทดสอบท้ายบท พลิกแฟลชการ์ดทบทวนก่อนสอบ และใช้การ์ด Planning Poker สำหรับ Workshop Agile ในชั้นเรียน
+          </p>
+        </div>
+
+        <div id="labTabs" class="tabs-bar" role="tablist" aria-label="Interactive Tools">
+          <button type="button" class="tab-btn active" data-lab-tab="quiz" role="tab" aria-selected="true" data-i18n="labTabQuiz">📝 Quiz ท้ายบท (8 ข้อ)</button>
+          <button type="button" class="tab-btn" data-lab-tab="flashcards" role="tab" aria-selected="false" data-i18n="labTabFlashcards">🃏 Flashcards ทบทวน</button>
+          <button type="button" class="tab-btn" data-lab-tab="poker" role="tab" aria-selected="false" data-i18n="labTabPoker">🎴 Planning Poker (บทที่ 2)</button>
+        </div>
+
+        <div id="labPanel" class="lab-panel" role="tabpanel"></div>
       </div>
     </section>
 
