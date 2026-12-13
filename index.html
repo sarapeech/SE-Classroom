@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-11" />
+  <link rel="stylesheet" href="styles.css?v=20261213-12" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -37,8 +37,9 @@
     </nav>
 
     <div class="sidebar-footer">
+      <button type="button" id="studentAuthBtn" class="btn btn-primary sidebar-qr-btn" data-i18n="studentAuthBtn">👤 ลงทะเบียน / เข้าสู่ระบบ</button>
       <button type="button" class="btn btn-secondary sidebar-qr-btn js-open-qr" data-i18n="ctaQr">📱 QR Code ห้องเรียน</button>
-      <a href="admin.html" class="btn btn-primary sidebar-qr-btn" data-i18n="navAdmin">🔐 หลังบ้านอาจารย์</a>
+      <a href="admin.html" class="btn btn-secondary sidebar-qr-btn" data-i18n="navAdmin">🔐 หลังบ้านอาจารย์</a>
     </div>
   </aside>
 
@@ -631,6 +632,70 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-11"></script>
+  <!-- Student Registration & Login Modal -->
+  <div id="studentAuthModal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentAuthTitle" aria-hidden="true">
+    <div class="qr-modal-card" style="max-width: 450px; text-align: left;">
+      <button type="button" id="studentAuthClose" class="qr-modal-close" aria-label="Close">✕</button>
+      <span class="section-tag">4613240 • Student Portal</span>
+      <h3 id="studentAuthTitle" style="font-size: 1.2rem; margin: 6px 0 12px;" data-i18n="stuModalTitle">ลงทะเบียน / เข้าสู่ระบบนักศึกษา</h3>
+
+      <div id="studentAuthTabs" class="tabs-bar" style="margin-bottom: 14px;">
+        <button type="button" class="tab-btn active" data-stutab="register" style="flex: 1; padding: 8px;" data-i18n="stuTabRegister">📝 ลงทะเบียนใหม่</button>
+        <button type="button" class="tab-btn" data-stutab="login" style="flex: 1; padding: 8px;" data-i18n="stuTabLogin">🔐 เข้าสู่ระบบ</button>
+      </div>
+
+      <div id="studentAuthMsg" style="display: none; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-bottom: 12px;"></div>
+
+      <!-- Register Form -->
+      <form id="studentRegisterForm">
+        <div style="margin-bottom: 10px;">
+          <label for="regCode" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuCodeLbl">รหัสนักศึกษา *</label>
+          <input type="text" id="regCode" placeholder="เช่น 664123456" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label for="regName" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuNameLbl">ชื่อ-นามสกุล *</label>
+          <input type="text" id="regName" placeholder="เช่น นายสมชาย ใจดี" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label for="regSection" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuSecLbl">หมู่เรียน</label>
+            <input type="text" id="regSection" value="01" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+          </div>
+          <div>
+            <label for="regEmail" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuEmailLbl">อีเมล *</label>
+            <input type="email" id="regEmail" placeholder="student@skru.ac.th" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+          </div>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="regPass" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuPassLbl">ตั้งรหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
+          <input type="password" id="regPass" minlength="6" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="stuRegSubmit">📝 ยืนยันการลงทะเบียน</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="studentLoginForm" style="display: none;">
+        <div style="margin-bottom: 10px;">
+          <label for="loginId" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuLoginIdLbl">รหัสนักศึกษา หรือ อีเมล</label>
+          <input type="text" id="loginId" placeholder="664123456 หรือ student@skru.ac.th" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label for="loginPass" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuPassShortLbl">รหัสผ่าน</label>
+          <input type="password" id="loginPass" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="stuLoginSubmit">🔐 เข้าสู่ระบบนักศึกษา</button>
+      </form>
+
+      <!-- Logged-in Student Profile View -->
+      <div id="studentLoggedInView" style="display: none; text-align: center; padding: 8px 0;">
+        <div style="font-size: 2.2rem; margin-bottom: 6px;">🎓</div>
+        <div id="stuLoggedName" style="font-size: 1.05rem; font-weight: 700;"></div>
+        <div id="stuLoggedMeta" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;"></div>
+        <button type="button" id="studentLogoutBtn" class="btn btn-secondary" style="width: 100%;" data-i18n="stuLogoutBtn">ออกจากระบบนักศึกษา</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261213-12"></script>
 </body>
 </html>

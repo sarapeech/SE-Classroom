@@ -16,6 +16,20 @@ const CONTENT = {
     navResources: 'เครื่องมือและเอกสาร',
     navContact: 'ติดต่อผู้สอน',
     navAdmin: '🔐 หลังบ้านอาจารย์',
+    studentAuthBtn: '👤 ลงทะเบียน / เข้าสู่ระบบ',
+    stuModalTitle: 'ลงทะเบียน / เข้าสู่ระบบนักศึกษา',
+    stuTabRegister: '📝 ลงทะเบียนใหม่',
+    stuTabLogin: '🔐 เข้าสู่ระบบ',
+    stuCodeLbl: 'รหัสนักศึกษา *',
+    stuNameLbl: 'ชื่อ-นามสกุล *',
+    stuSecLbl: 'หมู่เรียน',
+    stuEmailLbl: 'อีเมล *',
+    stuPassLbl: 'ตั้งรหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *',
+    stuRegSubmit: '📝 ยืนยันการลงทะเบียน',
+    stuLoginIdLbl: 'รหัสนักศึกษา หรือ อีเมล',
+    stuPassShortLbl: 'รหัสผ่าน',
+    stuLoginSubmit: '🔐 เข้าสู่ระบบนักศึกษา',
+    stuLogoutBtn: 'ออกจากระบบนักศึกษา',
     templateBtn: 'ธีม',
     templateMenuTitle: 'เลือก Template เว็บไซต์',
     tplGamified: '🎮 Modern Gamified Classroom',
@@ -676,6 +690,20 @@ const CONTENT = {
     navResources: 'Resources',
     navContact: 'Contact',
     navAdmin: '🔐 Instructor Portal',
+    studentAuthBtn: '👤 Student Sign Up / Login',
+    stuModalTitle: 'Student Registration & Login',
+    stuTabRegister: '📝 Register',
+    stuTabLogin: '🔐 Login',
+    stuCodeLbl: 'Student ID *',
+    stuNameLbl: 'Full Name *',
+    stuSecLbl: 'Section',
+    stuEmailLbl: 'Email *',
+    stuPassLbl: 'Password (min 6 characters) *',
+    stuRegSubmit: '📝 Complete Registration',
+    stuLoginIdLbl: 'Student ID or Email',
+    stuPassShortLbl: 'Password',
+    stuLoginSubmit: '🔐 Student Login',
+    stuLogoutBtn: 'Sign Out',
     templateBtn: 'Theme',
     templateMenuTitle: 'Select Website Template',
     tplGamified: '🎮 Modern Gamified Classroom',
@@ -2807,6 +2835,69 @@ function saveGamify() {
   } catch (e) {}
 }
 
+function loadCurrentStudent() {
+  try {
+    return JSON.parse(localStorage.getItem('se4613240_current_student') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+async function hashStudentPass(text) {
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return text;
+}
+
+function getRegisteredStudents() {
+  try {
+    return JSON.parse(localStorage.getItem('se4613240_students') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredStudents(list) {
+  localStorage.setItem('se4613240_students', JSON.stringify(list));
+}
+
+function syncStudentProgressToDirectory() {
+  const stu = state.currentStudent;
+  if (!stu) return;
+  const g = state.gamify;
+  const xp =
+    g.completedChapters.length * 80 +
+    Math.min(g.quizBest, 8) * 25 +
+    Math.min(g.flashFlips, 10) * 10 +
+    Math.min(g.pokerReveals, 5) * 20;
+  const list = getRegisteredStudents();
+  const idx = list.findIndex((s) => s.studentCode === stu.studentCode);
+  if (idx >= 0) {
+    list[idx].xp = xp;
+    list[idx].completedCount = g.completedChapters.length;
+    list[idx].quizBest = g.quizBest;
+    list[idx].updatedAt = new Date().toISOString();
+    saveRegisteredStudents(list);
+  }
+}
+
+function recordStudentQuizScore(score, total) {
+  const stu = state.currentStudent;
+  const scores = JSON.parse(localStorage.getItem('se4613240_scores') || '[]');
+  scores.unshift({
+    id: 'sc-' + Date.now(),
+    studentCode: stu ? stu.studentCode : 'Guest',
+    studentName: stu ? stu.fullName : (state.lang === 'th' ? 'ผู้เยี่ยมชม (ยังไม่ได้ล็อกอิน)' : 'Guest Student'),
+    studentEmail: stu ? stu.email : '-',
+    score,
+    total,
+    submittedAt: new Date().toISOString()
+  });
+  localStorage.setItem('se4613240_scores', JSON.stringify(scores));
+}
+
 const state = {
   lang: localStorage.getItem('se4613240_lang') || 'th',
   theme:
@@ -2815,6 +2906,7 @@ const state = {
   template: localStorage.getItem('se4613240_template_v3') || 'sky',
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   gamify: loadGamify(),
+  currentStudent: loadCurrentStudent(),
   activeDomain: 0,
   activeChapterId: 'w1-2',
   chapterTabs: {},
@@ -3718,6 +3810,8 @@ function renderInteractiveLab() {
           state.quizSelected = null;
         } else {
           state.quizDone = true;
+          recordStudentQuizScore(state.quizScore, t.quiz.length);
+          syncStudentProgressToDirectory();
         }
         renderInteractiveLab();
       });
@@ -3902,9 +3996,21 @@ async function renderAnnouncementsBanner() {
   `;
 }
 
+function updateStudentAuthUI() {
+  const btn = document.getElementById('studentAuthBtn');
+  const t = CONTENT[state.lang];
+  if (btn) {
+    btn.textContent = state.currentStudent
+      ? `🎓 ${state.currentStudent.fullName.split(' ')[0]} (${state.currentStudent.studentCode})`
+      : t.studentAuthBtn;
+  }
+}
+
 function renderAll() {
   renderStaticTexts();
+  updateStudentAuthUI();
   renderQuestHud();
+  syncStudentProgressToDirectory();
   renderAnnouncementsBanner();
   renderDomains();
   renderSyllabus();
@@ -4279,6 +4385,129 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && qrModal.classList.contains('open')) toggleQrModal(false);
+  });
+
+  // Student Registration & Login Modal Logic
+  const stuModal = document.getElementById('studentAuthModal');
+  const stuBtn = document.getElementById('studentAuthBtn');
+  const stuClose = document.getElementById('studentAuthClose');
+  const regForm = document.getElementById('studentRegisterForm');
+  const loginForm = document.getElementById('studentLoginForm');
+  const loggedView = document.getElementById('studentLoggedInView');
+  const stuTabs = document.getElementById('studentAuthTabs');
+  const stuMsg = document.getElementById('studentAuthMsg');
+  let stuActiveTab = 'register';
+
+  const showStuMsg = (text, isOk) => {
+    stuMsg.textContent = text;
+    stuMsg.style.display = 'block';
+    stuMsg.style.background = isOk ? 'var(--success-soft)' : 'rgba(239, 68, 68, 0.12)';
+    stuMsg.style.color = isOk ? 'var(--success)' : '#dc2626';
+  };
+
+  const renderStuModalView = () => {
+    stuMsg.style.display = 'none';
+    if (state.currentStudent) {
+      stuTabs.style.display = 'none';
+      regForm.style.display = 'none';
+      loginForm.style.display = 'none';
+      loggedView.style.display = 'block';
+      document.getElementById('stuLoggedName').textContent = state.currentStudent.fullName;
+      document.getElementById('stuLoggedMeta').textContent = `${state.currentStudent.studentCode} • ${state.lang === 'th' ? 'หมู่เรียน' : 'Section'} ${state.currentStudent.section} • ${state.currentStudent.email}`;
+    } else {
+      stuTabs.style.display = 'flex';
+      loggedView.style.display = 'none';
+      regForm.style.display = stuActiveTab === 'register' ? 'block' : 'none';
+      loginForm.style.display = stuActiveTab === 'login' ? 'block' : 'none';
+      stuTabs.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-stutab') === stuActiveTab);
+      });
+    }
+  };
+
+  const toggleStuModal = (open) => {
+    stuModal.classList.toggle('open', open);
+    stuModal.setAttribute('aria-hidden', String(!open));
+    if (open) renderStuModalView();
+  };
+
+  if (stuBtn) stuBtn.addEventListener('click', () => toggleStuModal(true));
+  if (stuClose) stuClose.addEventListener('click', () => toggleStuModal(false));
+  if (stuModal) {
+    stuModal.addEventListener('click', (e) => {
+      if (e.target === stuModal) toggleStuModal(false);
+    });
+  }
+
+  stuTabs.querySelectorAll('.tab-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      stuActiveTab = b.getAttribute('data-stutab');
+      renderStuModalView();
+    });
+  });
+
+  regForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const studentCode = document.getElementById('regCode').value.trim();
+    const fullName = document.getElementById('regName').value.trim();
+    const section = document.getElementById('regSection').value.trim() || '01';
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('regPass').value;
+
+    const list = getRegisteredStudents();
+    if (list.some((s) => s.studentCode === studentCode || s.email === email)) {
+      showStuMsg(state.lang === 'th' ? 'รหัสนักศึกษาหรืออีเมลนี้ลงทะเบียนแล้ว กรุณาเข้าสู่ระบบ' : 'Student ID or email already registered. Please log in.', false);
+      return;
+    }
+
+    const passwordHash = await hashStudentPass(pass);
+    const newStudent = {
+      studentCode,
+      fullName,
+      section,
+      email,
+      passwordHash,
+      xp: 0,
+      completedCount: state.gamify.completedChapters.length,
+      quizBest: state.gamify.quizBest,
+      registeredAt: new Date().toISOString()
+    };
+    list.unshift(newStudent);
+    saveRegisteredStudents(list);
+    state.currentStudent = { studentCode, fullName, section, email };
+    localStorage.setItem('se4613240_current_student', JSON.stringify(state.currentStudent));
+    syncStudentProgressToDirectory();
+    updateStudentAuthUI();
+    regForm.reset();
+    showStuMsg(state.lang === 'th' ? '✅ ลงทะเบียนสำเร็จ! ยินดีต้อนรับเข้าสู่ห้องเรียน' : '✅ Registration successful! Welcome to SE Classroom.', true);
+    setTimeout(() => renderStuModalView(), 900);
+  });
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const idOrEmail = document.getElementById('loginId').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+    const passHash = await hashStudentPass(pass);
+    const list = getRegisteredStudents();
+    const found = list.find(
+      (s) => (s.studentCode.toLowerCase() === idOrEmail || s.email.toLowerCase() === idOrEmail) && s.passwordHash === passHash
+    );
+    if (!found) {
+      showStuMsg(state.lang === 'th' ? 'รหัสนักศึกษา/อีเมล หรือรหัสผ่านไม่ถูกต้อง' : 'Invalid Student ID/email or password.', false);
+      return;
+    }
+    state.currentStudent = { studentCode: found.studentCode, fullName: found.fullName, section: found.section, email: found.email };
+    localStorage.setItem('se4613240_current_student', JSON.stringify(state.currentStudent));
+    updateStudentAuthUI();
+    loginForm.reset();
+    renderStuModalView();
+  });
+
+  document.getElementById('studentLogoutBtn').addEventListener('click', () => {
+    state.currentStudent = null;
+    localStorage.removeItem('se4613240_current_student');
+    updateStudentAuthUI();
+    renderStuModalView();
   });
 
   // Back to Top Button & Active Nav Highlight

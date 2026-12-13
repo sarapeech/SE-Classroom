@@ -80,7 +80,8 @@
     <!-- Protected Back-Office Dashboard -->
     <section id="dashboardSection" style="display: none;">
       <div class="tabs-bar" id="adminTabs">
-        <button type="button" class="tab-btn active" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
+        <button type="button" class="tab-btn active" data-atab="students">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน</button>
+        <button type="button" class="tab-btn" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
         <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
         <button type="button" class="tab-btn" data-atab="scores">📊 คะแนน Quiz นักศึกษา</button>
         <button type="button" class="tab-btn" data-atab="security">🛡️ ศูนย์ความปลอดภัย & Backend</button>
@@ -101,9 +102,10 @@
       apiUrl: DEFAULT_API,
       token: sessionStorage.getItem('se4613240_token') || '',
       user: JSON.parse(sessionStorage.getItem('se4613240_user') || 'null'),
-      activeTab: 'announcements',
+      activeTab: 'students',
       failCount: 0,
       lockUntil: 0,
+      students: [],
       announcements: [],
       chapterLinks: {},
       scores: []
@@ -122,6 +124,7 @@
     }
 
     function loadLocalData() {
+      adminState.students = JSON.parse(localStorage.getItem('se4613240_students') || '[]');
       adminState.announcements = JSON.parse(localStorage.getItem('se4613240_announcements') || 'null') || [
         {
           id: 'ann-1',
@@ -183,7 +186,47 @@
         b.classList.toggle('active', b.getAttribute('data-atab') === adminState.activeTab);
       });
 
-      if (adminState.activeTab === 'announcements') {
+      if (adminState.activeTab === 'students') {
+        panel.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <h3 class="card-title" style="margin-bottom: 0;">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน (${adminState.students.length} คน)</h3>
+            <button type="button" id="exportStudentsBtn" class="btn btn-secondary btn-xs">⬇️ Export รายชื่อ CSV</button>
+          </div>
+          ${
+            adminState.students.length
+              ? `<div class="schedule-table-wrap"><table class="schedule-table">
+                  <thead><tr><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>หมู่เรียน</th><th>อีเมล</th><th>XP / ภารกิจ</th><th>วันที่ลงทะเบียน</th></tr></thead>
+                  <tbody>
+                    ${adminState.students
+                      .map(
+                        (st) => `
+                        <tr>
+                          <td><strong>${escapeHtml(st.studentCode)}</strong></td>
+                          <td>${escapeHtml(st.fullName)}</td>
+                          <td>${escapeHtml(st.section || '01')}</td>
+                          <td>${escapeHtml(st.email)}</td>
+                          <td><strong>${st.xp || 0} XP</strong> (${st.completedCount || 0}/9)</td>
+                          <td>${st.registeredAt ? new Date(st.registeredAt).toLocaleString('th-TH') : '-'}</td>
+                        </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table></div>`
+              : '<p style="color: var(--text-muted);">ยังไม่มีนักศึกษาลงทะเบียน — นักศึกษาสามารถกดปุ่ม "👤 ลงทะเบียน / เข้าสู่ระบบ" ที่แถบซ้ายหน้าแรกเพื่อลงทะเบียนได้เลยครับ</p>'
+          }
+        `;
+        document.getElementById('exportStudentsBtn').addEventListener('click', () => {
+          const rows = [
+            ['Student ID', 'Full Name', 'Section', 'Email', 'XP', 'Completed Quests', 'Registered At'],
+            ...adminState.students.map((st) => [st.studentCode, st.fullName, st.section, st.email, st.xp || 0, st.completedCount || 0, st.registeredAt || ''])
+          ];
+          const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+          a.download = '4613240-registered-students.csv';
+          a.click();
+        });
+      } else if (adminState.activeTab === 'announcements') {
         panel.innerHTML = `
           <div class="admin-grid-2">
             <div>
