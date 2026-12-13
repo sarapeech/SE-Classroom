@@ -538,16 +538,16 @@
           `;
         } else {
           // Semester Summary Tab
-          const totalSess = Math.max(adminState.attSessions.length, 1);
           const summaryRows = roster.map((st) => {
             const recs = adminState.attRecords.filter((r) => r.studentCode.toLowerCase() === st.studentCode.toLowerCase());
+            const totalSess = Math.max(adminState.attSessions.length, recs.length, 1);
             const p = recs.filter((r) => r.status === 'present').length;
             const l = recs.filter((r) => r.status === 'late').length;
             const lv = recs.filter((r) => r.status === 'leave').length;
             const ab = recs.filter((r) => r.status === 'absent').length;
             const rate = Math.min(100, Math.round(((p + l) / totalSess) * 100));
             const score = Math.min(10, Number((((p + l * 0.75 + lv * 0.5) / totalSess) * 10).toFixed(1)));
-            const risk = adminState.attSessions.length >= 2 && rate < 80;
+            const risk = totalSess >= 2 && recs.length > 0 && rate < 80;
             return { ...st, p, l, lv, ab, rate, score, risk };
           });
 
@@ -804,18 +804,18 @@
         const exportSumBtn = document.getElementById('exportSummaryCsvBtn');
         if (exportSumBtn) {
           exportSumBtn.addEventListener('click', () => {
-            const totalSess = Math.max(adminState.attSessions.length, 1);
             const rows = [
               ['Student ID', 'Full Name', 'Section', 'Present', 'Late', 'Leave', 'Absent', 'Attendance %', 'Est. Score (10)', 'Exam Eligibility'],
               ...roster.map((st) => {
                 const recs = adminState.attRecords.filter((r) => r.studentCode.toLowerCase() === st.studentCode.toLowerCase());
+                const totalSess = Math.max(adminState.attSessions.length, recs.length, 1);
                 const p = recs.filter((r) => r.status === 'present').length;
                 const l = recs.filter((r) => r.status === 'late').length;
                 const lv = recs.filter((r) => r.status === 'leave').length;
                 const ab = recs.filter((r) => r.status === 'absent').length;
                 const rate = Math.min(100, Math.round(((p + l) / totalSess) * 100));
                 const score = Math.min(10, Number((((p + l * 0.75 + lv * 0.5) / totalSess) * 10).toFixed(1)));
-                return [st.studentCode, st.fullName, st.section, p, l, lv, ab, `${rate}%`, score, rate < 80 && adminState.attSessions.length >= 2 ? 'At Risk (<80%)' : 'Eligible'];
+                return [st.studentCode, st.fullName, st.section, p, l, lv, ab, `${rate}%`, score, rate < 80 && totalSess >= 2 ? 'At Risk (<80%)' : 'Eligible'];
               })
             ];
             downloadCsv('4613240-attendance-semester-summary.csv', rows);

@@ -3650,7 +3650,8 @@ function renderQuestHud() {
     completedCount * 80 +
     Math.min(g.quizBest, 8) * 25 +
     Math.min(g.flashFlips, 10) * 10 +
-    Math.min(g.pokerReveals, 5) * 20;
+    Math.min(g.pokerReveals, 5) * 20 +
+    Math.min(g.attendanceCheckins || 0, 15) * 25;
   const maxXp = 1000;
   const pct = Math.min(100, Math.round((xp / maxXp) * 100));
   const level = Math.min(5, Math.floor(xp / 200) + 1);
@@ -4144,7 +4145,7 @@ async function renderAttendanceSection() {
   const attendedEquivalent = counts.present + counts.late * 0.75 + counts.leave * 0.5;
   const ratePct = records.length ? Math.min(100, Math.round(((counts.present + counts.late) / totalSessionsForRate) * 100)) : 0;
   const estScore = records.length ? Math.min(10, Number(((attendedEquivalent / totalSessionsForRate) * 10).toFixed(1))) : 0;
-  const isAtRisk = sessions.length >= 2 && ratePct < 80;
+  const isAtRisk = totalSessionsForRate >= 2 && records.length > 0 && ratePct < 80;
 
   const fbHtml = state.attFeedback
     ? `<div class="att-msg ${state.attFeedback.ok ? 'ok' : 'err'}">${escapeHtmlSafe(state.attFeedback.msg)}</div>`
@@ -4289,8 +4290,8 @@ async function renderAttendanceSection() {
 
         ${
           !stu
-            ? `<form id="attLookupForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
-                <input type="text" id="attLookupInput" value="${escapeHtmlSafe(activeCode)}" placeholder="${isTh ? 'ค้นหาด้วยรหัสนักศึกษา เช่น 664123456' : 'Look up by Student ID'}" style="flex: 1; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+            ? `<form id="attLookupForm" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                <input type="text" id="attLookupInput" value="${escapeHtmlSafe(activeCode)}" placeholder="${isTh ? 'ค้นหาด้วยรหัสนักศึกษา เช่น 664123456' : 'Look up by Student ID'}" style="flex: 1; min-width: 160px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
                 <button type="submit" class="btn btn-secondary btn-xs">🔍 ${isTh ? 'ดูประวัติ' : 'Lookup'}</button>
               </form>`
             : ''
