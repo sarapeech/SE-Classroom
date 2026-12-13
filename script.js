@@ -1,0 +1,1427 @@
+/* ==========================================================================
+   4613240 Software Engineering — Bilingual (TH/EN) & Interactive Logic
+   Based strictly on TQF3 (มคอ.3) Semester 1/2569, Songkhla Rajabhat University
+   ========================================================================== */
+
+const CONTENT = {
+  th: {
+    pageTitle: '4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) | มหาวิทยาลัยราชภัฏสงขลา',
+    brandTitle: 'วิศวกรรมซอฟต์แวร์',
+    navOverview: 'ภาพรวม',
+    navOutcomes: 'ผลการเรียนรู้',
+    navSyllabus: 'แผนการสอน',
+    navAssessment: 'การประเมินผล',
+    navResources: 'เครื่องมือและเอกสาร',
+    navContact: 'ติดต่อผู้สอน',
+    templateBtn: 'ธีม',
+    templateMenuTitle: 'เลือก Template เว็บไซต์',
+    tplSky: 'ฟ้า-ขาว (Sky Clean)',
+    tplTech: 'เทค-ครามเข้ม (Modern Tech)',
+    tplEmerald: 'เขียว-มรกต (Emerald)',
+    tplSkru: 'น้ำเงิน-ทอง (SKRU Royal)',
+    vis1Title: 'ช่วงครึ่งแรก (บทที่ 1–4): กระบวนการ Agile และการออกแบบซอฟต์แวร์',
+    vis1Desc: 'วางแผน Sprint ใน Jira/Trello, ออกแบบโครงสร้างตามหลัก SOLID และประยุกต์ Design Patterns พร้อม Class Diagram',
+    vis2Title: 'ช่วงครึ่งหลัง (บทที่ 5–8): การทดสอบ ประกันคุณภาพ และ CI/CD',
+    vis2Desc: 'ทดสอบ API ด้วย Postman/Playwright, ตรวจคุณภาพตาม ISO/IEC 25010 & SonarQube และส่งมอบอัตโนมัติด้วย GitHub Actions',
+
+    heroUniversity: 'สาขาวิชาวิทยาการคอมพิวเตอร์ • คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา',
+    heroTitle: 'วิศวกรรมซอฟต์แวร์',
+    heroSubtitle: '4613240 Software Engineering',
+    heroDesc:
+      'เรียนรู้หลักการ กระบวนการ และเครื่องมือทางวิศวกรรมซอฟต์แวร์สมัยใหม่ ตั้งแต่การบริหารโครงการ Agile, การออกแบบด้วย SOLID และ Design Patterns, การทดสอบ, การประกันคุณภาพ ISO/IEC 25010, CI/CD ไปจนถึงการบูรณาการ AI-Assisted Development อย่างมีวิจารณญาณ',
+    badgeCredits: '📚 3 หน่วยกิต (2-2-5)',
+    badgeSemester: '📅 ภาคเรียนที่ 1/2569',
+    badgeYear: '🎓 ชั้นปีที่ 3',
+    badgeLocation: '🏛️ อาคาร 73',
+    ctaSyllabus: 'ดูแผนการสอน 17 สัปดาห์',
+    ctaAssessment: 'เกณฑ์การประเมินและคำนวณเกรด',
+
+    quickInfoTitle: 'ข้อมูลรายวิชาตาม มคอ.3',
+    metaCodeLabel: 'รหัสวิชา',
+    metaProgramLabel: 'หลักสูตร',
+    metaProgramVal: 'วท.บ. วิทยาการคอมพิวเตอร์',
+    metaCategoryLabel: 'ประเภทวิชา',
+    metaCategoryVal: 'วิชาเฉพาะบังคับ (เทคโนโลยีเพื่องานประยุกต์)',
+    metaInstructorLabel: 'อาจารย์ผู้สอน',
+    metaInstructorVal: 'ผศ.สารภี จุลแก้ว',
+    metaPrereqLabel: 'วิชาบังคับก่อน',
+    metaNone: 'ไม่มี',
+    metaUpdatedLabel: 'ปรับปรุงล่าสุด',
+    metaUpdatedVal: '22 มิถุนายน 2569 (หลักสูตร 2564)',
+
+    overviewTag: 'หมวดที่ 2–3 • ภาพรวมรายวิชา',
+    overviewTitle: 'คำอธิบายรายวิชาและจุดมุ่งหมาย',
+    overviewSubtitle: 'ขอบเขตเนื้อหา จุดมุ่งหมายการเรียนรู้ และโครงสร้างชั่วโมงเรียนตลอดภาคการศึกษา',
+    descHeading: 'คำอธิบายรายวิชา',
+    courseDesc:
+      'หลักของวิศวกรรมซอฟต์แวร์ เครื่องมือทางวิศวกรรมซอฟต์แวร์ การออกแบบและสร้างแบบจำลองซอฟต์แวร์ การวางแผนและเทคนิคการบริหารโครงการพัฒนาซอฟต์แวร์ วิศวกรรมซอฟต์แวร์เชิงวัตถุ การทดสอบซอฟต์แวร์ การทวนสอบและตรวจสอบความถูกต้องของซอฟต์แวร์ การบำรุงรักษาและการนำซอฟต์แวร์ไปใช้ การประเมินคุณภาพซอฟต์แวร์ และปฏิบัติการที่เกี่ยวข้อง',
+    aimsHeading: 'จุดมุ่งหมายของรายวิชา',
+    aimsLead: 'หลังเรียนจบวิชานี้แล้ว ผู้เรียนสามารถ:',
+    courseAims: [
+      'อธิบายเกี่ยวกับหลักการของวิศวกรรมซอฟต์แวร์ได้',
+      'อธิบายหลักการออกแบบและสร้างแบบจำลองซอฟต์แวร์ การทดสอบซอฟต์แวร์ การตรวจสอบความถูกต้อง และการประเมินคุณภาพของซอฟต์แวร์ได้',
+      'เลือกใช้เครื่องมือทางวิศวกรรมซอฟต์แวร์ได้อย่างเหมาะสม'
+    ],
+    devObjHeading: 'วัตถุประสงค์ในการพัฒนา/ปรับปรุงรายวิชา',
+    devObjectives: [
+      'เพื่อให้ผู้เรียนอธิบายหลักการพัฒนาซอฟต์แวร์ได้',
+      'เพื่อให้ผู้เรียนอธิบายเทคนิคการจัดการและบริหารจัดการที่มีประสิทธิภาพได้',
+      'เพื่อให้ผู้เรียนเลือกเทคนิคที่ใช้ในการพัฒนาและทดสอบซอฟต์แวร์ได้',
+      'เพื่อให้ผู้เรียนเลือกเครื่องมือมาช่วยในกระบวนการของวิศวกรรมซอฟต์แวร์ได้'
+    ],
+    unitHoursTerm: 'ชั่วโมง / ภาคการศึกษา',
+    unitHoursWeek: 'ชั่วโมง / สัปดาห์',
+    statLecture: 'การบรรยาย',
+    statLab: 'การฝึกปฏิบัติ (Lab)',
+    statSelfStudy: 'การศึกษาด้วยตนเอง',
+    statConsult: 'ให้คำปรึกษาทางวิชาการ',
+
+    outcomesTag: 'หมวดที่ 4 • มาตรฐานผลการเรียนรู้',
+    outcomesTitle: 'การพัฒนาผลการเรียนรู้ของนักศึกษา 5 ด้าน',
+    outcomesSubtitle: 'เลือกดูความรับผิดชอบหลัก วิธีการสอน และวิธีการประเมินผลในแต่ละด้านตามกรอบมาตรฐานคุณวุฒิ',
+    colResponsibility: 'ผลการเรียนรู้ที่พัฒนา (ความรับผิดชอบหลัก)',
+    colTeaching: 'วิธีการสอน',
+    colEvaluation: 'วิธีการประเมินผล',
+
+    syllabusTag: 'หมวดที่ 5.1 • แผนการสอน',
+    syllabusTitle: 'แผนการสอนรายสัปดาห์ (9 บทเรียน • 17 สัปดาห์)',
+    syllabusSubtitle: 'คลิกที่แต่ละสัปดาห์เพื่อดูหัวข้อย่อย กิจกรรมฝึกปฏิบัติ การบูรณาการ AI และสื่อการสอน',
+    searchPlaceholder: 'ค้นหาบทเรียน, หัวข้อ, เครื่องมือ เช่น SOLID, Postman, Jira...',
+    filterAll: 'ทั้งหมด (17 สัปดาห์)',
+    filterAI: '✨ บทเรียนที่มี AI Lab',
+    filterExam: '📝 สอบกลางภาค / ปลายภาค',
+    expandAll: 'ขยายทั้งหมด',
+    collapseAll: 'ย่อทั้งหมด',
+    topicsLabel: 'หัวข้อเนื้อหา',
+    labLabel: 'กิจกรรมฝึกปฏิบัติ (Lab / Workshop)',
+    aiLabel: '✨ กิจกรรมบูรณาการ AI & การคิดวิเคราะห์',
+    mediaLabel: 'สื่อและเครื่องมือที่ใช้',
+    hoursUnit: 'ชม.',
+    emptySearch: 'ไม่พบหัวข้อที่ตรงกับคำค้นหา กรุณาลองคำค้นอื่น',
+
+    assessmentTag: 'หมวดที่ 5.2 • การวัดและประเมินผล',
+    assessmentTitle: 'สัดส่วนคะแนนและเกณฑ์การประเมินผล',
+    assessmentSubtitle: 'รายละเอียดน้ำหนักคะแนนรวม 100% เกณฑ์ระดับคะแนน A–E และเครื่องมือทดลองคำนวณเกรดคาดการณ์',
+    weightsHeading: 'สัดส่วนการวัดผล (รวม 100%)',
+    gradingHeading: 'เกณฑ์การให้ระดับคะแนน',
+    thScore: 'ช่วงคะแนน',
+    thGrade: 'ระดับคะแนน',
+    thMeaning: 'ความหมาย',
+    thGpa: 'ค่าระดับ',
+    calcHeading: '🧮 ทดลองคำนวณเกรดคาดการณ์ (Grade Simulator)',
+    calcSubtitle: 'กรอกคะแนนที่ได้ในแต่ละส่วนเพื่อดูคะแนนรวมและเกรดคาดการณ์ตามเกณฑ์ มคอ.3',
+    calcTotalLabel: 'คะแนนรวมและเกรดคาดการณ์',
+    calcReset: 'รีเซ็ตค่าเริ่มต้น',
+
+    resourcesTag: 'หมวดที่ 6 • ทรัพยากรการเรียนรู้',
+    resourcesTitle: 'เครื่องมือที่ใช้ในรายวิชาและเอกสารอ้างอิง',
+    resourcesSubtitle: 'ซอฟต์แวร์เครื่องมือสำหรับฝึกปฏิบัติในห้องเรียน ตำราหลัก หนังสืออ้างอิง และแหล่งเรียนรู้ออนไลน์',
+    toolsHeading: '🛠️ เครื่องมือทางวิศวกรรมซอฟต์แวร์และ AI ที่ใช้ในวิชา',
+    thaiRefsHeading: '📖 เอกสารหลักและตำราภาษาไทย',
+    engRefsHeading: '🌐 ตำราภาษาอังกฤษและเอกสารออนไลน์',
+
+    contactTag: 'ข้อมูลผู้สอนและการให้คำปรึกษา',
+    contactTitle: 'อาจารย์ผู้รับผิดชอบรายวิชาและช่องทางติดต่อ',
+    instructorRole: 'อาจารย์ผู้รับผิดชอบรายวิชาและอาจารย์ผู้สอน',
+    instructorName: 'ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว',
+    instructorDept: 'สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา',
+    emailLabel: 'อีเมล:',
+    roomLabel: 'สถานที่เรียน:',
+    roomValue: 'อาคาร 73 คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา',
+    officeHoursLabel: 'เวลาให้คำปรึกษา:',
+    officeHoursValue: '2 ชั่วโมงต่อสัปดาห์ (รายบุคคลหรือรายกลุ่มตามความต้องการ โดยนัดหมายผ่านทางอีเมลของอาจารย์)',
+    channelHeading: 'ช่องทางส่งงานและสื่อสารในชั้นเรียน',
+    channelDesc:
+      'นักศึกษาสามารถติดตามสไลด์ประกอบการสอน ใบงาน Lab ประกาศสำคัญ และส่งงานประจำสัปดาห์ได้ผ่านทาง Google Classroom และติดต่อสอบถามเพิ่มเติมได้ทางอีเมล',
+    btnEmail: 'ส่งอีเมลติดต่ออาจารย์',
+    btnClassroom: 'เปิด Google Classroom',
+
+    footerTitle: '4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering)',
+    footerSub: 'สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา • ภาคการศึกษาที่ 1/2569',
+    footerApproval: 'อ้างอิงตาม มคอ.3 (ฉบับปรับปรุง 22 มิถุนายน 2569)',
+
+    domains: [
+      {
+        tab: '1. คุณธรรม จริยธรรม',
+        title: 'ด้านคุณธรรม จริยธรรม',
+        codes: ['1.2'],
+        outcomes: ['มีวินัย ตรงต่อเวลา และความรับผิดชอบต่อตนเอง วิชาชีพ และสังคม (1.2)'],
+        teaching: [
+          'บรรยายพร้อมยกตัวอย่างประเด็นทางจริยธรรมที่เกี่ยวข้องกับการพัฒนาซอฟต์แวร์',
+          'ปลูกฝังระเบียบวินัย เน้นการเข้าชั้นเรียนตรงเวลาและแต่งกายถูกต้องตามระเบียบมหาวิทยาลัย',
+          'ปลูกฝังความซื่อสัตย์ ไม่ทุจริตในการสอบหรือลอกการบ้านของผู้อื่น'
+        ],
+        evaluation: [
+          'ประเมินจากพฤติกรรมการเข้าเรียน และการส่งงานตามขอบเขตและตรงเวลา',
+          'ประเมินจากงานที่มอบหมาย ไม่คัดลอกผลงานผู้อื่น',
+          'ประเมินจากการปฏิบัติตามระเบียบข้อบังคับของมหาวิทยาลัย'
+        ]
+      },
+      {
+        tab: '2. ความรู้',
+        title: 'ด้านความรู้',
+        codes: ['2.1', '2.2', '2.3', '2.7'],
+        outcomes: [
+          'มีความรู้และความเข้าใจเกี่ยวกับหลักการและทฤษฎีที่สำคัญในสาขาวิชา (2.1)',
+          'สามารถวิเคราะห์ปัญหา เข้าใจความต้องการทางคอมพิวเตอร์ และประยุกต์ความรู้ ทักษะ และเครื่องมือที่เหมาะสม (2.2)',
+          'สามารถวิเคราะห์ ออกแบบ ติดตั้ง ปรับปรุง และประเมินระบบคอมพิวเตอร์ให้ตรงตามข้อกำหนด (2.3)',
+          'มีประสบการณ์ในการพัฒนาและ/หรือประยุกต์ซอฟต์แวร์ที่ใช้งานได้จริง (2.7)'
+        ],
+        teaching: [
+          'บรรยายและอภิปรายในชั้นเรียน',
+          'การวิเคราะห์กรณีศึกษาหรือโจทย์ปัญหา',
+          'มอบหมายงานรายบุคคลและรายกลุ่ม',
+          'ศึกษาหัวข้อประเด็นใหม่ ๆ เพิ่มเติมจากเอกสารวิชาการและแหล่งเรียนรู้อื่น'
+        ],
+        evaluation: [
+          'การทดสอบย่อย สอบกลางภาค และสอบปลายภาค',
+          'งานที่มอบหมายรายบุคคลและรายกลุ่ม',
+          'การวิเคราะห์โจทย์ปัญหา',
+          'การตอบคำถาม การมีส่วนร่วม และการแสดงความคิดเห็นในชั้นเรียน'
+        ]
+      },
+      {
+        tab: '3. ทักษะทางปัญญา',
+        title: 'ด้านทักษะทางปัญญา',
+        codes: ['3.1', '3.3', '3.4'],
+        outcomes: [
+          'คิดอย่างมีวิจารณญาณและอย่างเป็นระบบ (3.1)',
+          'สามารถรวบรวม ศึกษา วิเคราะห์ และสรุปประเด็นปัญหาและความต้องการ (3.3)',
+          'สามารถประยุกต์ความรู้และทักษะกับการแก้ไขปัญหาทางคอมพิวเตอร์ได้อย่างเหมาะสม (3.4)'
+        ],
+        teaching: [
+          'อภิปรายกลุ่มและวิเคราะห์โจทย์ปัญหา',
+          'กระตุ้นให้นักศึกษาเสนอความคิดเห็น คิดวิเคราะห์ และนำเสนอแนวทางแก้ปัญหา'
+        ],
+        evaluation: [
+          'การตอบคำถาม ความสามารถในการวิเคราะห์ แก้ไขปัญหา และการมีส่วนร่วมในชั้นเรียน',
+          'งานที่มอบหมายรายบุคคล',
+          'ความคิดสร้างสรรค์ในการแก้ปัญหาที่ได้รับมอบหมาย'
+        ]
+      },
+      {
+        tab: '4. ความสัมพันธ์และความรับผิดชอบ',
+        title: 'ด้านทักษะความสัมพันธ์ระหว่างบุคคลและความรับผิดชอบ',
+        codes: ['4.4'],
+        outcomes: ['มีความรับผิดชอบในการกระทำของตนเองและรับผิดชอบงานในกลุ่ม (4.4)'],
+        teaching: [
+          'จัดกิจกรรมกลุ่มในการวิเคราะห์และแก้ปัญหา',
+          'มอบหมายงานกลุ่มและรายบุคคล'
+        ],
+        evaluation: [
+          'ประเมินจากผลงานที่รับผิดชอบในกลุ่ม บทบาท และการร่วมกิจกรรมกลุ่ม',
+          'ประเมินจากผลงานกลุ่ม พฤติกรรมการทำงานเป็นทีม และการแสดงออกต่อชิ้นงาน'
+        ]
+      },
+      {
+        tab: '5. วิเคราะห์ สื่อสาร และไอที',
+        title: 'ด้านทักษะการวิเคราะห์เชิงตัวเลข การสื่อสาร และการใช้เทคโนโลยีสารสนเทศ',
+        codes: ['5.1'],
+        outcomes: ['มีทักษะการใช้เครื่องมือที่จำเป็นที่มีอยู่ในปัจจุบันต่อการทำงานที่เกี่ยวกับคอมพิวเตอร์ (5.1)'],
+        teaching: [
+          'ยกตัวอย่างและแนะนำเครื่องมือที่เป็นประโยชน์ในแต่ละหัวข้อเพื่อนำไปประยุกต์ใช้ในการพัฒนาซอฟต์แวร์อย่างเหมาะสม'
+        ],
+        evaluation: [
+          'การเลือกใช้ซอฟต์แวร์หรือเครื่องมือในการทำงานที่ได้รับมอบหมาย',
+          'ความสามารถในการอธิบายข้อจำกัดและเหตุผลในการเลือกใช้เครื่องมือ',
+          'ทักษะในการใช้งานซอฟต์แวร์เครื่องมือได้อย่างเหมาะสม'
+        ]
+      }
+    ],
+
+    syllabus: [
+      {
+        id: 'w1-2',
+        week: 'สัปดาห์ 1–2',
+        hours: 8,
+        title: 'บทที่ 1 หลักการวิศวกรรมซอฟต์แวร์และกระบวนการพัฒนา (Software Engineering Principles & Process)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '1.1 ความหมายและความสำคัญของวิศวกรรมซอฟต์แวร์',
+          '1.2 กรอบแนวคิดวิศวกรรมซอฟต์แวร์ (SE Framework: Process, Methods, Tools)',
+          '1.3 กระบวนการพัฒนาซอฟต์แวร์ภาพรวม',
+          '1.4 จริยธรรมในวิศวกรรมซอฟต์แวร์'
+        ],
+        lab: 'วิเคราะห์กรณีศึกษา Software Failure จริง ระบุสาเหตุหลักและบทเรียนที่ได้ (บรรยาย + อภิปรายกลุ่ม)',
+        aiActivity: 'ใช้ AI (ChatGPT หรือ Claude) ช่วยวิเคราะห์กรณีศึกษาความล้มเหลวของซอฟต์แวร์ สรุปสาเหตุและบทเรียน แล้วเปรียบเทียบผลจาก AI กับการวิเคราะห์ของตนเอง',
+        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom']
+      },
+      {
+        id: 'w3-4',
+        week: 'สัปดาห์ 3–4',
+        hours: 8,
+        title: 'บทที่ 2 การบริหารโครงการซอฟต์แวร์ (Software Project Management)',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '2.1 หลักการบริหารโครงการซอฟต์แวร์',
+          '2.2 การประมาณการโครงการ',
+          '2.3 การบริหารความเสี่ยง',
+          '2.4 การบริหารทีม Agile เชิงลึก',
+          '2.5 การติดตามและควบคุมโครงการ',
+          '2.6 เครื่องมือบริหารโครงการ (Jira, Trello)'
+        ],
+        lab: 'Workshop ประมาณการและวางแผน Sprint: ทำ Story Point + Planning Poker + Sprint Backlog + Burndown Chart ใน Jira',
+        aiActivity: '',
+        media: ['Jira', 'Trello', 'Google Classroom']
+      },
+      {
+        id: 'w5-6',
+        week: 'สัปดาห์ 5–6',
+        hours: 8,
+        title: 'บทที่ 3 การออกแบบซอฟต์แวร์และหลักการออกแบบ (Software Design and Design Principles)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '3.1 แนวคิดพื้นฐานการออกแบบซอฟต์แวร์',
+          '3.2 หลักการออกแบบ SOLID',
+          '3.3 การเกาะกลุ่มสูงและการพึ่งพาต่ำ (High Cohesion & Low Coupling)'
+        ],
+        lab: 'วิเคราะห์โค้ดตัวอย่าง ระบุการละเมิดหลักการ SOLID และเสนอแนวทางการปรับปรุงโครงสร้างโค้ด',
+        aiActivity: 'ใช้ GitHub Copilot Chat หรือ ChatGPT วิเคราะห์โค้ดตัวอย่างเพื่อตรวจหาการละเมิด SOLID และเสนอโค้ดที่ปรับปรุงแล้ว เปรียบเทียบผล AI กับการวิเคราะห์ตนเองและ SonarQube',
+        media: ['draw.io', 'GitHub Copilot / ChatGPT', 'SonarQube', 'Slides', 'Google Classroom']
+      },
+      {
+        id: 'w7-8',
+        week: 'สัปดาห์ 7–8',
+        hours: 8,
+        title: 'บทที่ 4 รูปแบบการออกแบบซอฟต์แวร์ (Software Design Patterns)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '4.1 แนวคิดและความสำคัญของรูปแบบการออกแบบ',
+          '4.2 รูปแบบการสร้างออบเจกต์ (Creational Patterns)',
+          '4.3 รูปแบบโครงสร้าง (Structural Patterns)',
+          '4.4 รูปแบบพฤติกรรม (Behavioral Patterns)',
+          '4.5 รูปแบบที่ควรหลีกเลี่ยง (Anti-Patterns)'
+        ],
+        lab: 'Workshop ระบุ Design Pattern ที่เหมาะสมกับโจทย์ และวาด Class Diagram ด้วย draw.io',
+        aiActivity: 'อธิบายโจทย์ปัญหาให้ AI แนะนำ Pattern และสร้าง Class Diagram เบื้องต้น จากนั้นนักศึกษาปรับปรุงแผนภาพด้วย draw.io และวิจารณ์ความถูกต้องของ AI',
+        media: ['draw.io', 'VS Code', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w9',
+        week: 'สัปดาห์ 9',
+        hours: 0,
+        title: 'สอบกลางภาค (Midterm Examination)',
+        hasAI: false,
+        isExam: true,
+        topics: ['ประเมินความรู้ความเข้าใจเนื้อหาบทที่ 1–4 (สัดส่วนคะแนน 20%)'],
+        lab: 'ข้อสอบกลางภาคตามตารางสอบของมหาวิทยาลัย',
+        aiActivity: '',
+        media: ['ข้อสอบกลางภาค']
+      },
+      {
+        id: 'w10-11',
+        week: 'สัปดาห์ 10–11',
+        hours: 8,
+        title: 'บทที่ 5 การทดสอบซอฟต์แวร์ (Software Testing)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '5.1 หลักการและความสำคัญของการทดสอบ',
+          '5.2 ระดับการทดสอบ (Levels of Testing)',
+          '5.3 เทคนิคการทดสอบ (Testing Techniques)',
+          '5.4 การออกแบบกรณีทดสอบและแผนการทดสอบ',
+          '5.5 เครื่องมือทดสอบที่ใช้จริง'
+        ],
+        lab: 'เขียน Test Case + Test Plan และฝึกทดสอบ API ด้วย Postman และ Playwright',
+        aiActivity: 'ป้อน Requirements ให้ AI ช่วยสร้าง Test Case แล้วตรวจสอบความครอบคลุมและปรับปรุงกรณีทดสอบให้สมบูรณ์',
+        media: ['Postman', 'Playwright', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w12-13',
+        week: 'สัปดาห์ 12–13',
+        hours: 8,
+        title: 'บทที่ 6 การประกันและประเมินคุณภาพซอฟต์แวร์ (Software Quality Assurance & Evaluation)',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '6.1 แนวคิดคุณภาพซอฟต์แวร์',
+          '6.2 มาตรฐานคุณภาพซอฟต์แวร์ ISO/IEC 25010',
+          '6.3 การประกันคุณภาพซอฟต์แวร์ (SQA)',
+          '6.4 การวัดและตัวชี้วัดซอฟต์แวร์',
+          '6.5 การวิเคราะห์โค้ดแบบสถิต (Static Code Analysis)'
+        ],
+        lab: 'Workshop ประเมินคุณภาพซอฟต์แวร์ด้วย ISO/IEC 25010 Checklist + Code Review + ทดลองใช้ SonarQube',
+        aiActivity: '',
+        media: ['SonarQube', 'ISO/IEC 25010 Checklist', 'Google Classroom']
+      },
+      {
+        id: 'w14',
+        week: 'สัปดาห์ 14',
+        hours: 4,
+        title: 'บทที่ 7 การส่งมอบซอฟต์แวร์สมัยใหม่ (CI/CD & Modern Software Delivery)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '7.1 การบูรณาการแบบต่อเนื่อง (Continuous Integration)',
+          '7.2 การส่งมอบและปรับใช้แบบต่อเนื่อง (Continuous Delivery / Deployment)',
+          '7.3 วัฒนธรรม DevOps',
+          '7.4 เครื่องมือ CI/CD ที่ใช้จริง'
+        ],
+        lab: 'ออกแบบ CI/CD Pipeline และสร้าง Workflow จริงด้วย GitHub Actions',
+        aiActivity: 'ให้ AI ช่วยสร้าง YAML Workflow สำหรับ GitHub Actions ทดลอง Deploy จริง แก้ไขข้อผิดพลาดร่วมกับ AI และบันทึกสิ่งที่ AI สร้างถูก/ผิด รวมถึงสิ่งที่ต้องแก้เอง',
+        media: ['GitHub Actions', 'GitLab CI', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w15',
+        week: 'สัปดาห์ 15',
+        hours: 4,
+        title: 'บทที่ 8 การบำรุงรักษาและวิวัฒนาการซอฟต์แวร์ (Software Maintenance & Evolution)',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '8.1 ประเภทของการบำรุงรักษาซอฟต์แวร์',
+          '8.2 ต้นทุนและความท้าทายการบำรุงรักษา',
+          '8.3 หนี้ทางเทคนิค (Technical Debt)',
+          '8.4 การปรับปรุงโครงสร้างโค้ด (Refactoring)'
+        ],
+        lab: 'วิเคราะห์ Technical Debt จากกรณีศึกษา และเสนอแผน Refactoring พร้อมเหตุผลประกอบ',
+        aiActivity: 'ให้ AI เสนอแผนการปรับปรุงโครงสร้างโค้ด (Refactoring Plan) แล้วนักศึกษาประเมินว่าแผนนั้นเหมาะสมและปลอดภัยหรือไม่',
+        media: ['Case Study / Worksheet', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w16',
+        week: 'สัปดาห์ 16',
+        hours: 4,
+        title: 'บทที่ 9 นำเสนอโครงงานและสรุปรายวิชา (Project Presentation & Course Wrap-up)',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '9.1 นำเสนอโครงงานกลุ่ม (Group Project Presentation)',
+          '9.2 สรุปภาพรวมรายวิชา (Course Summary)',
+          '9.3 แนวโน้มวิศวกรรมซอฟต์แวร์ในอนาคต',
+          '9.4 แนะนำเส้นทางอาชีพ (Career Paths)'
+        ],
+        lab: 'นำเสนอโครงงานกลุ่ม อภิปรายและซักถาม ประเมินร่วมกันโดยเพื่อนร่วมชั้น (Peer) และอาจารย์ผู้สอน',
+        aiActivity: '',
+        media: ['Group Presentation', 'Peer & Instructor Rubric', 'Google Classroom']
+      },
+      {
+        id: 'w17',
+        week: 'สัปดาห์ 17',
+        hours: 0,
+        title: 'สอบปลายภาค (Final Examination)',
+        hasAI: false,
+        isExam: true,
+        topics: ['ประเมินความรู้ความเข้าใจภาพรวมตลอดภาคการศึกษา (สัดส่วนคะแนน 20%)'],
+        lab: 'ข้อสอบปลายภาคตามตารางสอบของมหาวิทยาลัย',
+        aiActivity: '',
+        media: ['ข้อสอบปลายภาค']
+      }
+    ],
+
+    weights: [
+      { id: 'quiz', name: 'สอบย่อย (Quizzes)', when: 'ตลอดภาคการศึกษา', max: 10, defaultVal: 8 },
+      { id: 'lab', name: 'ฝึกปฏิบัติ (Lab / Workshop)', when: 'ตลอดภาคการศึกษา', max: 20, defaultVal: 16 },
+      { id: 'midterm', name: 'สอบกลางภาค (Midterm)', when: 'สัปดาห์ที่ 9', max: 20, defaultVal: 15 },
+      { id: 'final', name: 'สอบปลายภาค (Final)', when: 'สัปดาห์ที่ 17', max: 20, defaultVal: 15 },
+      { id: 'assign', name: 'การส่งงานและความรับผิดชอบ', when: 'ตลอดภาคการศึกษา', max: 10, defaultVal: 9 },
+      { id: 'group', name: 'กิจกรรมกลุ่ม / โครงงาน', when: 'ตลอดภาคการศึกษา', max: 10, defaultVal: 8 },
+      { id: 'attend', name: 'การเข้าชั้นเรียนและความตรงต่อเวลา', when: 'ตลอดภาคการศึกษา', max: 10, defaultVal: 9 }
+    ],
+
+    grades: [
+      { range: '80–100', min: 80, letter: 'A', meaning: 'ดีเยี่ยม', gpa: '4.0' },
+      { range: '75–79', min: 75, letter: 'B+', meaning: 'ดีมาก', gpa: '3.5' },
+      { range: '70–74', min: 70, letter: 'B', meaning: 'ดี', gpa: '3.0' },
+      { range: '65–69', min: 65, letter: 'C+', meaning: 'ดีพอใช้', gpa: '2.5' },
+      { range: '60–64', min: 60, letter: 'C', meaning: 'พอใช้', gpa: '2.0' },
+      { range: '55–59', min: 55, letter: 'D+', meaning: 'อ่อน', gpa: '1.5' },
+      { range: '50–54', min: 50, letter: 'D', meaning: 'อ่อนมาก', gpa: '1.0' },
+      { range: '0–49', min: 0, letter: 'E', meaning: 'ตก', gpa: '0.0' }
+    ],
+
+    tools: [
+      { cat: 'LMS', name: 'Google Classroom', desc: 'ศูนย์กลางเอกสารประกอบการสอน ประกาศ และส่งใบงาน Lab' },
+      { cat: 'Project Management', name: 'Jira & Trello', desc: 'บริหารโครงการ Agile, Sprint Backlog, Planning Poker และ Burndown Chart' },
+      { cat: 'Modeling', name: 'draw.io', desc: 'ออกแบบและวาดแผนภาพสถาปัตยกรรมและ Class Diagram' },
+      { cat: 'IDE', name: 'VS Code', desc: 'สภาพแวดล้อมหลักสำหรับการเขียนและปรับปรุงโครงสร้างโค้ด' },
+      { cat: 'AI Assistants', name: 'ChatGPT / Claude / Copilot', desc: 'ช่วยวิเคราะห์กรณีศึกษา ตรวจ SOLID สร้าง Test Case และ YAML CI/CD พร้อมวิพากษ์ผล' },
+      { cat: 'Testing', name: 'Postman & Playwright', desc: 'ทดสอบ API และ Automated Testing สำหรับซอฟต์แวร์สมัยใหม่' },
+      { cat: 'Code Quality', name: 'SonarQube', desc: 'วิเคราะห์โค้ดแบบสถิต (Static Analysis) และตรวจวัด Technical Debt' },
+      { cat: 'CI/CD', name: 'GitHub Actions & GitLab CI', desc: 'สร้าง Automated Pipeline สำหรับการทดสอบและส่งมอบซอฟต์แวร์ต่อเนื่อง' }
+    ],
+
+    thaiRefs: [
+      '<strong>เอกสารหลัก:</strong> สไลด์และเอกสารประกอบการสอนรายวิชา 4613240 วิศวกรรมซอฟต์แวร์ โดย ผศ.สารภี จุลแก้ว (2569)',
+      'น้ำฝน อัศวเมฆิน. (2558). <em>หลักการพื้นฐานของวิศวกรรมซอฟต์แวร์ (Fundamentals of Software Engineering)</em>. กรุงเทพฯ: ซีเอ็ดยูเคชั่น.',
+      'กิตติ ภักดีวัฒนะกุล และพนิดา พานิชกุล. (2551). <em>วิศวกรรมซอฟต์แวร์</em>. กรุงเทพฯ: เคทีพี คอมพ์ แอนด์ คอนซัลท์.',
+      'กิตติพงษ์ กลมกล่อม. (2552). <em>การวิเคราะห์และออกแบบเชิงวัตถุด้วย UML</em>. กรุงเทพฯ: เคทีพี คอมพ์ แอนด์ คอนซัลท์.'
+    ],
+
+    engRefs: [
+      'Pressman, R. S. & Maxim, B. R. (2019). <em>Software Engineering: A Practitioner\'s Approach</em> (9th ed.). McGraw-Hill Education.',
+      'Sommerville, I. (2015). <em>Software Engineering</em> (10th ed.). Pearson Education Limited.',
+      'Fowler, M. (2018). <em>Refactoring: Improving the Design of Existing Code</em> (2nd ed.). Addison-Wesley.',
+      'Martin, R. C. (2017). <em>Clean Architecture: A Craftsman\'s Guide to Software Structure and Design</em>. Prentice Hall.',
+      'Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.',
+      '<strong>Online Docs:</strong> <a href="https://www.atlassian.com/agile" target="_blank" rel="noopener noreferrer">Atlassian Agile Coach</a>, <a href="https://docs.github.com/actions" target="_blank" rel="noopener noreferrer">GitHub Actions Documentation</a>, <a href="https://docs.sonarsource.com/" target="_blank" rel="noopener noreferrer">SonarQube Documentation</a>'
+    ]
+  },
+
+  en: {
+    pageTitle: '4613240 Software Engineering | Songkhla Rajabhat University',
+    brandTitle: 'Software Engineering',
+    navOverview: 'Overview',
+    navOutcomes: 'Outcomes',
+    navSyllabus: 'Syllabus',
+    navAssessment: 'Assessment',
+    navResources: 'Resources',
+    navContact: 'Contact',
+    templateBtn: 'Theme',
+    templateMenuTitle: 'Select Website Template',
+    tplSky: 'Sky Clean (Blue & White)',
+    tplTech: 'Modern Tech (Deep Navy)',
+    tplEmerald: 'Emerald Academic',
+    tplSkru: 'SKRU Royal (Blue & Gold)',
+    vis1Title: 'First Half (Ch. 1–4): Agile Process & Software Design',
+    vis1Desc: 'Sprint planning in Jira/Trello, SOLID software design principles, and Design Patterns with UML Class Diagrams.',
+    vis2Title: 'Second Half (Ch. 5–8): Testing, Quality Assurance & CI/CD',
+    vis2Desc: 'API & E2E testing with Postman/Playwright, ISO/IEC 25010 & SonarQube audits, and GitHub Actions CI/CD delivery.',
+
+    heroUniversity: 'Computer Science Program • Faculty of Science and Technology, Songkhla Rajabhat University',
+    heroTitle: 'Software Engineering',
+    heroSubtitle: 'Course Code 4613240 • B.Sc. in Computer Science',
+    heroDesc:
+      'Master modern software engineering principles, processes, and industry tools—from Agile project management, SOLID & Design Patterns, software testing, ISO/IEC 25010 quality assurance, and CI/CD pipelines to critical AI-Assisted Development.',
+    badgeCredits: '📚 3 Credits (2-2-5)',
+    badgeSemester: '📅 Semester 1/2026 (2569)',
+    badgeYear: '🎓 3rd Year',
+    badgeLocation: '🏛️ Building 73',
+    ctaSyllabus: 'Explore 17-Week Syllabus',
+    ctaAssessment: 'Grading & Score Simulator',
+
+    quickInfoTitle: 'TQF3 Course Specification',
+    metaCodeLabel: 'Course Code',
+    metaProgramLabel: 'Program',
+    metaProgramVal: 'B.Sc. in Computer Science',
+    metaCategoryLabel: 'Category',
+    metaCategoryVal: 'Core Major (Applied Technology)',
+    metaInstructorLabel: 'Instructor',
+    metaInstructorVal: 'Asst. Prof. Sarapee Chulkaew',
+    metaPrereqLabel: 'Pre-requisite',
+    metaNone: 'None',
+    metaUpdatedLabel: 'Last Revised',
+    metaUpdatedVal: '22 June 2026 (2021 Curriculum)',
+
+    overviewTag: 'Sections 2–3 • Course Overview',
+    overviewTitle: 'Course Description & Learning Objectives',
+    overviewSubtitle: 'Scope of study, intended outcomes, and semester study-hour allocation',
+    descHeading: 'Course Description',
+    courseDesc:
+      'Principles of software engineering, software engineering tools, software design and modeling, software project planning and management techniques, object-oriented software engineering, software testing, verification and validation, software maintenance and deployment, software quality evaluation, and related laboratory practices.',
+    aimsHeading: 'Course Aims',
+    aimsLead: 'Upon completing this course, students will be able to:',
+    courseAims: [
+      'Explain fundamental principles and processes of software engineering.',
+      'Explain software design and modeling, software testing, verification & validation, and software quality evaluation.',
+      'Select and apply appropriate software engineering tools effectively.'
+    ],
+    devObjHeading: 'Course Development Objectives',
+    devObjectives: [
+      'Enable students to explain software development principles.',
+      'Enable students to explain effective project management techniques.',
+      'Enable students to select appropriate software development and testing techniques.',
+      'Enable students to choose suitable tools supporting the software engineering lifecycle.'
+    ],
+    unitHoursTerm: 'Hours / Semester',
+    unitHoursWeek: 'Hours / Week',
+    statLecture: 'Lecture',
+    statLab: 'Laboratory Practice',
+    statSelfStudy: 'Self-Directed Study',
+    statConsult: 'Academic Consultation',
+
+    outcomesTag: 'Section 4 • TQF Learning Domains',
+    outcomesTitle: '5 Learning Outcome Domains',
+    outcomesSubtitle: 'Explore primary responsibilities, teaching strategies, and evaluation methods across all 5 domains',
+    colResponsibility: 'Primary Learning Outcomes',
+    colTeaching: 'Teaching Strategies',
+    colEvaluation: 'Evaluation Methods',
+
+    syllabusTag: 'Section 5.1 • Teaching Plan',
+    syllabusTitle: 'Weekly Syllabus (9 Chapters • 17 Weeks)',
+    syllabusSubtitle: 'Click any week to inspect subtopics, hands-on labs, AI-assisted critical thinking activities, and tools',
+    searchPlaceholder: 'Search chapters, topics, tools e.g. SOLID, Postman, Jira...',
+    filterAll: 'All (17 Weeks)',
+    filterAI: '✨ AI-Integrated Labs',
+    filterExam: '📝 Midterm / Final Exams',
+    expandAll: 'Expand All',
+    collapseAll: 'Collapse All',
+    topicsLabel: 'Key Topics',
+    labLabel: 'Hands-on Lab / Workshop',
+    aiLabel: '✨ AI-Assisted & Critical Review Activity',
+    mediaLabel: 'Tools & Instructional Media',
+    hoursUnit: 'hrs',
+    emptySearch: 'No matching syllabus topics found. Try another keyword.',
+
+    assessmentTag: 'Section 5.2 • Assessment & Grading',
+    assessmentTitle: 'Evaluation Weights & Grading Criteria',
+    assessmentSubtitle: 'Full 100% score breakdown, official A–E grading scale, and interactive grade simulator',
+    weightsHeading: 'Assessment Breakdown (Total 100%)',
+    gradingHeading: 'Official Grading Scale',
+    thScore: 'Score Range',
+    thGrade: 'Grade',
+    thMeaning: 'Meaning',
+    thGpa: 'GPA',
+    calcHeading: '🧮 Interactive Grade Simulator',
+    calcSubtitle: 'Adjust scores in each category to estimate your total score and projected letter grade.',
+    calcTotalLabel: 'Projected Total Score & Grade',
+    calcReset: 'Reset Defaults',
+
+    resourcesTag: 'Section 6 • Learning Resources',
+    resourcesTitle: 'Software Tools & Reference Materials',
+    resourcesSubtitle: 'Industry-standard tools used in labs, primary slides, textbooks, and online documentation',
+    toolsHeading: '🛠️ Software Engineering & AI Tools',
+    thaiRefsHeading: '📖 Primary Course Slides & Thai Textbooks',
+    engRefsHeading: '🌐 International Textbooks & Online Documentation',
+
+    contactTag: 'Instructor & Consultation',
+    contactTitle: 'Course Instructor & Contact Channels',
+    instructorRole: 'Course Coordinator & Instructor',
+    instructorName: 'Asst. Prof. Sarapee Chulkaew',
+    instructorDept: 'Computer Science Program, Faculty of Science and Technology, Songkhla Rajabhat University',
+    emailLabel: 'Email:',
+    roomLabel: 'Classroom:',
+    roomValue: 'Building 73, Faculty of Science and Technology, Songkhla Rajabhat University',
+    officeHoursLabel: 'Consultation Hours:',
+    officeHoursValue: '2 hours/week (individual or group consultation by appointment via instructor email)',
+    channelHeading: 'Class Communication & Submissions',
+    channelDesc:
+      'Access lecture slides, lab worksheets, announcements, and submit weekly assignments via Google Classroom, or reach out via email for academic consultation.',
+    btnEmail: 'Email Instructor',
+    btnClassroom: 'Open Google Classroom',
+
+    footerTitle: '4613240 Software Engineering',
+    footerSub: 'Computer Science, Faculty of Science and Technology, Songkhla Rajabhat University • Semester 1/2026',
+    footerApproval: 'Aligned with Official TQF3 (Revised 22 June 2026)',
+
+    domains: [
+      {
+        tab: '1. Ethics & Morals',
+        title: 'Morals and Professional Ethics',
+        codes: ['1.2'],
+        outcomes: ['Demonstrate discipline, punctuality, and responsibility toward oneself, the profession, and society (1.2).'],
+        teaching: [
+          'Lectures with real-world ethical case examples in software engineering.',
+          'Cultivating discipline through punctual attendance and university dress code adherence.',
+          'Promoting academic integrity, honesty in exams, and zero plagiarism.'
+        ],
+        evaluation: [
+          'Attendance behavior and timely submission of scoped assignments.',
+          'Originality verification of submitted work (no copying).',
+          'Compliance with university rules and regulations.'
+        ]
+      },
+      {
+        tab: '2. Knowledge',
+        title: 'Knowledge',
+        codes: ['2.1', '2.2', '2.3', '2.7'],
+        outcomes: [
+          'Understand core principles and theories in computer science and software engineering (2.1).',
+          'Analyze computing problems, identify requirements, and apply appropriate knowledge, skills, and tools (2.2).',
+          'Analyze, design, implement, improve, and evaluate computer system components against specifications (2.3).',
+          'Gain practical experience developing and applying working software systems (2.7).'
+        ],
+        teaching: [
+          'Interactive lectures and class discussions.',
+          'Case study and problem-based analysis.',
+          'Individual and team assignments.',
+          'Independent study of emerging topics from academic literature.'
+        ],
+        evaluation: [
+          'Quizzes, Midterm Examination, and Final Examination.',
+          'Individual and group assignments.',
+          'Problem-solving and case analysis tasks.',
+          'In-class Q&A participation and discussions.'
+        ]
+      },
+      {
+        tab: '3. Cognitive Skills',
+        title: 'Cognitive & Critical Thinking Skills',
+        codes: ['3.1', '3.3', '3.4'],
+        outcomes: [
+          'Think critically and systematically (3.1).',
+          'Gather, study, analyze, and synthesize problems and system requirements (3.3).',
+          'Apply knowledge and skills appropriately to solve computing problems (3.4).'
+        ],
+        teaching: [
+          'Group discussions and structured problem analysis.',
+          'Encouraging students to critique, propose solutions, and justify design choices.'
+        ],
+        evaluation: [
+          'Analytical responses, problem-solving ability, and active class participation.',
+          'Individual analytical assignments.',
+          'Creativity and soundness of proposed technical solutions.'
+        ]
+      },
+      {
+        tab: '4. Interpersonal',
+        title: 'Interpersonal Skills & Responsibility',
+        codes: ['4.4'],
+        outcomes: ['Take accountability for personal actions and contribute responsibly to team deliverables (4.4).'],
+        teaching: [
+          'Collaborative group activities for problem analysis and solution design.',
+          'Structured team projects alongside individual tasks.'
+        ],
+        evaluation: [
+          'Individual contribution, role fulfillment, and engagement within group activities.',
+          'Overall group deliverables and teamwork behavior.'
+        ]
+      },
+      {
+        tab: '5. Analytical & IT',
+        title: 'Numerical Analysis, Communication & IT Skills',
+        codes: ['5.1'],
+        outcomes: ['Demonstrate proficiency in modern computing and software engineering tools (5.1).'],
+        teaching: [
+          'Demonstrating and recommending modern tools for each phase of software development.'
+        ],
+        evaluation: [
+          'Appropriate selection of software tools for assigned tasks.',
+          'Ability to explain trade-offs, limitations, and rationale for tool selection.',
+          'Hands-on proficiency with industry tools.'
+        ]
+      }
+    ],
+
+    syllabus: [
+      {
+        id: 'w1-2',
+        week: 'Weeks 1–2',
+        hours: 8,
+        title: 'Ch. 1: Software Engineering Principles & Process',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '1.1 Definition and Importance of Software Engineering',
+          '1.2 SE Framework: Process, Methods, and Tools',
+          '1.3 Overview of Software Development Processes',
+          '1.4 Ethics in Software Engineering'
+        ],
+        lab: 'Analyze real-world Software Failure case studies to identify root causes and lessons learned.',
+        aiActivity: 'Use ChatGPT or Claude to analyze a software failure case, then compare and critically evaluate AI outputs against your own analysis.',
+        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom']
+      },
+      {
+        id: 'w3-4',
+        week: 'Weeks 3–4',
+        hours: 8,
+        title: 'Ch. 2: Software Project Management',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '2.1 Software Project Management Principles',
+          '2.2 Project Estimation',
+          '2.3 Risk Management',
+          '2.4 In-Depth Agile Team Management',
+          '2.5 Project Tracking and Control',
+          '2.6 Project Management Tools (Jira, Trello)'
+        ],
+        lab: 'Sprint Planning Workshop: Story Points + Planning Poker + Sprint Backlog + Burndown Chart in Jira.',
+        aiActivity: '',
+        media: ['Jira', 'Trello', 'Google Classroom']
+      },
+      {
+        id: 'w5-6',
+        week: 'Weeks 5–6',
+        hours: 8,
+        title: 'Ch. 3: Software Design and Design Principles',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '3.1 Fundamentals of Software Design',
+          '3.2 SOLID Design Principles',
+          '3.3 High Cohesion and Low Coupling'
+        ],
+        lab: 'Analyze sample code to identify SOLID principle violations and propose improved designs.',
+        aiActivity: 'Use GitHub Copilot Chat or ChatGPT to detect SOLID violations and suggest refactored code; compare AI findings against your own review and SonarQube.',
+        media: ['draw.io', 'GitHub Copilot / ChatGPT', 'SonarQube', 'Slides', 'Google Classroom']
+      },
+      {
+        id: 'w7-8',
+        week: 'Weeks 7–8',
+        hours: 8,
+        title: 'Ch. 4: Software Design Patterns',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '4.1 Concepts & Importance of Design Patterns',
+          '4.2 Creational Patterns',
+          '4.3 Structural Patterns',
+          '4.4 Behavioral Patterns',
+          '4.5 Anti-Patterns'
+        ],
+        lab: 'Workshop: Select appropriate Design Patterns for given scenarios and draw Class Diagrams in draw.io.',
+        aiActivity: 'Prompt AI with a problem statement to recommend a pattern and draft an initial Class Diagram, then refine it in draw.io and critique AI accuracy.',
+        media: ['draw.io', 'VS Code', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w9',
+        week: 'Week 9',
+        hours: 0,
+        title: 'Midterm Examination',
+        hasAI: false,
+        isExam: true,
+        topics: ['Covers Chapters 1–4 (20% of total course grade).'],
+        lab: 'Scheduled Midterm Exam per university calendar.',
+        aiActivity: '',
+        media: ['Midterm Exam']
+      },
+      {
+        id: 'w10-11',
+        week: 'Weeks 10–11',
+        hours: 8,
+        title: 'Ch. 5: Software Testing',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '5.1 Principles & Importance of Software Testing',
+          '5.2 Levels of Testing',
+          '5.3 Testing Techniques',
+          '5.4 Test Case & Test Plan Design',
+          '5.5 Practical Testing Tools'
+        ],
+        lab: 'Write Test Cases & Test Plans and perform API testing with Postman and Playwright.',
+        aiActivity: 'Feed system requirements to AI to generate Test Cases, then inspect coverage, edge cases, and refine them.',
+        media: ['Postman', 'Playwright', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w12-13',
+        week: 'Weeks 12–13',
+        hours: 8,
+        title: 'Ch. 6: Software Quality Assurance & Evaluation',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '6.1 Software Quality Concepts',
+          '6.2 ISO/IEC 25010 Software Quality Standard',
+          '6.3 Software Quality Assurance (SQA)',
+          '6.4 Software Metrics & Measurement',
+          '6.5 Static Code Analysis'
+        ],
+        lab: 'Evaluate software quality using an ISO/IEC 25010 Checklist, Code Review, and SonarQube.',
+        aiActivity: '',
+        media: ['SonarQube', 'ISO/IEC 25010 Checklist', 'Google Classroom']
+      },
+      {
+        id: 'w14',
+        week: 'Week 14',
+        hours: 4,
+        title: 'Ch. 7: CI/CD & Modern Software Delivery',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '7.1 Continuous Integration (CI)',
+          '7.2 Continuous Delivery & Deployment (CD)',
+          '7.3 DevOps Culture',
+          '7.4 Practical CI/CD Tools'
+        ],
+        lab: 'Design a CI/CD Pipeline and build a live workflow with GitHub Actions.',
+        aiActivity: 'Ask AI to generate a GitHub Actions YAML workflow, deploy it on GitHub, debug errors with AI assistance, and log what AI got right vs. what required manual fixes.',
+        media: ['GitHub Actions', 'GitLab CI', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w15',
+        week: 'Week 15',
+        hours: 4,
+        title: 'Ch. 8: Software Maintenance & Evolution',
+        hasAI: true,
+        isExam: false,
+        topics: [
+          '8.1 Types of Software Maintenance',
+          '8.2 Maintenance Costs & Challenges',
+          '8.3 Technical Debt',
+          '8.4 Code Refactoring'
+        ],
+        lab: 'Analyze Technical Debt in a case study and propose a justified Refactoring Plan.',
+        aiActivity: 'Have AI propose a Refactoring Plan, then evaluate whether the AI plan is appropriate, maintainable, and safe.',
+        media: ['Case Study / Worksheet', 'AI Assistant', 'Google Classroom']
+      },
+      {
+        id: 'w16',
+        week: 'Week 16',
+        hours: 4,
+        title: 'Ch. 9: Project Presentation & Course Wrap-up',
+        hasAI: false,
+        isExam: false,
+        topics: [
+          '9.1 Group Project Presentation',
+          '9.2 Course Summary',
+          '9.3 Future Trends in Software Engineering',
+          '9.4 Software Engineering Career Paths'
+        ],
+        lab: 'Group project presentation and Q&A evaluated by both peers and the instructor.',
+        aiActivity: '',
+        media: ['Group Presentation', 'Peer & Instructor Rubric', 'Google Classroom']
+      },
+      {
+        id: 'w17',
+        week: 'Week 17',
+        hours: 0,
+        title: 'Final Examination',
+        hasAI: false,
+        isExam: true,
+        topics: ['Comprehensive evaluation covering course concepts (20% of total course grade).'],
+        lab: 'Scheduled Final Exam per university calendar.',
+        aiActivity: '',
+        media: ['Final Exam']
+      }
+    ],
+
+    weights: [
+      { id: 'quiz', name: 'Quizzes', when: 'Throughout Semester', max: 10, defaultVal: 8 },
+      { id: 'lab', name: 'Lab / Practical Workshops', when: 'Throughout Semester', max: 20, defaultVal: 16 },
+      { id: 'midterm', name: 'Midterm Examination', when: 'Week 9', max: 20, defaultVal: 15 },
+      { id: 'final', name: 'Final Examination', when: 'Week 17', max: 20, defaultVal: 15 },
+      { id: 'assign', name: 'Assignments & Responsibility', when: 'Throughout Semester', max: 10, defaultVal: 9 },
+      { id: 'group', name: 'Group Activities & Project', when: 'Throughout Semester', max: 10, defaultVal: 8 },
+      { id: 'attend', name: 'Attendance & Punctuality', when: 'Throughout Semester', max: 10, defaultVal: 9 }
+    ],
+
+    grades: [
+      { range: '80–100', min: 80, letter: 'A', meaning: 'Excellent', gpa: '4.0' },
+      { range: '75–79', min: 75, letter: 'B+', meaning: 'Very Good', gpa: '3.5' },
+      { range: '70–74', min: 70, letter: 'B', meaning: 'Good', gpa: '3.0' },
+      { range: '65–69', min: 65, letter: 'C+', meaning: 'Fairly Good', gpa: '2.5' },
+      { range: '60–64', min: 60, letter: 'C', meaning: 'Fair', gpa: '2.0' },
+      { range: '55–59', min: 55, letter: 'D+', meaning: 'Poor', gpa: '1.5' },
+      { range: '50–54', min: 50, letter: 'D', meaning: 'Very Poor', gpa: '1.0' },
+      { range: '0–49', min: 0, letter: 'E', meaning: 'Fail', gpa: '0.0' }
+    ],
+
+    tools: [
+      { cat: 'LMS', name: 'Google Classroom', desc: 'Central hub for lecture slides, lab worksheets, announcements, and submissions.' },
+      { cat: 'Project Management', name: 'Jira & Trello', desc: 'Agile boards, Sprint Backlog, Planning Poker, and Burndown Charts.' },
+      { cat: 'Modeling', name: 'draw.io', desc: 'System architecture diagrams and UML Class Diagrams.' },
+      { cat: 'IDE', name: 'VS Code', desc: 'Primary development environment for coding and refactoring labs.' },
+      { cat: 'AI Assistants', name: 'ChatGPT / Claude / Copilot', desc: 'AI-assisted analysis, SOLID reviews, test generation, and CI/CD workflows.' },
+      { cat: 'Testing', name: 'Postman & Playwright', desc: 'API testing and automated end-to-end software testing.' },
+      { cat: 'Code Quality', name: 'SonarQube', desc: 'Static code analysis, quality gates, and Technical Debt inspection.' },
+      { cat: 'CI/CD', name: 'GitHub Actions & GitLab CI', desc: 'Automated pipelines for continuous integration and modern software delivery.' }
+    ],
+
+    thaiRefs: [
+      '<strong>Primary Material:</strong> Lecture Slides & Course Handouts for 4613240 Software Engineering by Asst. Prof. Sarapee Chulkaew (2026).',
+      'Namfon Assawamekin. (2015). <em>Fundamentals of Software Engineering</em> (Thai ed.). Bangkok: SE-EDUCATION.',
+      'Kitti Pakdeewattanakul & Panida Panichkul. (2008). <em>Software Engineering</em> (Thai ed.). Bangkok: KTP Comp & Consult.',
+      'Kittipong Klomklom. (2009). <em>Object-Oriented Analysis and Design with UML</em> (Thai ed.). Bangkok: KTP Comp & Consult.'
+    ],
+
+    engRefs: [
+      'Pressman, R. S. & Maxim, B. R. (2019). <em>Software Engineering: A Practitioner\'s Approach</em> (9th ed.). McGraw-Hill Education.',
+      'Sommerville, I. (2015). <em>Software Engineering</em> (10th ed.). Pearson Education Limited.',
+      'Fowler, M. (2018). <em>Refactoring: Improving the Design of Existing Code</em> (2nd ed.). Addison-Wesley.',
+      'Martin, R. C. (2017). <em>Clean Architecture: A Craftsman\'s Guide to Software Structure and Design</em>. Prentice Hall.',
+      'Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.',
+      '<strong>Online Docs:</strong> <a href="https://www.atlassian.com/agile" target="_blank" rel="noopener noreferrer">Atlassian Agile Coach</a>, <a href="https://docs.github.com/actions" target="_blank" rel="noopener noreferrer">GitHub Actions Documentation</a>, <a href="https://docs.sonarsource.com/" target="_blank" rel="noopener noreferrer">SonarQube Documentation</a>'
+    ]
+  }
+};
+
+/* ==========================================================================
+   Application State
+   ========================================================================== */
+const FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+const CHAPTER_IMAGES = {
+  'w1-2': 'images/ch1-principles.jpg',
+  'w3-4': 'images/agile-design.jpg',
+  'w5-6': 'images/ch3-solid.jpg',
+  'w7-8': 'images/ch4-patterns.jpg',
+  'w10-11': 'images/ch5-testing.jpg',
+  'w12-13': 'images/ch6-sqa.jpg',
+  'w14': 'images/testing-cicd.jpg',
+  'w15': 'images/ch8-maintenance.jpg',
+  'w16': 'images/ch9-presentation.jpg'
+};
+
+const state = {
+  lang: localStorage.getItem('se4613240_lang') || 'th',
+  theme:
+    localStorage.getItem('se4613240_theme') ||
+    (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  template: localStorage.getItem('se4613240_template') || 'sky',
+  fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
+  activeDomain: 0,
+  syllabusFilter: 'all',
+  searchQuery: '',
+  openWeeks: new Set(['w1-2']),
+  allExpanded: false,
+  scores: {
+    quiz: 8,
+    lab: 16,
+    midterm: 15,
+    final: 15,
+    assign: 9,
+    group: 8,
+    attend: 9
+  }
+};
+
+/* ==========================================================================
+   Theme Management (Light / Dark Mode)
+   ========================================================================== */
+function applyTheme(theme) {
+  state.theme = theme;
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('se4613240_theme', theme);
+  const icon = document.getElementById('themeIcon');
+  const btn = document.getElementById('themeToggle');
+  if (icon) {
+    icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  if (btn) {
+    btn.title =
+      state.lang === 'th'
+        ? theme === 'dark'
+          ? 'เปลี่ยนเป็นโหมดกลางวัน'
+          : 'เปลี่ยนเป็นโหมดกลางคืน'
+        : theme === 'dark'
+          ? 'Switch to Light Mode'
+          : 'Switch to Dark Mode';
+  }
+}
+
+/* ==========================================================================
+   Render Functions
+   ========================================================================== */
+function renderStaticTexts() {
+  const t = CONTENT[state.lang];
+  document.documentElement.lang = state.lang;
+  document.title = t.pageTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) {
+      el.textContent = t[key];
+    }
+  });
+
+  // Update language toggle pills
+  document.querySelectorAll('[data-lang-pill]').forEach((pill) => {
+    pill.classList.toggle('active', pill.getAttribute('data-lang-pill') === state.lang);
+  });
+
+  // Update search placeholder
+  const searchInput = document.getElementById('syllabusSearch');
+  if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+
+  // Overview lists
+  document.getElementById('courseDescText').textContent = t.courseDesc;
+  document.getElementById('courseAimsList').innerHTML = t.courseAims.map((item) => `<li>${item}</li>`).join('');
+  document.getElementById('devObjectivesList').innerHTML = t.devObjectives.map((item) => `<li>${item}</li>`).join('');
+
+  // Expand/collapse button text
+  const expandBtn = document.getElementById('expandAllBtn');
+  if (expandBtn) expandBtn.textContent = state.allExpanded ? t.collapseAll : t.expandAll;
+}
+
+function renderDomains() {
+  const t = CONTENT[state.lang];
+  const tabsEl = document.getElementById('domainTabs');
+  const panelEl = document.getElementById('domainPanel');
+
+  tabsEl.innerHTML = t.domains
+    .map(
+      (d, i) => `
+      <button type="button" class="tab-btn ${i === state.activeDomain ? 'active' : ''}" role="tab" aria-selected="${i === state.activeDomain}" data-domain-idx="${i}">
+        ${d.tab}
+      </button>`
+    )
+    .join('');
+
+  const active = t.domains[state.activeDomain];
+  panelEl.innerHTML = `
+    <div class="domain-header">
+      <h3 style="font-size: 1.2rem;">${active.title}</h3>
+      <div class="domain-codes">
+        ${active.codes.map((c) => `<span class="code-chip">${c}</span>`).join('')}
+      </div>
+    </div>
+    <div class="domain-cols">
+      <div class="domain-col">
+        <h4>${t.colResponsibility}</h4>
+        <ul class="check-list">${active.outcomes.map((o) => `<li>${o}</li>`).join('')}</ul>
+      </div>
+      <div class="domain-col">
+        <h4>${t.colTeaching}</h4>
+        <ul class="check-list">${active.teaching.map((m) => `<li>${m}</li>`).join('')}</ul>
+      </div>
+      <div class="domain-col">
+        <h4>${t.colEvaluation}</h4>
+        <ul class="check-list">${active.evaluation.map((e) => `<li>${e}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+
+  tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeDomain = Number(btn.getAttribute('data-domain-idx'));
+      renderDomains();
+    });
+  });
+}
+
+function renderSyllabus() {
+  const t = CONTENT[state.lang];
+  const listEl = document.getElementById('syllabusList');
+  const q = state.searchQuery.trim().toLowerCase();
+
+  const filtered = t.syllabus.filter((item) => {
+    if (state.syllabusFilter === 'ai' && !item.hasAI) return false;
+    if (state.syllabusFilter === 'exam' && !item.isExam) return false;
+    if (!q) return true;
+    const haystack = [
+      item.week,
+      item.title,
+      ...item.topics,
+      item.lab,
+      item.aiActivity,
+      ...item.media
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">${t.emptySearch}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((item) => {
+      const isOpen = state.openWeeks.has(item.id);
+      const chapterImg = CHAPTER_IMAGES[item.id] || '';
+      return `
+        <article class="week-card ${item.isExam ? 'exam-card' : ''} ${isOpen ? 'open' : ''}" data-week-id="${item.id}">
+          <button type="button" class="week-trigger" aria-expanded="${isOpen}">
+            <div class="week-trigger-left">
+              <span class="week-pill">${item.week}</span>
+              ${
+                chapterImg
+                  ? `<div class="week-thumb"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></div>`
+                  : ''
+              }
+              <div class="week-title-wrap">
+                <div class="week-title">${item.title}</div>
+                <div class="week-meta-row">
+                  ${item.hours ? `<span class="tag tag-hours">⏱ ${item.hours} ${t.hoursUnit}</span>` : ''}
+                  ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
+                  ${item.isExam ? `<span class="tag tag-exam">📝 20%</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="week-body">
+            <div class="week-body-grid">
+              <div>
+                <div class="week-subhead">${t.topicsLabel}</div>
+                <ul class="topic-list">
+                  ${item.topics.map((topic) => `<li>${topic}</li>`).join('')}
+                </ul>
+                <div class="week-subhead">${t.mediaLabel}</div>
+                <div class="media-chips">
+                  ${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}
+                </div>
+              </div>
+              <div>
+                ${
+                  chapterImg
+                    ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>`
+                    : ''
+                }
+                <div class="callout callout-lab">
+                  <strong>${t.labLabel}</strong>
+                  <span>${item.lab}</span>
+                </div>
+                ${
+                  item.aiActivity
+                    ? `<div class="callout callout-ai">
+                        <strong>${t.aiLabel}</strong>
+                        <span>${item.aiActivity}</span>
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('.week-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const card = trigger.closest('.week-card');
+      const id = card.getAttribute('data-week-id');
+      if (state.openWeeks.has(id)) {
+        state.openWeeks.delete(id);
+      } else {
+        state.openWeeks.add(id);
+      }
+      renderSyllabus();
+    });
+  });
+}
+
+function renderAssessment() {
+  const t = CONTENT[state.lang];
+
+  // Weights progress bars
+  document.getElementById('weightList').innerHTML = t.weights
+    .map(
+      (w) => `
+      <div>
+        <div class="weight-item-top">
+          <div>
+            <span class="weight-name">${w.name}</span>
+            <span class="weight-when">• ${w.when}</span>
+          </div>
+          <span class="weight-pct">${w.max}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${w.max * 4}%"></div>
+        </div>
+      </div>`
+    )
+    .join('');
+
+  // Grading table
+  document.getElementById('gradeTableBody').innerHTML = t.grades
+    .map(
+      (g) => `
+      <tr>
+        <td>${g.range}</td>
+        <td><span class="grade-badge">${g.letter}</span></td>
+        <td>${g.meaning}</td>
+        <td><strong>${g.gpa}</strong></td>
+      </tr>`
+    )
+    .join('');
+
+  // Grade Calculator inputs
+  const calcGrid = document.getElementById('calcGrid');
+  calcGrid.innerHTML = t.weights
+    .map(
+      (w) => `
+      <div class="calc-field">
+        <label for="calc-${w.id}">${w.name} (/${w.max})</label>
+        <input type="number" id="calc-${w.id}" data-weight-id="${w.id}" min="0" max="${w.max}" step="0.5" value="${state.scores[w.id]}" />
+      </div>`
+    )
+    .join('');
+
+  calcGrid.querySelectorAll('input').forEach((input) => {
+    input.addEventListener('input', () => {
+      const id = input.getAttribute('data-weight-id');
+      const max = Number(input.max);
+      let val = parseFloat(input.value);
+      if (Number.isNaN(val) || val < 0) val = 0;
+      if (val > max) val = max;
+      state.scores[id] = val;
+      updateCalcSummary();
+    });
+  });
+
+  updateCalcSummary();
+}
+
+function updateCalcSummary() {
+  const t = CONTENT[state.lang];
+  const total = Object.values(state.scores).reduce((sum, v) => sum + (Number(v) || 0), 0);
+  const grade = t.grades.find((g) => total >= g.min) || t.grades[t.grades.length - 1];
+  document.getElementById('calcSummary').textContent = `${total.toFixed(1)} / 100 — ${grade.letter} (${grade.gpa} • ${grade.meaning})`;
+}
+
+function renderResources() {
+  const t = CONTENT[state.lang];
+  document.getElementById('toolsGrid').innerHTML = t.tools
+    .map(
+      (tool) => `
+      <div class="tool-card">
+        <div class="tool-cat">${tool.cat}</div>
+        <div class="tool-name">${tool.name}</div>
+        <div class="tool-desc">${tool.desc}</div>
+      </div>`
+    )
+    .join('');
+
+  document.getElementById('thaiRefsList').innerHTML = t.thaiRefs.map((r) => `<li>${r}</li>`).join('');
+  document.getElementById('engRefsList').innerHTML = t.engRefs.map((r) => `<li>${r}</li>`).join('');
+}
+
+function applyTemplate(template) {
+  state.template = template;
+  document.documentElement.setAttribute('data-template', template);
+  localStorage.setItem('se4613240_template', template);
+  document.querySelectorAll('.template-option').forEach((opt) => {
+    opt.classList.toggle('active', opt.getAttribute('data-template-choice') === template);
+  });
+}
+
+function applyFontSize(size) {
+  if (!FONT_SIZES.includes(size)) size = 'md';
+  state.fontSize = size;
+  document.documentElement.setAttribute('data-font-size', size);
+  localStorage.setItem('se4613240_fontSize', size);
+
+  const decBtn = document.getElementById('fontDecrease');
+  const resetBtn = document.getElementById('fontReset');
+  const incBtn = document.getElementById('fontIncrease');
+  const idx = FONT_SIZES.indexOf(size);
+
+  if (decBtn) decBtn.classList.toggle('active', idx === 0);
+  if (resetBtn) resetBtn.classList.toggle('active', idx === 1);
+  if (incBtn) incBtn.classList.toggle('active', idx >= 2);
+}
+
+function renderAll() {
+  renderStaticTexts();
+  renderDomains();
+  renderSyllabus();
+  renderAssessment();
+  renderResources();
+  applyTheme(state.theme);
+  applyTemplate(state.template);
+  applyFontSize(state.fontSize);
+}
+
+/* ==========================================================================
+   Event Listeners & Initialization
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  // Language Switcher (TH / EN)
+  document.getElementById('langToggle').addEventListener('click', () => {
+    state.lang = state.lang === 'th' ? 'en' : 'th';
+    localStorage.setItem('se4613240_lang', state.lang);
+    renderAll();
+  });
+
+  // Theme Switcher (Light / Dark)
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  // Font Size Switcher (A- / A / A+)
+  document.getElementById('fontDecrease').addEventListener('click', () => {
+    const idx = FONT_SIZES.indexOf(state.fontSize);
+    if (idx > 0) applyFontSize(FONT_SIZES[idx - 1]);
+  });
+  document.getElementById('fontReset').addEventListener('click', () => {
+    applyFontSize('md');
+  });
+  document.getElementById('fontIncrease').addEventListener('click', () => {
+    const idx = FONT_SIZES.indexOf(state.fontSize);
+    if (idx < FONT_SIZES.length - 1) applyFontSize(FONT_SIZES[idx + 1]);
+  });
+
+  // Template Picker Dropdown
+  const templateToggle = document.getElementById('templateToggle');
+  const templateMenu = document.getElementById('templateMenu');
+  templateToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = templateMenu.classList.toggle('open');
+    templateToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  document.querySelectorAll('.template-option').forEach((opt) => {
+    opt.addEventListener('click', () => {
+      applyTemplate(opt.getAttribute('data-template-choice'));
+      templateMenu.classList.remove('open');
+      templateToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!templateMenu.contains(e.target) && e.target !== templateToggle) {
+      templateMenu.classList.remove('open');
+      templateToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Mobile Menu
+  const menuBtn = document.getElementById('menuToggle');
+  const mobileNav = document.getElementById('mobileNav');
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileNav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Syllabus Search
+  document.getElementById('syllabusSearch').addEventListener('input', (e) => {
+    state.searchQuery = e.target.value;
+    renderSyllabus();
+  });
+
+  // Syllabus Filter Buttons
+  document.querySelectorAll('.filter-btn[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.syllabusFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.filter-btn[data-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderSyllabus();
+    });
+  });
+
+  // Expand / Collapse All Weeks
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    const t = CONTENT[state.lang];
+    state.allExpanded = !state.allExpanded;
+    if (state.allExpanded) {
+      t.syllabus.forEach((item) => state.openWeeks.add(item.id));
+    } else {
+      state.openWeeks.clear();
+    }
+    document.getElementById('expandAllBtn').textContent = state.allExpanded ? t.collapseAll : t.expandAll;
+    renderSyllabus();
+  });
+
+  // Reset Grade Calculator
+  document.getElementById('resetCalcBtn').addEventListener('click', () => {
+    CONTENT[state.lang].weights.forEach((w) => {
+      state.scores[w.id] = w.defaultVal;
+    });
+    renderAssessment();
+  });
+
+  // Back to Top Button & Active Nav Highlight
+  const backToTop = document.getElementById('backToTop');
+  const sections = Array.from(document.querySelectorAll('main section[id]'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      backToTop.classList.toggle('visible', window.scrollY > 400);
+
+      let currentId = '';
+      for (const sec of sections) {
+        if (window.scrollY >= sec.offsetTop - 130) {
+          currentId = sec.id;
+        }
+      }
+      navLinks.forEach((a) => {
+        a.classList.toggle('active', a.getAttribute('href') === `#${currentId}`);
+      });
+    },
+    { passive: true }
+  );
+
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Initial Render
+  renderAll();
+});

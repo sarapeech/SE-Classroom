@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light" data-template="sky" data-font-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) | มหาวิทยาลัยราชภัฏสงขลา</title>
+  <meta name="description" content="เว็บไซต์รายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา ภาคการศึกษาที่ 1/2569" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">4613240</span>
+        <span class="brand-text" data-i18n="brandTitle">วิศวกรรมซอฟต์แวร์</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
+          <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
+          <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
+          <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
+          <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
+          <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <!-- Font Size Controls -->
+        <div class="font-controls" role="group" aria-label="Font size controls">
+          <button type="button" id="fontDecrease" class="font-step-btn" aria-label="Decrease font size" title="ลดขนาดตัวอักษร">A-</button>
+          <button type="button" id="fontReset" class="font-step-btn active" aria-label="Default font size" title="ขนาดตัวอักษรปกติ">A</button>
+          <button type="button" id="fontIncrease" class="font-step-btn" aria-label="Increase font size" title="เพิ่มขนาดตัวอักษร">A+</button>
+        </div>
+
+        <!-- Template Picker -->
+        <div class="template-picker">
+          <button type="button" id="templateToggle" class="control-btn" aria-haspopup="true" aria-expanded="false" title="เลือก Template เว็บไซต์">
+            <span aria-hidden="true">🎨</span>
+            <span class="template-label-text" data-i18n="templateBtn">ธีม</span>
+          </button>
+          <div id="templateMenu" class="template-menu" role="menu" aria-label="Website Templates">
+            <div class="template-menu-title" data-i18n="templateMenuTitle">เลือก Template เว็บไซต์</div>
+            <button type="button" class="template-option active" data-template-choice="sky" role="menuitem">
+              <span class="swatch swatch-sky"></span>
+              <span data-i18n="tplSky">ฟ้า-ขาว (Sky Clean)</span>
+            </button>
+            <button type="button" class="template-option" data-template-choice="tech" role="menuitem">
+              <span class="swatch swatch-tech"></span>
+              <span data-i18n="tplTech">เทค-ครามเข้ม (Modern Tech)</span>
+            </button>
+            <button type="button" class="template-option" data-template-choice="emerald" role="menuitem">
+              <span class="swatch swatch-emerald"></span>
+              <span data-i18n="tplEmerald">เขียว-มรกต (Emerald)</span>
+            </button>
+            <button type="button" class="template-option" data-template-choice="skru" role="menuitem">
+              <span class="swatch swatch-skru"></span>
+              <span data-i18n="tplSkru">น้ำเงิน-ทอง (SKRU Royal)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Language Switcher -->
+        <button type="button" id="langToggle" class="control-btn lang-toggle" aria-label="Switch Language (Thai / English)" title="สลับภาษา TH / EN">
+          <span class="lang-pill active" data-lang-pill="th">TH</span>
+          <span class="lang-pill" data-lang-pill="en">EN</span>
+        </button>
+
+        <!-- Light / Dark Mode Switcher -->
+        <button type="button" id="themeToggle" class="control-btn theme-btn" aria-label="Toggle Light/Dark Mode" title="สลับโหมดกลางวัน / กลางคืน">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="menuToggle" class="control-btn menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileNav" class="mobile-nav" aria-label="Mobile Navigation">
+    <ul>
+      <li><a href="#overview" data-i18n="navOverview">ภาพรวม</a></li>
+      <li><a href="#outcomes" data-i18n="navOutcomes">ผลการเรียนรู้</a></li>
+      <li><a href="#syllabus" data-i18n="navSyllabus">แผนการสอน</a></li>
+      <li><a href="#assessment" data-i18n="navAssessment">การประเมินผล</a></li>
+      <li><a href="#resources" data-i18n="navResources">เครื่องมือและเอกสาร</a></li>
+      <li><a href="#contact" data-i18n="navContact">ติดต่อผู้สอน</a></li>
+    </ul>
+  </div>
+
+  <!-- Hero Section -->
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow" data-i18n="heroUniversity">
+            สาขาวิชาวิทยาการคอมพิวเตอร์ • คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา
+          </div>
+          <h1 class="hero-title" data-i18n="heroTitle">วิศวกรรมซอฟต์แวร์</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">4613240 Software Engineering</p>
+          <p class="hero-desc" data-i18n="heroDesc">
+            เรียนรู้หลักการ กระบวนการ และเครื่องมือทางวิศวกรรมซอฟต์แวร์สมัยใหม่ ตั้งแต่การบริหารโครงการ Agile, การออกแบบด้วย SOLID และ Design Patterns, การทดสอบ, การประกันคุณภาพ ISO/IEC 25010, CI/CD ไปจนถึงการบูรณาการ AI-Assisted Development อย่างมีวิจารณญาณ
+          </p>
+
+          <div class="hero-badges">
+            <span class="hero-badge" data-i18n="badgeCredits">📚 3 หน่วยกิต (2-2-5)</span>
+            <span class="hero-badge" data-i18n="badgeSemester">📅 ภาคเรียนที่ 1/2569</span>
+            <span class="hero-badge" data-i18n="badgeYear">🎓 ชั้นปีที่ 3</span>
+            <span class="hero-badge" data-i18n="badgeLocation">🏛️ อาคาร 73</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#syllabus" class="btn btn-primary" data-i18n="ctaSyllabus">ดูแผนการสอน 17 สัปดาห์</a>
+            <a href="#assessment" class="btn btn-outline-light" data-i18n="ctaAssessment">เกณฑ์การประเมินและคำนวณเกรด</a>
+          </div>
+        </div>
+
+        <div class="hero-visual-wrap">
+          <div class="hero-visual">
+            <img src="images/hero-banner.jpg" alt="Software Engineering Course Front Page Illustration" />
+          </div>
+          <span class="hero-floating-badge">✨ Software Engineering • 4613240 • SKRU</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <aside class="hero-card" aria-label="Course Quick Summary">
+          <div class="hero-card-header">
+            <span class="hero-card-title" data-i18n="quickInfoTitle">ข้อมูลรายวิชาตาม มคอ.3</span>
+            <span class="ai-pill">✨ AI-Integrated Lab</span>
+          </div>
+          <ul class="meta-list">
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaCodeLabel">รหัสวิชา</span>
+              <span class="meta-value">4613240</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaProgramLabel">หลักสูตร</span>
+              <span class="meta-value" data-i18n="metaProgramVal">วท.บ. วิทยาการคอมพิวเตอร์</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaCategoryLabel">ประเภทวิชา</span>
+              <span class="meta-value" data-i18n="metaCategoryVal">วิชาเฉพาะบังคับ (เทคโนโลยีเพื่องานประยุกต์)</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaInstructorLabel">อาจารย์ผู้สอน</span>
+              <span class="meta-value" data-i18n="metaInstructorVal">ผศ.สารภี จุลแก้ว</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaPrereqLabel">วิชาบังคับก่อน</span>
+              <span class="meta-value" data-i18n="metaNone">ไม่มี</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label" data-i18n="metaUpdatedLabel">ปรับปรุงล่าสุด</span>
+              <span class="meta-value" data-i18n="metaUpdatedVal">22 มิถุนายน 2569 (หลักสูตร 2564)</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 1: Course Overview & Objectives (TQF3 Sections 2 & 3) -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="overviewTag">หมวดที่ 2–3 • ภาพรวมรายวิชา</span>
+          <h2 class="section-title" data-i18n="overviewTitle">คำอธิบายรายวิชาและจุดมุ่งหมาย</h2>
+          <p class="section-subtitle" data-i18n="overviewSubtitle">
+            ขอบเขตเนื้อหา จุดมุ่งหมายการเรียนรู้ และโครงสร้างชั่วโมงเรียนตลอดภาคการศึกษา
+          </p>
+        </div>
+
+        <div class="overview-grid">
+          <div class="card">
+            <h3 class="card-title" data-i18n="descHeading">คำอธิบายรายวิชา</h3>
+            <p id="courseDescText" style="color: var(--text-secondary); margin-bottom: 18px;"></p>
+
+            <h3 class="card-title" data-i18n="devObjHeading">วัตถุประสงค์ในการพัฒนา/ปรับปรุงรายวิชา</h3>
+            <ul id="devObjectivesList" class="check-list"></ul>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" data-i18n="aimsHeading">จุดมุ่งหมายของรายวิชา</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;" data-i18n="aimsLead">
+              หลังเรียนจบวิชานี้แล้ว ผู้เรียนสามารถ:
+            </p>
+            <ul id="courseAimsList" class="check-list"></ul>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">30</div>
+            <div class="stat-unit" data-i18n="unitHoursTerm">ชั่วโมง / ภาคการศึกษา</div>
+            <div class="stat-label" data-i18n="statLecture">การบรรยาย</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">30</div>
+            <div class="stat-unit" data-i18n="unitHoursTerm">ชั่วโมง / ภาคการศึกษา</div>
+            <div class="stat-label" data-i18n="statLab">การฝึกปฏิบัติ (Lab)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">75</div>
+            <div class="stat-unit" data-i18n="unitHoursTerm">ชั่วโมง / ภาคการศึกษา</div>
+            <div class="stat-label" data-i18n="statSelfStudy">การศึกษาด้วยตนเอง</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">2</div>
+            <div class="stat-unit" data-i18n="unitHoursWeek">ชั่วโมง / สัปดาห์</div>
+            <div class="stat-label" data-i18n="statConsult">ให้คำปรึกษาทางวิชาการ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 5 Learning Outcomes Domains (TQF3 Section 4) -->
+    <section id="outcomes" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="outcomesTag">หมวดที่ 4 • มาตรฐานผลการเรียนรู้</span>
+          <h2 class="section-title" data-i18n="outcomesTitle">การพัฒนาผลการเรียนรู้ของนักศึกษา 5 ด้าน</h2>
+          <p class="section-subtitle" data-i18n="outcomesSubtitle">
+            เลือกดูความรับผิดชอบหลัก วิธีการสอน และวิธีการประเมินผลในแต่ละด้านตามกรอบมาตรฐานคุณวุฒิ
+          </p>
+        </div>
+
+        <div id="domainTabs" class="tabs-bar" role="tablist" aria-label="Learning Outcome Domains"></div>
+        <div id="domainPanel" class="domain-panel" role="tabpanel"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: 17-Week Syllabus (TQF3 Section 5.1) -->
+    <section id="syllabus" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="syllabusTag">หมวดที่ 5.1 • แผนการสอน</span>
+          <h2 class="section-title" data-i18n="syllabusTitle">แผนการสอนรายสัปดาห์ (9 บทเรียน • 17 สัปดาห์)</h2>
+          <p class="section-subtitle" data-i18n="syllabusSubtitle">
+            คลิกที่แต่ละสัปดาห์เพื่อดูหัวข้อย่อย กิจกรรมฝึกปฏิบัติ การบูรณาการ AI และสื่อการสอน
+          </p>
+        </div>
+
+        <!-- Visual Course Highlights -->
+        <div class="visual-grid">
+          <figure class="visual-card">
+            <img src="images/agile-design.jpg" alt="Agile Project Management and Software Design Patterns Illustration" loading="lazy" />
+            <figcaption class="visual-caption">
+              <h3 data-i18n="vis1Title">ช่วงครึ่งแรก (บทที่ 1–4): กระบวนการ Agile และการออกแบบซอฟต์แวร์</h3>
+              <p data-i18n="vis1Desc">วางแผน Sprint ใน Jira/Trello, ออกแบบโครงสร้างตามหลัก SOLID และประยุกต์ Design Patterns พร้อม Class Diagram</p>
+            </figcaption>
+          </figure>
+          <figure class="visual-card">
+            <img src="images/testing-cicd.jpg" alt="Software Testing, Quality Assurance and CI/CD Pipeline Illustration" loading="lazy" />
+            <figcaption class="visual-caption">
+              <h3 data-i18n="vis2Title">ช่วงครึ่งหลัง (บทที่ 5–8): การทดสอบ ประกันคุณภาพ และ CI/CD</h3>
+              <p data-i18n="vis2Desc">ทดสอบ API ด้วย Postman/Playwright, ตรวจคุณภาพตาม ISO/IEC 25010 & SonarQube และส่งมอบอัตโนมัติด้วย GitHub Actions</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="syllabus-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="syllabusSearch" placeholder="ค้นหาบทเรียน, หัวข้อ, เครื่องมือ เช่น SOLID, Postman, Jira..." aria-label="Search syllabus" />
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter syllabus">
+            <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">ทั้งหมด (17 สัปดาห์)</button>
+            <button type="button" class="filter-btn" data-filter="ai" data-i18n="filterAI">✨ บทเรียนที่มี AI Lab</button>
+            <button type="button" class="filter-btn" data-filter="exam" data-i18n="filterExam">📝 สอบกลางภาค / ปลายภาค</button>
+            <button type="button" class="filter-btn" id="expandAllBtn" data-i18n="expandAll">ขยายทั้งหมด</button>
+          </div>
+        </div>
+
+        <div id="syllabusList" class="syllabus-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Assessment & Grade Calculator (TQF3 Section 5.2) -->
+    <section id="assessment" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="assessmentTag">หมวดที่ 5.2 • การวัดและประเมินผล</span>
+          <h2 class="section-title" data-i18n="assessmentTitle">สัดส่วนคะแนนและเกณฑ์การประเมินผล</h2>
+          <p class="section-subtitle" data-i18n="assessmentSubtitle">
+            รายละเอียดน้ำหนักคะแนนรวม 100% เกณฑ์ระดับคะแนน A–E และเครื่องมือทดลองคำนวณเกรดคาดการณ์
+          </p>
+        </div>
+
+        <div class="assessment-grid">
+          <div class="card">
+            <h3 class="card-title" data-i18n="weightsHeading">สัดส่วนการวัดผล (รวม 100%)</h3>
+            <div id="weightList" class="weight-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" data-i18n="gradingHeading">เกณฑ์การให้ระดับคะแนน</h3>
+            <table class="grade-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thScore">ช่วงคะแนน</th>
+                  <th data-i18n="thGrade">ระดับคะแนน</th>
+                  <th data-i18n="thMeaning">ความหมาย</th>
+                  <th data-i18n="thGpa">ค่าระดับ</th>
+                </tr>
+              </thead>
+              <tbody id="gradeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Grade Calculator -->
+        <div class="card">
+          <h3 class="card-title" data-i18n="calcHeading">🧮 ทดลองคำนวณเกรดคาดการณ์ (Grade Simulator)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);" data-i18n="calcSubtitle">
+            กรอกคะแนนที่ได้ในแต่ละส่วนเพื่อดูคะแนนรวมและเกรดคาดการณ์ตามเกณฑ์ มคอ.3
+          </p>
+          <div id="calcGrid" class="calc-grid"></div>
+          <div class="calc-result">
+            <div>
+              <div style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="calcTotalLabel">คะแนนรวมและเกรดคาดการณ์</div>
+              <div id="calcSummary" class="calc-score-big">80.0 / 100 — A (4.0)</div>
+            </div>
+            <button type="button" id="resetCalcBtn" class="btn btn-secondary" data-i18n="calcReset">รีเซ็ตค่าเริ่มต้น</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Tools & References (TQF3 Section 6) -->
+    <section id="resources" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="resourcesTag">หมวดที่ 6 • ทรัพยากรการเรียนรู้</span>
+          <h2 class="section-title" data-i18n="resourcesTitle">เครื่องมือที่ใช้ในรายวิชาและเอกสารอ้างอิง</h2>
+          <p class="section-subtitle" data-i18n="resourcesSubtitle">
+            ซอฟต์แวร์เครื่องมือสำหรับฝึกปฏิบัติในห้องเรียน ตำราหลัก หนังสืออ้างอิง และแหล่งเรียนรู้ออนไลน์
+          </p>
+        </div>
+
+        <h3 class="card-title" style="margin-bottom: 16px;" data-i18n="toolsHeading">🛠️ เครื่องมือทางวิศวกรรมซอฟต์แวร์และ AI ที่ใช้ในวิชา</h3>
+        <div id="toolsGrid" class="tools-grid"></div>
+
+        <div class="refs-grid">
+          <div class="card">
+            <h3 class="card-title" data-i18n="thaiRefsHeading">📖 เอกสารหลักและตำราภาษาไทย</h3>
+            <ul id="thaiRefsList" class="ref-list"></ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title" data-i18n="engRefsHeading">🌐 ตำราภาษาอังกฤษและเอกสารออนไลน์</h3>
+            <ul id="engRefsList" class="ref-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Instructor & Contact -->
+    <section id="contact" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="contactTag">ข้อมูลผู้สอนและการให้คำปรึกษา</span>
+          <h2 class="section-title" data-i18n="contactTitle">อาจารย์ผู้รับผิดชอบรายวิชาและช่องทางติดต่อ</h2>
+        </div>
+
+        <div class="card contact-card">
+          <div>
+            <span class="instructor-badge" data-i18n="instructorRole">อาจารย์ผู้รับผิดชอบรายวิชาและอาจารย์ผู้สอน</span>
+            <h3 style="font-size: 1.45rem; margin-bottom: 6px;" data-i18n="instructorName">ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว</h3>
+            <p style="color: var(--text-muted);" data-i18n="instructorDept">
+              สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา
+            </p>
+
+            <ul class="contact-list">
+              <li>
+                <span aria-hidden="true">📧</span>
+                <span><strong data-i18n="emailLabel">อีเมล:</strong> <a href="mailto:sarapee.ch@skru.ac.th">sarapee.ch@skru.ac.th</a></span>
+              </li>
+              <li>
+                <span aria-hidden="true">🏛️</span>
+                <span><strong data-i18n="roomLabel">สถานที่เรียน:</strong> <span data-i18n="roomValue">อาคาร 73 คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา</span></span>
+              </li>
+              <li>
+                <span aria-hidden="true">🕒</span>
+                <span><strong data-i18n="officeHoursLabel">เวลาให้คำปรึกษา:</strong> <span data-i18n="officeHoursValue">2 ชั่วโมงต่อสัปดาห์ (รายบุคคลหรือรายกลุ่มตามความต้องการ โดยนัดหมายผ่านทางอีเมลของอาจารย์)</span></span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card" style="background: var(--surface-muted); box-shadow: none;">
+            <h4 style="font-size: 1.02rem; margin-bottom: 10px;" data-i18n="channelHeading">ช่องทางส่งงานและสื่อสารในชั้นเรียน</h4>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;" data-i18n="channelDesc">
+              นักศึกษาสามารถติดตามสไลด์ประกอบการสอน ใบงาน Lab ประกาศสำคัญ และส่งงานประจำสัปดาห์ได้ผ่านทาง Google Classroom และติดต่อสอบถามเพิ่มเติมได้ทางอีเมล
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a href="mailto:sarapee.ch@skru.ac.th?subject=4613240%20Software%20Engineering%20-%20Consultation" class="btn btn-primary" data-i18n="btnEmail">ส่งอีเมลติดต่ออาจารย์</a>
+              <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="btnClassroom">เปิด Google Classroom</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong data-i18n="footerTitle">4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering)</strong>
+        <div data-i18n="footerSub">สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา • ภาคการศึกษาที่ 1/2569</div>
+      </div>
+      <div data-i18n="footerApproval">อ้างอิงตาม มคอ.3 (ฉบับปรับปรุง 22 มิถุนายน 2569)</div>
+    </div>
+  </footer>
+
+  <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" title="กลับขึ้นด้านบน">↑</button>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Keep internal TQF3 source documents local
+*.docx
+*.pdf
+.DS_Store
+Thumbs.db
