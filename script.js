@@ -97,6 +97,8 @@ const CONTENT = {
     labLabel: 'กิจกรรมฝึกปฏิบัติ (Lab / Workshop)',
     aiLabel: '✨ กิจกรรมบูรณาการ AI & การคิดวิเคราะห์',
     mediaLabel: 'สื่อและเครื่องมือที่ใช้',
+    videoSectionLabel: '🎬 วิดีโอตัวอย่างและกรณีศึกษาการใช้งานเครื่องมือ',
+    watchOnYoutube: 'เปิดดูบน YouTube ↗',
     hoursUnit: 'ชม.',
     emptySearch: 'ไม่พบหัวข้อที่ตรงกับคำค้นหา กรุณาลองคำค้นอื่น',
 
@@ -344,7 +346,27 @@ const CONTENT = {
         ],
         lab: 'วิเคราะห์กรณีศึกษา Software Failure จริง ระบุสาเหตุหลักและบทเรียนที่ได้ (บรรยาย + อภิปรายกลุ่ม)',
         aiActivity: 'ใช้ AI (ChatGPT หรือ Claude) ช่วยวิเคราะห์กรณีศึกษาความล้มเหลวของซอฟต์แวร์ สรุปสาเหตุและบทเรียน แล้วเปรียบเทียบผลจาก AI กับการวิเคราะห์ของตนเอง',
-        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom']
+        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom'],
+        videos: [
+          {
+            tool: 'Video Clip • กรณีศึกษา',
+            vid: 'i10na3xjYW4',
+            title: 'กรณีศึกษา Software Failure: จรวด Ariane 5 Flight 501',
+            desc: 'วิเคราะห์สาเหตุความล้มเหลวของซอฟต์แวร์จริง (Integer Overflow จากการนำโค้ดเดิมมาใช้โดยไม่ทดสอบซ้ำ) ใช้เป็นโจทย์ Lab บทที่ 1'
+          },
+          {
+            tool: 'ChatGPT / Claude',
+            vid: 'rb8i-xEqeo0',
+            title: 'แนวทางการใช้ Claude / AI วิเคราะห์กรณีศึกษา SE',
+            desc: 'ตัวอย่างการใช้ AI ช่วยสรุปประเด็น วิเคราะห์สาเหตุหลัก (Root Cause) และตรวจสอบข้อจำกัดของคำตอบ AI'
+          },
+          {
+            tool: 'Google Classroom',
+            vid: '5xDIXNTX7J0',
+            title: 'วิธีใช้งาน Google Classroom สำหรับดาวน์โหลดสื่อและส่งงาน',
+            desc: 'สาธิตขั้นตอนการเข้าห้องเรียน ดาวน์โหลดสไลด์ประกอบการสอน และแนบไฟล์ส่งใบงาน Lab'
+          }
+        ]
       },
       {
         id: 'w3-4',
@@ -363,7 +385,33 @@ const CONTENT = {
         ],
         lab: 'Workshop ประมาณการและวางแผน Sprint: ทำ Story Point + Planning Poker + Sprint Backlog + Burndown Chart ใน Jira',
         aiActivity: '',
-        media: ['Jira', 'Trello', 'Google Classroom']
+        media: ['Jira', 'Trello', 'Google Classroom'],
+        videos: [
+          {
+            tool: 'Jira • Scrum',
+            vid: '8jWKwiIcWPI',
+            title: 'กรณีศึกษาการใช้ Jira สร้าง Scrum Project & Sprint Backlog',
+            desc: 'สาธิตการสร้าง User Stories, กำหนด Story Points และบริหารงานใน Active Sprint ของทีม'
+          },
+          {
+            tool: 'Jira • Burndown',
+            vid: 'tUvVcHC3aiA',
+            title: 'วิธีอ่านและใช้งาน Burndown Chart ใน Jira',
+            desc: 'ตัวอย่างการติดตามความคืบหน้าของ Sprint เพื่อควบคุมงานให้เสร็จตามกำหนดเวลา'
+          },
+          {
+            tool: 'Trello • Kanban',
+            vid: 'WZRtsgwYVps',
+            title: 'กรณีศึกษาการใช้ Trello จัดการ Kanban Board',
+            desc: 'สาธิตการสร้าง Board, List (To Do / Doing / Done), Card, Checklist และกำหนดวันส่งงาน'
+          },
+          {
+            tool: 'Google Classroom',
+            vid: '5xDIXNTX7J0',
+            title: 'การส่งลิงก์บอร์ดและใบงาน Workshop ใน Google Classroom',
+            desc: 'ขั้นตอนการแนบลิงก์โครงการ Jira/Trello และกดส่งงาน (Turn in) ให้ครบถ้วน'
+          }
+        ]
       },
       {
         id: 'w5-6',
@@ -654,6 +702,8 @@ const CONTENT = {
     labLabel: 'Hands-on Lab / Workshop',
     aiLabel: '✨ AI-Assisted & Critical Review Activity',
     mediaLabel: 'Tools & Instructional Media',
+    videoSectionLabel: '🎬 Tool Tutorials & Case-Study Videos',
+    watchOnYoutube: 'Watch on YouTube ↗',
     hoursUnit: 'hrs',
     emptySearch: 'No matching syllabus topics found. Try another keyword.',
 
@@ -901,7 +951,27 @@ const CONTENT = {
         ],
         lab: 'Analyze real-world Software Failure case studies to identify root causes and lessons learned.',
         aiActivity: 'Use ChatGPT or Claude to analyze a software failure case, then compare and critically evaluate AI outputs against your own analysis.',
-        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom']
+        media: ['Slides', 'Video Clip', 'ChatGPT / Claude', 'Google Classroom'],
+        videos: [
+          {
+            tool: 'Video Clip • Case Study',
+            vid: 'i10na3xjYW4',
+            title: 'Software Failure Case Study: Ariane 5 Flight 501',
+            desc: 'Engineering breakdown of the famous integer overflow & code reuse disaster used for Chapter 1 lab analysis.'
+          },
+          {
+            tool: 'ChatGPT / Claude',
+            vid: 'rb8i-xEqeo0',
+            title: 'Using Claude / AI for Software Engineering Analysis',
+            desc: 'Practical walkthrough of prompting AI to analyze case studies, summarize root causes, and critically verify AI outputs.'
+          },
+          {
+            tool: 'Google Classroom',
+            vid: '5xDIXNTX7J0',
+            title: 'How to Use Google Classroom for Slides & Lab Submissions',
+            desc: 'Step-by-step student guide for accessing course slides and turning in lab worksheets.'
+          }
+        ]
       },
       {
         id: 'w3-4',
@@ -920,7 +990,33 @@ const CONTENT = {
         ],
         lab: 'Sprint Planning Workshop: Story Points + Planning Poker + Sprint Backlog + Burndown Chart in Jira.',
         aiActivity: '',
-        media: ['Jira', 'Trello', 'Google Classroom']
+        media: ['Jira', 'Trello', 'Google Classroom'],
+        videos: [
+          {
+            tool: 'Jira • Scrum',
+            vid: '8jWKwiIcWPI',
+            title: 'Jira Case Study: Scrum Project & Sprint Backlog',
+            desc: 'Hands-on walkthrough creating User Stories, estimating Story Points, and running an Active Sprint.'
+          },
+          {
+            tool: 'Jira • Burndown',
+            vid: 'tUvVcHC3aiA',
+            title: 'How to Read & Use the Burndown Chart in Jira',
+            desc: 'Track remaining Sprint effort versus ideal guideline to keep software delivery on schedule.'
+          },
+          {
+            tool: 'Trello • Kanban',
+            vid: 'WZRtsgwYVps',
+            title: 'Trello Case Study: Building a Kanban Board',
+            desc: 'Organize team tasks with Boards, Lists (To Do / Doing / Done), Cards, Checklists, and due dates.'
+          },
+          {
+            tool: 'Google Classroom',
+            vid: '5xDIXNTX7J0',
+            title: 'Submitting Sprint Boards & Labs in Google Classroom',
+            desc: 'How to attach Jira/Trello links and submit Workshop assignments properly.'
+          }
+        ]
       },
       {
         id: 'w5-6',
@@ -1360,6 +1456,32 @@ function renderSyllabus() {
                 }
               </div>
             </div>
+            ${
+              item.videos && item.videos.length
+                ? `<div class="video-case-section">
+                    <div class="week-subhead">${t.videoSectionLabel}</div>
+                    <div class="video-case-grid">
+                      ${item.videos
+                        .map(
+                          (v) => `
+                          <div class="video-case-card">
+                            <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
+                              <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
+                              <span class="video-play-btn" aria-hidden="true">▶</span>
+                            </div>
+                            <div class="video-case-body">
+                              <span class="video-tool-badge">${v.tool}</span>
+                              <div class="video-case-title">${v.title}</div>
+                              <p class="video-case-desc">${v.desc}</p>
+                              <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
+                            </div>
+                          </div>`
+                        )
+                        .join('')}
+                    </div>
+                  </div>`
+                : ''
+            }
           </div>
         </article>
       `;
@@ -1376,6 +1498,22 @@ function renderSyllabus() {
         state.openWeeks.add(id);
       }
       renderSyllabus();
+    });
+  });
+
+  // Inline click-to-play YouTube videos
+  listEl.querySelectorAll('.video-player-box').forEach((box) => {
+    const play = () => {
+      const vid = box.getAttribute('data-yt-id');
+      if (!vid || box.querySelector('iframe')) return;
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    };
+    box.addEventListener('click', play);
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        play();
+      }
     });
   });
 }
