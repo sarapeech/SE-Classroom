@@ -16,6 +16,7 @@ const CONTENT = {
     navContact: 'ติดต่อผู้สอน',
     templateBtn: 'ธีม',
     templateMenuTitle: 'เลือก Template เว็บไซต์',
+    tplGamified: '🎮 Modern Gamified Classroom',
     tplSky: 'ฟ้า-ขาว (Sky Clean)',
     tplTech: 'เทค-ครามเข้ม (Modern Tech)',
     tplEmerald: 'เขียว-มรกต (Emerald)',
@@ -184,6 +185,17 @@ const CONTENT = {
     ],
     chatOutOfScope:
       'ขออภัยครับ ผมตอบได้เฉพาะข้อมูลที่อยู่ในเว็บไซต์รายวิชา 4613240 วิศวกรรมซอฟต์แวร์ เท่านั้นครับ\nลองถามเกี่ยวกับ: ข้อมูลรายวิชา, อาจารย์ผู้สอน, แผนการสอนบทที่ 1–9, สอบกลางภาค/ปลายภาค, สัดส่วนคะแนน/เกรด, เครื่องมือ หรือหนังสืออ้างอิงนะครับ',
+    questRanks: ['SE Novice (มือใหม่)', 'Agile Builder (นักวางแผน)', 'SOLID Architect (สถาปนิก)', 'QA Guardian (ผู้พิทักษ์คุณภาพ)', 'SE Master (ปรมาจารย์ SE)'],
+    questProgressLabel: 'ความคืบหน้าภารกิจรายวิชา',
+    questBtnTodo: '🎯 ทำภารกิจบทนี้สำเร็จ (+80 XP)',
+    questBtnDone: '✅ ผ่านภารกิจบทนี้แล้ว (+80 XP)',
+    questBadges: {
+      first: '🏅 ภารกิจแรก',
+      ai: '✨ นักสำรวจ AI',
+      quiz: '🧠 เซียน Quiz',
+      flash: '🃏 นักทบทวน',
+      poker: '🎴 นักโหวต Agile'
+    },
 
     quiz: [
       {
@@ -637,6 +649,7 @@ const CONTENT = {
     navContact: 'Contact',
     templateBtn: 'Theme',
     templateMenuTitle: 'Select Website Template',
+    tplGamified: '🎮 Modern Gamified Classroom',
     tplSky: 'Sky Clean (Blue & White)',
     tplTech: 'Modern Tech (Deep Navy)',
     tplEmerald: 'Emerald Academic',
@@ -805,6 +818,17 @@ const CONTENT = {
     ],
     chatOutOfScope:
       'Sorry, I can only answer questions about the 4613240 Software Engineering course information on this website.\nTry asking about: course info, instructor, Chapters 1–9, exams, grading criteria, tools, or textbooks.',
+    questRanks: ['SE Novice', 'Agile Builder', 'SOLID Architect', 'QA Guardian', 'SE Master'],
+    questProgressLabel: 'Course Quest Progress',
+    questBtnTodo: '🎯 Complete Chapter Quest (+80 XP)',
+    questBtnDone: '✅ Quest Completed (+80 XP)',
+    questBadges: {
+      first: '🏅 First Quest',
+      ai: '✨ AI Explorer',
+      quiz: '🧠 Quiz Pro',
+      flash: '🃏 Card Flipper',
+      poker: '🎴 Agile Voter'
+    },
 
     quiz: [
       {
@@ -1264,13 +1288,28 @@ const CHAPTER_IMAGES = {
   'w16': 'images/ch9-presentation.jpg'
 };
 
+function loadGamify() {
+  try {
+    const raw = localStorage.getItem('se4613240_gamify');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { completedChapters: [], quizBest: 0, flashFlips: 0, pokerReveals: 0 };
+}
+
+function saveGamify() {
+  try {
+    localStorage.setItem('se4613240_gamify', JSON.stringify(state.gamify));
+  } catch (e) {}
+}
+
 const state = {
   lang: localStorage.getItem('se4613240_lang') || 'th',
   theme:
     localStorage.getItem('se4613240_theme') ||
     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-  template: localStorage.getItem('se4613240_template') || 'sky',
+  template: localStorage.getItem('se4613240_template_v2') || 'gamified',
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
+  gamify: loadGamify(),
   activeDomain: 0,
   activeLabTab: 'quiz',
   quizIdx: 0,
@@ -1434,6 +1473,7 @@ function renderSyllabus() {
     .map((item) => {
       const isOpen = state.openWeeks.has(item.id);
       const chapterImg = CHAPTER_IMAGES[item.id] || '';
+      const isDone = state.gamify.completedChapters.includes(item.id);
       return `
         <article class="week-card ${item.isExam ? 'exam-card' : ''} ${isOpen ? 'open' : ''}" data-week-id="${item.id}">
           <button type="button" class="week-trigger" aria-expanded="${isOpen}">
@@ -1450,6 +1490,7 @@ function renderSyllabus() {
                   ${item.hours ? `<span class="tag tag-hours">⏱ ${item.hours} ${t.hoursUnit}</span>` : ''}
                   ${item.hasAI ? `<span class="tag tag-ai">✨ AI Lab</span>` : ''}
                   ${item.isExam ? `<span class="tag tag-exam">📝 20%</span>` : ''}
+                  ${isDone ? `<span class="tag" style="background: var(--success-soft); color: var(--success);">✅ +80 XP</span>` : ''}
                 </div>
               </div>
             </div>
@@ -1469,6 +1510,13 @@ function renderSyllabus() {
                 <div class="media-chips">
                   ${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}
                 </div>
+                ${
+                  !item.isExam
+                    ? `<button type="button" class="quest-complete-btn ${isDone ? 'done' : ''}" data-quest-id="${item.id}">
+                        ${isDone ? t.questBtnDone : t.questBtnTodo}
+                      </button>`
+                    : ''
+                }
               </div>
               <div>
                 ${
@@ -1531,6 +1579,22 @@ function renderSyllabus() {
       } else {
         state.openWeeks.add(id);
       }
+      renderSyllabus();
+    });
+  });
+
+  // Chapter Quest Complete Buttons (+80 XP)
+  listEl.querySelectorAll('.quest-complete-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qid = btn.getAttribute('data-quest-id');
+      const idx = state.gamify.completedChapters.indexOf(qid);
+      if (idx >= 0) {
+        state.gamify.completedChapters.splice(idx, 1);
+      } else {
+        state.gamify.completedChapters.push(qid);
+      }
+      saveGamify();
+      renderQuestHud();
       renderSyllabus();
     });
   });
@@ -1641,10 +1705,65 @@ function renderResources() {
 function applyTemplate(template) {
   state.template = template;
   document.documentElement.setAttribute('data-template', template);
-  localStorage.setItem('se4613240_template', template);
+  localStorage.setItem('se4613240_template_v2', template);
   document.querySelectorAll('.template-option').forEach((opt) => {
     opt.classList.toggle('active', opt.getAttribute('data-template-choice') === template);
   });
+}
+
+function renderQuestHud() {
+  const hud = document.getElementById('questHud');
+  if (!hud) return;
+  const t = CONTENT[state.lang];
+  const g = state.gamify;
+  const completedCount = g.completedChapters.length;
+  const xp =
+    completedCount * 80 +
+    Math.min(g.quizBest, 8) * 25 +
+    Math.min(g.flashFlips, 10) * 10 +
+    Math.min(g.pokerReveals, 5) * 20;
+  const maxXp = 1000;
+  const pct = Math.min(100, Math.round((xp / maxXp) * 100));
+  const level = Math.min(5, Math.floor(xp / 200) + 1);
+  const rank = t.questRanks[level - 1];
+
+  const aiChapters = ['w1-2', 'w5-6', 'w7-8', 'w10-11', 'w14', 'w15'];
+  const unlocked = {
+    first: completedCount >= 1,
+    ai: g.completedChapters.some((id) => aiChapters.includes(id)),
+    quiz: g.quizBest >= 4,
+    flash: g.flashFlips >= 3,
+    poker: g.pokerReveals >= 1
+  };
+
+  hud.innerHTML = `
+    <div class="quest-level-badge">
+      <div class="quest-level-circle">
+        <small>LV</small>
+        <span>${level}</span>
+      </div>
+      <div>
+        <div class="quest-rank-title">${rank}</div>
+        <div class="quest-xp-sub">${xp} / ${maxXp} XP • ${completedCount}/9 Quests</div>
+      </div>
+    </div>
+
+    <div class="quest-bar-wrap">
+      <div class="quest-bar-top">
+        <span>🎮 ${t.questProgressLabel}</span>
+        <strong>${pct}%</strong>
+      </div>
+      <div class="quest-xp-track">
+        <div class="quest-xp-fill" style="width: ${pct}%"></div>
+      </div>
+    </div>
+
+    <div class="quest-badges-row">
+      ${Object.keys(t.questBadges)
+        .map((k) => `<span class="q-badge ${unlocked[k] ? 'unlocked' : ''}">${t.questBadges[k]}</span>`)
+        .join('')}
+    </div>
+  `;
 }
 
 function applyFontSize(size) {
@@ -1735,7 +1854,14 @@ function renderInteractiveLab() {
       btn.addEventListener('click', () => {
         const idx = Number(btn.getAttribute('data-opt-idx'));
         state.quizSelected = idx;
-        if (idx === q.ans) state.quizScore += 1;
+        if (idx === q.ans) {
+          state.quizScore += 1;
+          if (state.quizScore > state.gamify.quizBest) {
+            state.gamify.quizBest = state.quizScore;
+            saveGamify();
+            renderQuestHud();
+          }
+        }
         renderInteractiveLab();
       });
     });
@@ -1787,6 +1913,11 @@ function renderInteractiveLab() {
     const flipCard = () => {
       state.fcFlipped = !state.fcFlipped;
       document.getElementById('flashcardEl').classList.toggle('flipped', state.fcFlipped);
+      if (state.fcFlipped) {
+        state.gamify.flashFlips += 1;
+        saveGamify();
+        renderQuestHud();
+      }
     };
     const fcEl = document.getElementById('flashcardEl');
     fcEl.addEventListener('click', flipCard);
@@ -1864,6 +1995,11 @@ function renderInteractiveLab() {
     document.getElementById('pokerRevealBtn').addEventListener('click', () => {
       if (state.pokerCard !== null) {
         state.pokerRevealed = !state.pokerRevealed;
+        if (state.pokerRevealed) {
+          state.gamify.pokerReveals += 1;
+          saveGamify();
+          renderQuestHud();
+        }
         renderInteractiveLab();
       }
     });
@@ -1878,6 +2014,7 @@ function renderInteractiveLab() {
 
 function renderAll() {
   renderStaticTexts();
+  renderQuestHud();
   renderDomains();
   renderSyllabus();
   renderInteractiveLab();

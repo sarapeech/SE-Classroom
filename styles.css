@@ -275,6 +275,94 @@
 }
 
 /* ==========================================================================
+   Template 5: Modern Gamified Classroom (ห้องเรียนเกมมิฟายด์)
+   ========================================================================== */
+[data-template="gamified"] {
+  --bg: #f7f5ff;
+  --bg-alt: #efeaff;
+  --surface: #ffffff;
+  --surface-muted: #f5f3ff;
+  --border: #ddd6fe;
+  --border-strong: #c4b5fd;
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-soft: rgba(109, 40, 217, 0.11);
+  --primary-border: rgba(109, 40, 217, 0.28);
+  --accent: #06b6d4;
+  --accent-soft: rgba(6, 182, 212, 0.14);
+
+  --hero-gradient: linear-gradient(135deg, #2e1065 0%, #5b21b6 48%, #0e7490 100%);
+  --hero-text: #ffffff;
+  --hero-subtitle: #67e8f9;
+  --hero-desc: rgba(245, 243, 255, 0.92);
+  --hero-eyebrow-bg: rgba(250, 204, 21, 0.18);
+  --hero-eyebrow-border: rgba(250, 204, 21, 0.42);
+  --hero-eyebrow-text: #fef08a;
+  --hero-badge-bg: rgba(30, 27, 75, 0.55);
+  --hero-badge-border: rgba(103, 232, 249, 0.3);
+  --hero-badge-text: #f5f3ff;
+  --hero-card-bg: rgba(30, 27, 75, 0.58);
+  --hero-card-border: rgba(167, 139, 250, 0.34);
+  --hero-card-divider: rgba(255, 255, 255, 0.14);
+  --hero-meta-label: rgba(221, 214, 254, 0.84);
+  --hero-meta-value: #ffffff;
+  --hero-btn-primary-bg: #facc15;
+  --hero-btn-primary-text: #1e1b4b;
+  --hero-btn-primary-hover: #fde047;
+  --hero-btn-outline-bg: rgba(255, 255, 255, 0.12);
+  --hero-btn-outline-border: rgba(103, 232, 249, 0.45);
+  --hero-btn-outline-text: #ffffff;
+}
+
+[data-theme="dark"][data-template="gamified"] {
+  --bg: #0b091a;
+  --bg-alt: #13102a;
+  --surface: #181436;
+  --surface-elevated: #201a47;
+  --surface-muted: #13102a;
+  --border: #2c2459;
+  --border-strong: #433880;
+  --primary: #a78bfa;
+  --primary-hover: #c4b5fd;
+  --primary-soft: rgba(167, 139, 250, 0.16);
+  --primary-border: rgba(167, 139, 250, 0.35);
+  --accent: #22d3ee;
+  --hero-gradient: linear-gradient(135deg, #0b091a 0%, #2e1065 52%, #164e63 100%);
+  --hero-btn-primary-bg: #facc15;
+  --hero-btn-primary-text: #0b091a;
+}
+
+/* Tactile 3D Gamified Polish when Gamified template is active */
+[data-template="gamified"] .btn {
+  border-bottom-width: 3px;
+  border-bottom-color: rgba(15, 23, 42, 0.25);
+  border-radius: 12px;
+}
+
+[data-template="gamified"] .btn:active {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+}
+
+[data-template="gamified"] .card,
+[data-template="gamified"] .week-card,
+[data-template="gamified"] .stat-card,
+[data-template="gamified"] .tool-card {
+  border-width: 2px;
+  border-bottom-width: 4px;
+  border-radius: 18px;
+}
+
+[data-template="gamified"] .section-tag {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: #ffffff;
+}
+
+[data-theme="dark"][data-template="gamified"] .section-tag {
+  color: #0b091a;
+}
+
+/* ==========================================================================
    Dynamic Font Scaling (A- / A / A+)
    ========================================================================== */
 html {
@@ -561,6 +649,7 @@ img {
 }
 
 .swatch-sky { background: linear-gradient(135deg, #38bdf8, #ffffff); }
+.swatch-gamified { background: linear-gradient(135deg, #6d28d9, #06b6d4, #facc15); }
 .swatch-tech { background: linear-gradient(135deg, #1e3a8a, #38bdf8); }
 .swatch-emerald { background: linear-gradient(135deg, #059669, #a7f3d0); }
 .swatch-skru { background: linear-gradient(135deg, #1e3a8a, #f59e0b); }
@@ -1024,6 +1113,168 @@ img {
 .visual-caption p {
   font-size: 0.88rem;
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Gamified Classroom Quest HUD (XP, Level, Badges & Chapter Quests)
+   ========================================================================== */
+.quest-hud {
+  margin-top: -28px;
+  position: relative;
+  z-index: 5;
+}
+
+.quest-hud-card {
+  background: var(--surface);
+  border: 2px solid var(--primary-border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+
+.quest-level-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quest-level-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .quest-level-circle {
+  color: #0b091a;
+}
+
+.quest-level-circle small {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.quest-level-circle span {
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.quest-rank-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.quest-xp-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.quest-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.quest-xp-track {
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.quest-xp-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--primary), var(--accent), #facc15);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.quest-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.q-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  opacity: 0.55;
+  transition: all var(--transition);
+}
+
+.q-badge.unlocked {
+  opacity: 1;
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.15);
+}
+
+.quest-complete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all var(--transition);
+}
+
+.quest-complete-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.quest-complete-btn.done {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+@media (max-width: 900px) {
+  .quest-hud-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }
 
 /* ==========================================================================

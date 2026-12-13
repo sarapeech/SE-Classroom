@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="light" data-template="sky" data-font-size="md">
+<html lang="th" data-theme="light" data-template="gamified" data-font-size="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-2" />
+  <link rel="stylesheet" href="styles.css?v=20261213-3" />
 </head>
 <body>
   <!-- Navigation Bar -->
@@ -47,7 +47,11 @@
           </button>
           <div id="templateMenu" class="template-menu" role="menu" aria-label="Website Templates">
             <div class="template-menu-title" data-i18n="templateMenuTitle">เลือก Template เว็บไซต์</div>
-            <button type="button" class="template-option active" data-template-choice="sky" role="menuitem">
+            <button type="button" class="template-option active" data-template-choice="gamified" role="menuitem">
+              <span class="swatch swatch-gamified"></span>
+              <span data-i18n="tplGamified">🎮 Modern Gamified Classroom</span>
+            </button>
+            <button type="button" class="template-option" data-template-choice="sky" role="menuitem">
               <span class="swatch swatch-sky"></span>
               <span data-i18n="tplSky">ฟ้า-ขาว (Sky Clean)</span>
             </button>
@@ -179,6 +183,11 @@
         </aside>
       </div>
     </section>
+
+    <!-- Gamified Classroom Quest HUD -->
+    <div class="container quest-hud">
+      <div id="questHud" class="quest-hud-card" aria-label="Classroom Quest Progress"></div>
+    </div>
 
     <!-- Section 1: Course Overview & Objectives (TQF3 Sections 2 & 3) -->
     <section id="overview" class="section">
@@ -489,6 +498,6 @@
     </form>
   </section>
 
-  <script src="script.js?v=20261213"></script>
+  <script src="script.js?v=20261213-3"></script>
 </body>
 </html>
