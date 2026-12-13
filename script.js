@@ -9,6 +9,7 @@ const CONTENT = {
     brandTitle: 'วิศวกรรมซอฟต์แวร์',
     navAttendance: 'เช็คชื่อเข้าเรียน',
     navDeadlines: 'กำหนดส่งงาน',
+    navTutor: 'Tutor',
     navOverview: 'ภาพรวม',
     navOutcomes: 'ผลการเรียนรู้',
     navSyllabus: 'แผนการสอน',
@@ -63,6 +64,9 @@ const CONTENT = {
     cdTag: 'ติดตามภาระงาน • นับถอยหลังแบบเรียลไทม์',
     cdTitle: 'การ์ดนับถอยหลังกำหนดส่งงานแต่ละงาน',
     cdSubtitle: 'ดูเวลาที่เหลือของใบงาน Lab โครงงาน และการสอบแบบเรียลไทม์ พร้อมติ๊กสถานะการส่งงานของตนเองได้ทันที',
+    tutorTag: 'AI Tutor • Google Gemini 3.5 Flash Lite',
+    tutorTitle: '🤖 Tutor — ผู้ช่วยติวเตอร์ถามตอบทุกเรื่อง',
+    tutorSubtitle: 'ถาม-ตอบได้ทุกเรื่อง ทั้งเนื้อหารายวิชาวิศวกรรมซอฟต์แวร์ การเขียนโปรแกรม ออกแบบระบบ ทดสอบซอฟต์แวร์ และความรู้ทั่วไป',
     qrCardTitle: '📱 สแกน QR Code เข้าเว็บไซต์รายวิชา',
     qrZoomBtn: '🔍 ขยายฉายหน้าห้อง',
     qrDownloadBtn: '⬇️ ดาวน์โหลด QR',
@@ -692,6 +696,7 @@ const CONTENT = {
     brandTitle: 'Software Engineering',
     navAttendance: 'Attendance',
     navDeadlines: 'Task Countdowns',
+    navTutor: 'Tutor',
     navOverview: 'Overview',
     navOutcomes: 'Outcomes',
     navSyllabus: 'Syllabus',
@@ -746,6 +751,9 @@ const CONTENT = {
     cdTag: 'Task Tracker • Live Real-Time Countdowns',
     cdTitle: 'Assignment & Exam Countdown Cards',
     cdSubtitle: 'Track remaining time for each lab, assignment, exam, and group project—and mark your completed submissions.',
+    tutorTag: 'AI Tutor • Google Gemini 3.5 Flash Lite',
+    tutorTitle: '🤖 Tutor — Interactive AI Q&A Assistant',
+    tutorSubtitle: 'Ask anything about Software Engineering, programming, system design, testing, AI, or general academic topics.',
     qrCardTitle: '📱 Scan QR Code to Open Course Site',
     qrZoomBtn: '🔍 Project Fullscreen',
     qrDownloadBtn: '⬇️ Download QR',
@@ -3078,6 +3086,10 @@ const state = {
   attLookupCode: localStorage.getItem('se4613240_last_att_code') || '',
   attFeedback: null,
   deadlineFilter: 'all',
+  tutorModel: localStorage.getItem('se4613240_tutor_model') || 'gemini-3.5-flash-lite',
+  tutorHistory: [],
+  tutorBusy: false,
+  tutorShowKeyBar: false,
   activeDomain: 0,
   activeChapterId: 'w1-2',
   chapterTabs: {},
@@ -5016,6 +5028,285 @@ async function renderDeadlinesSection() {
   deadlineTickerHandle = setInterval(tickDeadlineTimers, 1000);
 }
 
+/* ==========================================================================
+   AI Tutor Q&A Engine (Google Gemini 3.5 Flash Lite / 3 Flash Preview)
+   Uses Backend Proxy (/api/tutor/chat) when online, or browser localStorage API key
+   ========================================================================== */
+function formatTutorMarkdown(raw) {
+  let s = escapeHtmlSafe(raw);
+  // Fenced code blocks
+  s = s.replace(/```(\w*)\n([\s\S]*?)```/g, (_, _lang, code) => `<pre><code>${code}</code></pre>`);
+  // Inline code
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  // Bold
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Line breaks outside pre
+  s = s.replace(/\n/g, '<br />');
+  return s;
+}
+
+async function sendTutorMessage(question) {
+  const q = String(question || '').trim();
+  if (!q || state.tutorBusy) return;
+  const isTh = state.lang === 'th';
+
+  state.tutorHistory.push({ role: 'user', text: q });
+  state.tutorBusy = true;
+  logActivity('chatbot', 'tutor_ask', q.slice(0, 200));
+  renderTutorSection();
+
+  const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+  const localKey = (localStorage.getItem('se4613240_gemini_key') || '').trim();
+  const model = state.tutorModel || 'gemini-3.5-flash-lite';
+
+  try {
+    let reply = '';
+    if (apiBackendOnline) {
+      const res = await fetch(`${apiUrl}/tutor/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: q,
+          history: state.tutorHistory.slice(0, -1).slice(-10),
+          model,
+          lang: state.lang
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Tutor API error');
+      reply = data.reply;
+    } else {
+      if (!localKey) {
+        state.tutorShowKeyBar = true;
+        throw new Error(
+          isTh
+            ? 'กรุณาใส่ Google Gemini API Key ในแถบ "🔑 ตั้งค่า API Key" ด้านบนก่อนเริ่มถามตอบ (คีย์จะถูกเก็บเฉพาะในเบราว์เซอร์เครื่องนี้เท่านั้น เพื่อความปลอดภัย)'
+            : 'Please enter your Google Gemini API Key in the "🔑 API Key" bar above first (stored locally in your browser only).'
+        );
+      }
+
+      const systemPrompt = isTh
+        ? 'คุณคือ "AI Tutor" ผู้ช่วยสอนอัจฉริยะประจำรายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (มหาวิทยาลัยราชภัฏสงขลา) ที่สามารถตอบคำถามได้ทุกเรื่อง ทั้งเนื้อหาวิศวกรรมซอฟต์แวร์ การเขียนโปรแกรม ไอที และความรู้ทั่วไป ตอบอย่างชัดเจน สุภาพ กระชับ เข้าใจง่าย และยกตัวอย่างประกอบเมื่อเหมาะสม'
+        : 'You are an expert, friendly AI Tutor for Course 4613240 Software Engineering (Songkhla Rajabhat University) and general academic/programming topics. Answer clearly, accurately, and concisely with practical examples.';
+
+      const contents = state.tutorHistory.slice(-10).map((h) => ({
+        role: h.role === 'model' ? 'model' : 'user',
+        parts: [{ text: h.text }]
+      }));
+
+      const tryModels = [model, model === 'gemini-3.5-flash-lite' ? 'gemini-3-flash-preview' : 'gemini-3.5-flash-lite'];
+      let lastErr = '';
+      for (const m of tryModels) {
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(localKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { temperature: 0.7, maxOutputTokens: 1536 }
+            })
+          }
+        );
+        const gData = await gRes.json();
+        if (gRes.ok) {
+          reply = (gData?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+          break;
+        }
+        lastErr = gData?.error?.message || `HTTP ${gRes.status}`;
+      }
+      if (!reply) throw new Error(lastErr || 'ไม่สามารถเชื่อมต่อ Google Gemini ได้');
+    }
+
+    state.tutorHistory.push({ role: 'model', text: reply });
+  } catch (err) {
+    state.tutorHistory.push({
+      role: 'model',
+      text: `⚠️ ${err.message || (isTh ? 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI Tutor' : 'Failed to reach AI Tutor.')}`
+    });
+  } finally {
+    state.tutorBusy = false;
+    renderTutorSection();
+  }
+}
+
+function renderTutorSection() {
+  const container = document.getElementById('tutorApp');
+  if (!container) return;
+  const isTh = state.lang === 'th';
+  const savedKey = (localStorage.getItem('se4613240_gemini_key') || '').trim();
+  const isReady = apiBackendOnline || Boolean(savedKey);
+  const showKeyBar = state.tutorShowKeyBar || (!apiBackendOnline && !savedKey);
+
+  const quickPrompts = isTh
+    ? [
+        'อธิบายหลักการ SOLID 5 ข้อแบบเข้าใจง่ายพร้อมตัวอย่าง',
+        'เปรียบเทียบ Waterfall กับ Agile Scrum ต่างกันอย่างไร?',
+        'ช่วยเขียน Test Case สำหรับระบบเช็คชื่อเข้าเรียน',
+        'Design Pattern ตัวไหนที่ใช้บ่อยที่สุดในการพัฒนาเว็บ?',
+        'อธิบาย CI/CD และ GitHub Actions สำหรับมือใหม่',
+        'สอนเขียน SQL JOIN แบบเข้าใจง่ายใน 3 นาที'
+      ]
+    : [
+        'Explain the 5 SOLID principles simply with examples',
+        'Compare Waterfall vs Agile Scrum',
+        'Write test cases for a classroom attendance system',
+        'Which Design Patterns are most common in web dev?',
+        'Explain CI/CD and GitHub Actions for beginners',
+        'Explain SQL JOIN types in 3 minutes'
+      ];
+
+  const welcomeMsg = isTh
+    ? 'สวัสดีครับ! ผมคือ **AI Tutor (Google Gemini 3.5 Flash Lite)** 🤖\nถามผมได้ **ทุกเรื่อง** เลยครับ ไม่ว่าจะเป็นเนื้อหารายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (Agile, SOLID, UML, Design Patterns, Testing, CI/CD) การเขียนโปรแกรม หรือคำถามความรู้ทั่วไปครับ'
+    : 'Hello! I am your **AI Tutor (Google Gemini 3.5 Flash Lite)** 🤖\nAsk me **anything**—from Software Engineering concepts (Agile, SOLID, UML, Design Patterns, Testing, CI/CD) to coding and general topics!';
+
+  const msgs = state.tutorHistory.length
+    ? state.tutorHistory
+    : [{ role: 'model', text: welcomeMsg }];
+
+  container.innerHTML = `
+    <div class="tutor-shell">
+      <div class="tutor-topbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="att-badge ${isReady ? 'present' : 'late'}">
+            ${
+              apiBackendOnline
+                ? '🟢 Backend Proxy Ready'
+                : savedKey
+                  ? '🟢 Google API Connected'
+                  : '🔑 รอตั้งค่า API Key'
+            }
+          </span>
+          <select id="tutorModelSelect" aria-label="Select Gemini Model" style="padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 0.8rem; font-weight: 600;">
+            <option value="gemini-3.5-flash-lite" ${state.tutorModel === 'gemini-3.5-flash-lite' ? 'selected' : ''}>✨ Gemini 3.5 Flash Lite (ฟรีล่าสุด)</option>
+            <option value="gemini-3-flash-preview" ${state.tutorModel === 'gemini-3-flash-preview' ? 'selected' : ''}>⚡ Gemini 3 Flash Preview</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          ${
+            !apiBackendOnline
+              ? `<button type="button" id="tutorToggleKeyBtn" class="btn btn-secondary btn-xs">🔑 ${savedKey ? (isTh ? 'เปลี่ยน API Key' : 'Change Key') : isTh ? 'ตั้งค่า API Key' : 'Set API Key'}</button>`
+              : ''
+          }
+          <button type="button" id="tutorClearBtn" class="btn btn-secondary btn-xs">🗑️ ${isTh ? 'เริ่มคุยใหม่' : 'Clear Chat'}</button>
+        </div>
+      </div>
+
+      ${
+        showKeyBar && !apiBackendOnline
+          ? `
+            <form id="tutorKeyForm" class="tutor-key-bar">
+              <span style="font-weight: 700;">🔑 Google API Key:</span>
+              <input type="password" id="tutorKeyInput" value="${escapeHtmlSafe(savedKey)}" placeholder="วาง Google Gemini API Key (เก็บเฉพาะในเบราว์เซอร์เครื่องนี้)" autocomplete="off" />
+              <button type="submit" class="btn btn-primary btn-xs">💾 ${isTh ? 'บันทึกคีย์' : 'Save Key'}</button>
+              ${savedKey ? `<button type="button" id="tutorRemoveKeyBtn" class="btn btn-secondary btn-xs">ลบคีย์</button>` : ''}
+            </form>
+          `
+          : ''
+      }
+
+      <div id="tutorMessagesBox" class="tutor-messages" aria-live="polite">
+        ${msgs
+          .map(
+            (m) => `
+            <div class="tutor-msg ${m.role}">
+              <div class="tutor-avatar" aria-hidden="true">${m.role === 'user' ? '🎓' : '🤖'}</div>
+              <div class="tutor-bubble">${formatTutorMarkdown(m.text)}</div>
+            </div>`
+          )
+          .join('')}
+        ${
+          state.tutorBusy
+            ? `<div class="tutor-msg model">
+                <div class="tutor-avatar" aria-hidden="true">🤖</div>
+                <div class="tutor-bubble" style="color: var(--text-muted);">⏳ ${isTh ? 'กำลังคิดคำตอบด้วย Gemini...' : 'Thinking with Gemini...'}</div>
+              </div>`
+            : ''
+        }
+      </div>
+
+      <div class="tutor-chips">
+        ${quickPrompts
+          .map((p) => `<button type="button" class="tutor-chip js-tutor-chip" data-q="${escapeHtmlSafe(p)}">💡 ${escapeHtmlSafe(p)}</button>`)
+          .join('')}
+      </div>
+
+      <form id="tutorForm" class="tutor-form" autocomplete="off">
+        <input type="text" id="tutorInput" placeholder="${isTh ? 'พิมพ์คำถามที่อยากรู้ได้ทุกเรื่อง เช่น อธิบาย MVC, ช่วยแก้โค้ด Python...' : 'Ask anything about SE, coding, or general topics...'}" ${state.tutorBusy ? 'disabled' : ''} required />
+        <button type="submit" class="btn btn-primary" ${state.tutorBusy ? 'disabled' : ''}>
+          ${state.tutorBusy ? '⏳...' : isTh ? 'ส่งคำถาม ➤' : 'Ask ➤'}
+        </button>
+      </form>
+    </div>
+  `;
+
+  const box = document.getElementById('tutorMessagesBox');
+  if (box) box.scrollTop = box.scrollHeight;
+
+  const modelSel = document.getElementById('tutorModelSelect');
+  if (modelSel) {
+    modelSel.addEventListener('change', (e) => {
+      state.tutorModel = e.target.value;
+      localStorage.setItem('se4613240_tutor_model', state.tutorModel);
+    });
+  }
+
+  const toggleKeyBtn = document.getElementById('tutorToggleKeyBtn');
+  if (toggleKeyBtn) {
+    toggleKeyBtn.addEventListener('click', () => {
+      state.tutorShowKeyBar = !state.tutorShowKeyBar;
+      renderTutorSection();
+    });
+  }
+
+  const keyForm = document.getElementById('tutorKeyForm');
+  if (keyForm) {
+    keyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const k = document.getElementById('tutorKeyInput').value.trim();
+      if (k) {
+        localStorage.setItem('se4613240_gemini_key', k);
+        state.tutorShowKeyBar = false;
+        renderTutorSection();
+      }
+    });
+  }
+
+  const removeKeyBtn = document.getElementById('tutorRemoveKeyBtn');
+  if (removeKeyBtn) {
+    removeKeyBtn.addEventListener('click', () => {
+      localStorage.removeItem('se4613240_gemini_key');
+      state.tutorShowKeyBar = true;
+      renderTutorSection();
+    });
+  }
+
+  const clearBtn = document.getElementById('tutorClearBtn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      state.tutorHistory = [];
+      renderTutorSection();
+    });
+  }
+
+  container.querySelectorAll('.js-tutor-chip').forEach((btn) => {
+    btn.addEventListener('click', () => sendTutorMessage(btn.getAttribute('data-q')));
+  });
+
+  const form = document.getElementById('tutorForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('tutorInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendTutorMessage(val);
+    });
+  }
+}
+
 function renderAll() {
   renderStaticTexts();
   updateStudentAuthUI();
@@ -5024,6 +5315,7 @@ function renderAll() {
   renderAnnouncementsBanner();
   renderAttendanceSection();
   renderDeadlinesSection();
+  renderTutorSection();
   renderDomains();
   renderSyllabus();
   renderChaptersHub();

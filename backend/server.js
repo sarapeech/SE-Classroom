@@ -13,7 +13,25 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+/* ---------- Lightweight .env Loader (Zero Dependencies) ---------- */
+(function loadDotEnv() {
+  const envPath = path.join(__dirname, '..', '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    const k = trimmed.slice(0, eq).trim();
+    const v = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '');
+    if (k && !process.env[k]) process.env[k] = v;
+  }
+})();
+
 const PORT = process.env.PORT || 3000;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -211,7 +229,58 @@ const server = http.createServer(async (req, res) => {
   try {
     // Health check
     if (pathname === '/api/health' && req.method === 'GET') {
-      return sendJson(res, 200, { ok: true, service: '4613240 SE Classroom API', security: 'scrypt + HS256 JWT + RBAC' });
+      return sendJson(res, 200, {
+        ok: true,
+        service: '4613240 SE Classroom API',
+        security: 'scrypt + HS256 JWT + RBAC',
+        tutorReady: Boolean(GEMINI_API_KEY),
+        tutorModel: DEFAULT_GEMINI_MODEL
+      });
+    }
+
+    // ==================== AI Tutor Proxy (Google Gemini) ====================
+    if (pathname === '/api/tutor/chat' && req.method === 'POST') {
+      if (!GEMINI_API_KEY) {
+        return sendJson(res, 503, { error: 'Server GEMINI_API_KEY is not configured in .env' });
+      }
+      const { message, history, model, lang } = await parseBody(req);
+      const userMsg = String(message || '').trim();
+      if (!userMsg) return sendJson(res, 400, { error: 'กรุณาพิมพ์คำถาม' });
+
+      const allowedModels = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
+      const chosenModel = allowedModels.includes(model) ? model : DEFAULT_GEMINI_MODEL;
+
+      const systemPrompt =
+        lang === 'en'
+          ? 'You are an expert, friendly AI Tutor for Course 4613240 Software Engineering (Songkhla Rajabhat University) and general academic/programming topics. Answer clearly, accurately, and concisely with practical examples when helpful.'
+          : 'คุณคือ "AI Tutor" ผู้ช่วยสอนอัจฉริยะประจำรายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (มหาวิทยาลัยราชภัฏสงขลา) ที่สามารถตอบคำถามได้ทุกเรื่อง ทั้งเนื้อหาวิศวกรรมซอฟต์แวร์ การเขียนโปรแกรม ไอที และความรู้ทั่วไป ตอบอย่างชัดเจน สุภาพ กระชับ เข้าใจง่าย และยกตัวอย่างประกอบเมื่อเหมาะสม';
+
+      const contents = [];
+      if (Array.isArray(history)) {
+        for (const h of history.slice(-10)) {
+          if (h && (h.role === 'user' || h.role === 'model') && h.text) {
+            contents.push({ role: h.role, parts: [{ text: String(h.text).slice(0, 2000) }] });
+          }
+        }
+      }
+      contents.push({ role: 'user', parts: [{ text: userMsg.slice(0, 2000) }] });
+
+      const urlApi = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const gRes = await fetch(urlApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1536 }
+        })
+      });
+      const gData = await gRes.json();
+      if (!gRes.ok) {
+        return sendJson(res, gRes.status, { error: gData?.error?.message || 'Gemini API error' });
+      }
+      const reply = (gData?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+      return sendJson(res, 200, { reply: reply || 'ขออภัย ไม่สามารถสร้างคำตอบได้ในขณะนี้', model: chosenModel });
     }
 
     // Login
