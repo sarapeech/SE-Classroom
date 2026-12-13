@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213" />
+  <link rel="stylesheet" href="styles.css?v=20261213-2" />
 </head>
 <body>
   <!-- Navigation Bar -->
@@ -125,11 +125,22 @@
           </div>
         </div>
 
-        <div class="hero-visual-wrap">
-          <div class="hero-visual">
-            <img src="images/hero-banner.jpg" alt="Software Engineering Course Front Page Illustration" />
+        <div>
+          <div class="hero-visual-wrap">
+            <div class="hero-visual">
+              <img src="images/hero-banner.jpg" alt="Software Engineering Course Front Page Illustration" />
+            </div>
+            <span class="hero-floating-badge">✨ Software Engineering • 4613240 • SKRU</span>
           </div>
-          <span class="hero-floating-badge">✨ Software Engineering • 4613240 • SKRU</span>
+
+          <a href="#contact" class="hero-instructor-pill" aria-label="Course Instructor Profile">
+            <img src="images/instructor-sarapee.jpg" alt="ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว" class="hero-instructor-photo" />
+            <div class="hero-instructor-meta">
+              <span class="hero-instructor-role" data-i18n="instructorRole">อาจารย์ผู้รับผิดชอบรายวิชาและอาจารย์ผู้สอน</span>
+              <span class="hero-instructor-name" data-i18n="instructorName">ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว</span>
+              <span class="hero-instructor-email">📧 sarapee.ch@skru.ac.th</span>
+            </div>
+          </a>
         </div>
       </div>
 
@@ -395,11 +406,16 @@
 
         <div class="card contact-card">
           <div>
-            <span class="instructor-badge" data-i18n="instructorRole">อาจารย์ผู้รับผิดชอบรายวิชาและอาจารย์ผู้สอน</span>
-            <h3 style="font-size: 1.45rem; margin-bottom: 6px;" data-i18n="instructorName">ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว</h3>
-            <p style="color: var(--text-muted);" data-i18n="instructorDept">
-              สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา
-            </p>
+            <div class="contact-profile-row">
+              <img src="images/instructor-sarapee.jpg" alt="ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว" class="contact-instructor-photo" />
+              <div>
+                <span class="instructor-badge" data-i18n="instructorRole">อาจารย์ผู้รับผิดชอบรายวิชาและอาจารย์ผู้สอน</span>
+                <h3 style="font-size: 1.45rem; margin-bottom: 4px;" data-i18n="instructorName">ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว</h3>
+                <p style="color: var(--text-muted); font-size: 0.92rem;" data-i18n="instructorDept">
+                  สาขาวิชาวิทยาการคอมพิวเตอร์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏสงขลา
+                </p>
+              </div>
+            </div>
 
             <ul class="contact-list">
               <li>
