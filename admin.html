@@ -19,6 +19,13 @@
       background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem;
     }
     .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-eye-btn {
+      position: absolute; right: 6px; width: 32px; height: 32px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text-muted); font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    }
+    .pw-eye-btn:hover { background: var(--primary-soft); color: var(--primary); }
     .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--radius-full); font-size: 0.78rem; font-weight: 700; }
     .status-live { background: var(--success-soft); color: var(--success); }
     .status-demo { background: var(--exam-soft); color: var(--exam-color); }
@@ -64,7 +71,10 @@
         </div>
         <div class="form-group">
           <label for="passInput">รหัสผ่าน</label>
-          <input type="password" id="passInput" placeholder="กรอกรหัสผ่าน..." required />
+          <div class="pw-wrap">
+            <input type="password" id="passInput" placeholder="กรอกรหัสผ่าน..." required />
+            <button type="button" id="togglePassEye" class="pw-eye-btn" aria-label="แสดงหรือซ่อนรหัสผ่าน" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">🔐 เข้าสู่ระบบหลังบ้าน</button>
       </form>
@@ -430,6 +440,15 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       document.documentElement.setAttribute('data-theme', localStorage.getItem('se4613240_theme') || 'light');
+      const eyeBtn = document.getElementById('togglePassEye');
+      const passEl = document.getElementById('passInput');
+      if (eyeBtn && passEl) {
+        eyeBtn.addEventListener('click', () => {
+          const isHidden = passEl.type === 'password';
+          passEl.type = isHidden ? 'text' : 'password';
+          eyeBtn.textContent = isHidden ? '🙈' : '👁️';
+        });
+      }
       await detectBackend();
 
       if (adminState.user && adminState.user.role === 'instructor') {

@@ -668,7 +668,10 @@
         </div>
         <div style="margin-bottom: 14px;">
           <label for="regPass" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuPassLbl">ตั้งรหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
-          <input type="password" id="regPass" minlength="6" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="regPass" minlength="6" required style="width: 100%; height: 38px; padding: 0 42px 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+            <button type="button" class="js-pw-eye" data-target="regPass" aria-label="Show or hide password" style="position: absolute; right: 6px; width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; cursor: pointer; font-size: 0.95rem;">👁️</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="stuRegSubmit">📝 ยืนยันการลงทะเบียน</button>
       </form>
@@ -681,7 +684,10 @@
         </div>
         <div style="margin-bottom: 14px;">
           <label for="loginPass" style="display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px;" data-i18n="stuPassShortLbl">รหัสผ่าน</label>
-          <input type="password" id="loginPass" required style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="loginPass" required style="width: 100%; height: 38px; padding: 0 42px 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+            <button type="button" class="js-pw-eye" data-target="loginPass" aria-label="Show or hide password" style="position: absolute; right: 6px; width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; cursor: pointer; font-size: 0.95rem;">👁️</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="stuLoginSubmit">🔐 เข้าสู่ระบบนักศึกษา</button>
       </form>
@@ -696,6 +702,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-12"></script>
+  <script src="script.js?v=20261213-13"></script>
 </body>
 </html>

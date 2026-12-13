@@ -4510,6 +4510,17 @@ document.addEventListener('DOMContentLoaded', () => {
     renderStuModalView();
   });
 
+  // Show/Hide Password Eye Toggles (Student Register & Login)
+  document.querySelectorAll('.js-pw-eye').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-target'));
+      if (!target) return;
+      const isHidden = target.type === 'password';
+      target.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? '🙈' : '👁️';
+    });
+  });
+
   // Back to Top Button & Active Nav Highlight
   const backToTop = document.getElementById('backToTop');
   const sections = Array.from(document.querySelectorAll('main section[id]'));
