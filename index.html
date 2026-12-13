@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="light" data-template="gamified" data-font-size="md">
+<html lang="th" data-theme="light" data-template="sky" data-font-size="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-3" />
+  <link rel="stylesheet" href="styles.css?v=20261213-4" />
 </head>
 <body>
   <!-- Navigation Bar -->
@@ -47,13 +47,13 @@
           </button>
           <div id="templateMenu" class="template-menu" role="menu" aria-label="Website Templates">
             <div class="template-menu-title" data-i18n="templateMenuTitle">เลือก Template เว็บไซต์</div>
-            <button type="button" class="template-option active" data-template-choice="gamified" role="menuitem">
-              <span class="swatch swatch-gamified"></span>
-              <span data-i18n="tplGamified">🎮 Modern Gamified Classroom</span>
-            </button>
-            <button type="button" class="template-option" data-template-choice="sky" role="menuitem">
+            <button type="button" class="template-option active" data-template-choice="sky" role="menuitem">
               <span class="swatch swatch-sky"></span>
               <span data-i18n="tplSky">ฟ้า-ขาว (Sky Clean)</span>
+            </button>
+            <button type="button" class="template-option" data-template-choice="gamified" role="menuitem">
+              <span class="swatch swatch-gamified"></span>
+              <span data-i18n="tplGamified">🎮 Modern Gamified Classroom</span>
             </button>
             <button type="button" class="template-option" data-template-choice="tech" role="menuitem">
               <span class="swatch swatch-tech"></span>
@@ -126,6 +126,7 @@
           <div class="hero-actions">
             <a href="#syllabus" class="btn btn-primary" data-i18n="ctaSyllabus">ดูแผนการสอน 17 สัปดาห์</a>
             <a href="#assessment" class="btn btn-outline-light" data-i18n="ctaAssessment">เกณฑ์การประเมินและคำนวณเกรด</a>
+            <button type="button" class="btn btn-outline-light js-open-qr" data-i18n="ctaQr">📱 QR Code ห้องเรียน</button>
           </div>
         </div>
 
@@ -451,6 +452,20 @@
               <a href="mailto:sarapee.ch@skru.ac.th?subject=4613240%20Software%20Engineering%20-%20Consultation" class="btn btn-primary" data-i18n="btnEmail">ส่งอีเมลติดต่ออาจารย์</a>
               <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="btnClassroom">เปิด Google Classroom</a>
             </div>
+
+            <div class="qr-inline-box">
+              <div class="qr-thumb-frame js-open-qr" role="button" tabindex="0" aria-label="Enlarge Website QR Code" title="คลิกเพื่อขยาย QR Code">
+                <img src="images/qr-se-classroom.png" alt="QR Code สำหรับเข้าเว็บไซต์รายวิชา 4613240" loading="lazy" />
+              </div>
+              <div class="qr-inline-info">
+                <div class="qr-inline-title" data-i18n="qrCardTitle">📱 สแกน QR Code เข้าเว็บไซต์รายวิชา</div>
+                <div class="qr-inline-url">sarapeech.github.io/SE-Classroom</div>
+                <div class="qr-inline-actions">
+                  <button type="button" class="btn btn-secondary btn-xs js-open-qr" data-i18n="qrZoomBtn">🔍 ขยายฉายหน้าห้อง</button>
+                  <a href="images/qr-se-classroom.png" download="QR-4613240-SE-Classroom.png" class="btn btn-secondary btn-xs" data-i18n="qrDownloadBtn">⬇️ ดาวน์โหลด QR</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -498,6 +513,21 @@
     </form>
   </section>
 
-  <script src="script.js?v=20261213-3"></script>
+  <!-- Classroom Projector QR Modal -->
+  <div id="qrModal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
+    <div class="qr-modal-card">
+      <button type="button" id="qrModalClose" class="qr-modal-close" aria-label="Close QR Code">✕</button>
+      <span class="section-tag">4613240 • SE Classroom</span>
+      <h3 id="qrModalTitle" style="font-size: 1.2rem; margin-top: 4px;" data-i18n="qrModalTitle">สแกนเพื่อเข้าสู่เว็บไซต์รายวิชา</h3>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;" data-i18n="qrModalSub">ใช้กล้องมือถือสแกนเพื่อเปิดแผนการสอน, Quiz, Flashcards และแชทบอท</p>
+      <div class="qr-modal-frame">
+        <img src="images/qr-se-classroom.png" alt="QR Code สำหรับเข้าเว็บไซต์รายวิชา 4613240" />
+      </div>
+      <div style="font-size: 0.84rem; font-weight: 600; color: var(--primary); margin-bottom: 14px;">https://sarapeech.github.io/SE-Classroom/</div>
+      <a href="images/qr-se-classroom.png" download="QR-4613240-SE-Classroom.png" class="btn btn-primary" data-i18n="qrDownloadBtn">⬇️ ดาวน์โหลด QR</a>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261213-4"></script>
 </body>
 </html>

@@ -37,6 +37,12 @@ const CONTENT = {
     badgeLocation: '🏛️ อาคาร 73',
     ctaSyllabus: 'ดูแผนการสอน 17 สัปดาห์',
     ctaAssessment: 'เกณฑ์การประเมินและคำนวณเกรด',
+    ctaQr: '📱 QR Code ห้องเรียน',
+    qrCardTitle: '📱 สแกน QR Code เข้าเว็บไซต์รายวิชา',
+    qrZoomBtn: '🔍 ขยายฉายหน้าห้อง',
+    qrDownloadBtn: '⬇️ ดาวน์โหลด QR',
+    qrModalTitle: 'สแกนเพื่อเข้าสู่เว็บไซต์รายวิชา',
+    qrModalSub: 'ใช้กล้องมือถือสแกนเพื่อเปิดแผนการสอน, Quiz, Flashcards และแชทบอท',
 
     quickInfoTitle: 'ข้อมูลรายวิชาตาม มคอ.3',
     metaCodeLabel: 'รหัสวิชา',
@@ -670,6 +676,12 @@ const CONTENT = {
     badgeLocation: '🏛️ Building 73',
     ctaSyllabus: 'Explore 17-Week Syllabus',
     ctaAssessment: 'Grading & Score Simulator',
+    ctaQr: '📱 Classroom QR',
+    qrCardTitle: '📱 Scan QR Code to Open Course Site',
+    qrZoomBtn: '🔍 Project Fullscreen',
+    qrDownloadBtn: '⬇️ Download QR',
+    qrModalTitle: 'Scan to Open Course Website',
+    qrModalSub: 'Point your phone camera to access syllabus, Quiz, Flashcards & Assistant.',
 
     quickInfoTitle: 'TQF3 Course Specification',
     metaCodeLabel: 'Course Code',
@@ -1307,7 +1319,7 @@ const state = {
   theme:
     localStorage.getItem('se4613240_theme') ||
     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-  template: localStorage.getItem('se4613240_template_v2') || 'gamified',
+  template: localStorage.getItem('se4613240_template_v3') || 'sky',
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   gamify: loadGamify(),
   activeDomain: 0,
@@ -1705,7 +1717,7 @@ function renderResources() {
 function applyTemplate(template) {
   state.template = template;
   document.documentElement.setAttribute('data-template', template);
-  localStorage.setItem('se4613240_template_v2', template);
+  localStorage.setItem('se4613240_template_v3', template);
   document.querySelectorAll('.template-option').forEach((opt) => {
     opt.classList.toggle('active', opt.getAttribute('data-template-choice') === template);
   });
@@ -2349,6 +2361,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const val = chatInput.value;
     chatInput.value = '';
     handleUserChat(val);
+  });
+
+  // Classroom Projector QR Modal
+  const qrModal = document.getElementById('qrModal');
+  const qrModalClose = document.getElementById('qrModalClose');
+  const toggleQrModal = (open) => {
+    qrModal.classList.toggle('open', open);
+    qrModal.setAttribute('aria-hidden', String(!open));
+  };
+  document.querySelectorAll('.js-open-qr').forEach((el) => {
+    el.addEventListener('click', () => toggleQrModal(true));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleQrModal(true);
+      }
+    });
+  });
+  qrModalClose.addEventListener('click', () => toggleQrModal(false));
+  qrModal.addEventListener('click', (e) => {
+    if (e.target === qrModal) toggleQrModal(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && qrModal.classList.contains('open')) toggleQrModal(false);
   });
 
   // Back to Top Button & Active Nav Highlight
