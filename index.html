@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-13" />
+  <link rel="stylesheet" href="styles.css?v=20261213-14" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -26,6 +26,7 @@
     <nav class="sidebar-nav" aria-label="Primary Navigation">
       <ul>
         <li><a href="#attendance"><span class="sidebar-icon" aria-hidden="true">✅</span><span data-i18n="navAttendance">เช็คชื่อเข้าเรียน</span></a></li>
+        <li><a href="#deadlines"><span class="sidebar-icon" aria-hidden="true">⏳</span><span data-i18n="navDeadlines">กำหนดส่งงาน</span></a></li>
         <li><a href="#overview"><span class="sidebar-icon" aria-hidden="true">📖</span><span data-i18n="navOverview">ภาพรวม</span></a></li>
         <li><a href="#outcomes"><span class="sidebar-icon" aria-hidden="true">🎯</span><span data-i18n="navOutcomes">ผลการเรียนรู้</span></a></li>
         <li><a href="#syllabus"><span class="sidebar-icon" aria-hidden="true">🗓️</span><span data-i18n="navSyllabus">แผนการสอน</span></a></li>
@@ -217,6 +218,21 @@
         </div>
 
         <div id="attendanceStudentApp"></div>
+      </div>
+    </section>
+
+    <!-- Section 0.5: Live Assignment & Exam Countdown Cards -->
+    <section id="deadlines" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="cdTag">ติดตามภาระงาน • นับถอยหลังแบบเรียลไทม์</span>
+          <h2 class="section-title" data-i18n="cdTitle">การ์ดนับถอยหลังกำหนดส่งงานแต่ละงาน</h2>
+          <p class="section-subtitle" data-i18n="cdSubtitle">
+            ดูเวลาที่เหลือของใบงาน Lab โครงงาน และการสอบแบบเรียลไทม์ พร้อมติ๊กสถานะการส่งงานของตนเองได้ทันที
+          </p>
+        </div>
+
+        <div id="deadlinesApp"></div>
       </div>
     </section>
 
@@ -719,6 +735,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-15"></script>
+  <script src="script.js?v=20261213-16"></script>
 </body>
 </html>

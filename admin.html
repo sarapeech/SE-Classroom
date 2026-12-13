@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-13" />
+  <link rel="stylesheet" href="styles.css?v=20261213-14" />
   <style>
     .admin-shell { max-width: 1060px; margin: 0 auto; padding: 32px 20px 64px; }
     .admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
@@ -91,6 +91,7 @@
     <section id="dashboardSection" style="display: none;">
       <div class="tabs-bar" id="adminTabs">
         <button type="button" class="tab-btn active" data-atab="attendance">✅ ระบบเช็คชื่อเข้าเรียน</button>
+        <button type="button" class="tab-btn" data-atab="deadlines">⏳ กำหนดส่งงาน (Countdown)</button>
         <button type="button" class="tab-btn" data-atab="students">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน</button>
         <button type="button" class="tab-btn" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
         <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
@@ -172,6 +173,7 @@
       scores: [],
       attSessions: [],
       attRecords: [],
+      deadlines: [],
       logs: [],
       logFilterCat: 'all',
       logSearch: ''
@@ -273,6 +275,7 @@
         localStorage.setItem('se4613240_att_sessions', JSON.stringify(adminState.attSessions));
       }
       adminState.attRecords = JSON.parse(localStorage.getItem('se4613240_att_records') || '[]');
+      adminState.deadlines = JSON.parse(localStorage.getItem('se4613240_deadlines') || '[]');
       adminState.logs = JSON.parse(localStorage.getItem('se4613240_activity_logs') || '[]');
       if (!adminState.selectedSessionId && adminState.attSessions.length) {
         adminState.selectedSessionId = adminState.attSessions[0].id;
@@ -285,6 +288,7 @@
       localStorage.setItem('se4613240_scores', JSON.stringify(adminState.scores));
       localStorage.setItem('se4613240_att_sessions', JSON.stringify(adminState.attSessions));
       localStorage.setItem('se4613240_att_records', JSON.stringify(adminState.attRecords));
+      localStorage.setItem('se4613240_deadlines', JSON.stringify(adminState.deadlines));
     }
 
     async function detectBackend() {
@@ -333,6 +337,11 @@
             adminState.logs = d5.logs || [];
           } else {
             adminState.logs = JSON.parse(localStorage.getItem('se4613240_activity_logs') || '[]');
+          }
+          const r6 = await fetch(`${adminState.apiUrl}/deadlines`);
+          if (r6.ok) {
+            const d6 = await r6.json();
+            adminState.deadlines = d6.deadlines && d6.deadlines.length ? d6.deadlines : JSON.parse(localStorage.getItem('se4613240_deadlines') || '[]');
           }
           adminState.students = JSON.parse(localStorage.getItem('se4613240_students') || '[]');
           if (!adminState.selectedSessionId && adminState.attSessions.length) {
@@ -871,6 +880,137 @@
             downloadCsv('4613240-attendance-semester-summary.csv', rows);
           });
         }
+      } else if (adminState.activeTab === 'deadlines') {
+        const sortedDl = [...(adminState.deadlines || [])].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt));
+        const defaultDue = new Date(Date.now() + 7 * 86400000);
+        defaultDue.setHours(23, 59, 0, 0);
+        const pad = (n) => String(n).padStart(2, '0');
+        const defaultDueLocal = `${defaultDue.getFullYear()}-${pad(defaultDue.getMonth() + 1)}-${pad(defaultDue.getDate())}T23:59`;
+
+        panel.innerHTML = `
+          <div class="admin-grid-2">
+            <div>
+              <h3 class="card-title">➕ เพิ่มการ์ดนับถอยหลังกำหนดส่งงาน</h3>
+              <form id="dlForm">
+                <div class="form-group">
+                  <label>ชื่องาน / ใบงาน / การสอบ *</label>
+                  <input type="text" id="dlTitle" placeholder="เช่น ใบงานที่ 5: ออกแบบ CI/CD Pipeline" required />
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div class="form-group">
+                    <label>บทเรียน / สัปดาห์</label>
+                    <input type="text" id="dlChapter" placeholder="เช่น บทที่ 7 • สัปดาห์ที่ 14" value="บทที่ 1 • สัปดาห์ที่ 2" />
+                  </div>
+                  <div class="form-group">
+                    <label>ประเภทงาน</label>
+                    <select id="dlType">
+                      <option value="lab">🧪 ใบงาน Lab</option>
+                      <option value="assignment">📋 งานมอบหมาย</option>
+                      <option value="exam">📝 การสอบ</option>
+                      <option value="project">🎤 โครงงานกลุ่ม</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
+                  <div class="form-group">
+                    <label>วันและเวลากำหนดส่ง *</label>
+                    <input type="datetime-local" id="dlDueAt" value="${defaultDueLocal}" required />
+                  </div>
+                  <div class="form-group">
+                    <label>น้ำหนักคะแนน</label>
+                    <input type="text" id="dlWeight" placeholder="เช่น 10%" value="5%" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>ลิงก์ส่งงาน (Google Classroom / URL)</label>
+                  <input type="url" id="dlUrl" placeholder="https://classroom.google.com/..." value="https://classroom.google.com/" />
+                </div>
+                <div class="form-group">
+                  <label>รายละเอียดงาน</label>
+                  <textarea id="dlDesc" rows="3" placeholder="คำอธิบายสั้น ๆ ของสิ่งที่นักศึกษาต้องส่ง..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">⏳ เพิ่มการ์ดนับถอยหลังขึ้นหน้าเว็บ</button>
+              </form>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <h3 class="card-title" style="margin-bottom: 0;">📋 รายการงานที่กำลังนับถอยหลัง (${sortedDl.length})</h3>
+              </div>
+              <div style="max-height: 480px; overflow-y: auto; padding-right: 4px;">
+                ${
+                  sortedDl.length
+                    ? sortedDl
+                        .map((d) => {
+                          const leftMs = new Date(d.dueAt).getTime() - Date.now();
+                          const leftDays = Math.ceil(leftMs / 86400000);
+                          return `
+                            <div class="ann-item">
+                              <div style="flex: 1;">
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                                  <span class="att-badge ${leftMs <= 0 ? 'absent' : leftDays <= 2 ? 'absent' : leftDays <= 7 ? 'late' : 'present'}">
+                                    ${leftMs <= 0 ? '⌛ หมดเขตแล้ว' : `⏳ เหลือ ~${leftDays} วัน`}
+                                  </span>
+                                  <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(d.chapter || '')} ${d.weight ? `• ${escapeHtml(d.weight)}` : ''}</span>
+                                </div>
+                                <div style="font-weight: 700; font-size: 0.9rem; margin-top: 4px;">${escapeHtml(d.title)}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">📅 กำหนดส่ง: ${new Date(d.dueAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                              </div>
+                              <button type="button" class="btn btn-secondary btn-xs js-del-dl" data-id="${escapeHtml(d.id)}">ลบ</button>
+                            </div>`;
+                        })
+                        .join('')
+                    : '<p style="color: var(--text-muted);">ยังไม่มีรายการงาน — หน้าบ้านจะแสดงชุดงานเริ่มต้น 6 งานตาม มคอ.3 หรือเพิ่มงานใหม่ทางด้านซ้ายได้เลยครับ</p>'
+                }
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('dlForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const payload = {
+            title: document.getElementById('dlTitle').value.trim(),
+            chapter: document.getElementById('dlChapter').value.trim(),
+            type: document.getElementById('dlType').value,
+            weight: document.getElementById('dlWeight').value.trim(),
+            dueAt: new Date(document.getElementById('dlDueAt').value).toISOString(),
+            submitUrl: document.getElementById('dlUrl').value.trim(),
+            desc: document.getElementById('dlDesc').value.trim()
+          };
+          if (!payload.title || !payload.dueAt) return;
+          if (adminState.mode === 'live') {
+            await fetch(`${adminState.apiUrl}/deadlines`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+              body: JSON.stringify(payload)
+            });
+            await syncDataFromSource();
+          } else {
+            adminState.deadlines.push({ id: 'dl-' + Date.now(), ...payload });
+            saveLocalData();
+          }
+          logAdminActivity('deadline_create', `เพิ่มกำหนดส่งงาน: ${payload.title}`);
+          renderAdminPanel();
+        });
+
+        panel.querySelectorAll('.js-del-dl').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            if (adminState.mode === 'live') {
+              await fetch(`${adminState.apiUrl}/deadlines/${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${adminState.token}` }
+              });
+              await syncDataFromSource();
+            } else {
+              adminState.deadlines = adminState.deadlines.filter((d) => d.id !== id);
+              saveLocalData();
+            }
+            logAdminActivity('deadline_delete', `ลบกำหนดส่งงาน ID: ${id}`);
+            renderAdminPanel();
+          });
+        });
       } else if (adminState.activeTab === 'students') {
         panel.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">

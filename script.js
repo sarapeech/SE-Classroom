@@ -8,6 +8,7 @@ const CONTENT = {
     pageTitle: '4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) | มหาวิทยาลัยราชภัฏสงขลา',
     brandTitle: 'วิศวกรรมซอฟต์แวร์',
     navAttendance: 'เช็คชื่อเข้าเรียน',
+    navDeadlines: 'กำหนดส่งงาน',
     navOverview: 'ภาพรวม',
     navOutcomes: 'ผลการเรียนรู้',
     navSyllabus: 'แผนการสอน',
@@ -59,6 +60,9 @@ const CONTENT = {
     attTag: 'ระบบเช็คชื่อเข้าเรียน • จิตพิสัย 10% (เกณฑ์เข้าเรียน ≥ 80%)',
     attTitle: 'เช็คชื่อเข้าเรียนรายวิชาวิศวกรรมซอฟต์แวร์',
     attSubtitle: 'เช็คชื่อด้วยรหัส PIN 6 หลักที่อาจารย์เปิดหน้าห้อง แจ้งลาเรียนออนไลน์ และตรวจสอบประวัติการเข้าเรียนได้ทันที',
+    cdTag: 'ติดตามภาระงาน • นับถอยหลังแบบเรียลไทม์',
+    cdTitle: 'การ์ดนับถอยหลังกำหนดส่งงานแต่ละงาน',
+    cdSubtitle: 'ดูเวลาที่เหลือของใบงาน Lab โครงงาน และการสอบแบบเรียลไทม์ พร้อมติ๊กสถานะการส่งงานของตนเองได้ทันที',
     qrCardTitle: '📱 สแกน QR Code เข้าเว็บไซต์รายวิชา',
     qrZoomBtn: '🔍 ขยายฉายหน้าห้อง',
     qrDownloadBtn: '⬇️ ดาวน์โหลด QR',
@@ -687,6 +691,7 @@ const CONTENT = {
     pageTitle: '4613240 Software Engineering | Songkhla Rajabhat University',
     brandTitle: 'Software Engineering',
     navAttendance: 'Attendance',
+    navDeadlines: 'Task Countdowns',
     navOverview: 'Overview',
     navOutcomes: 'Outcomes',
     navSyllabus: 'Syllabus',
@@ -738,6 +743,9 @@ const CONTENT = {
     attTag: 'Classroom Attendance • 10% Participation (≥ 80% Required)',
     attTitle: 'Software Engineering Attendance Check-in',
     attSubtitle: 'Check in using the 6-digit classroom PIN, submit leave requests online, and track your attendance rate.',
+    cdTag: 'Task Tracker • Live Real-Time Countdowns',
+    cdTitle: 'Assignment & Exam Countdown Cards',
+    cdSubtitle: 'Track remaining time for each lab, assignment, exam, and group project—and mark your completed submissions.',
     qrCardTitle: '📱 Scan QR Code to Open Course Site',
     qrZoomBtn: '🔍 Project Fullscreen',
     qrDownloadBtn: '⬇️ Download QR',
@@ -3069,6 +3077,7 @@ const state = {
   attTab: 'checkin',
   attLookupCode: localStorage.getItem('se4613240_last_att_code') || '',
   attFeedback: null,
+  deadlineFilter: 'all',
   activeDomain: 0,
   activeChapterId: 'w1-2',
   chapterTabs: {},
@@ -4725,6 +4734,288 @@ async function renderAttendanceSection() {
   }
 }
 
+/* ==========================================================================
+   Assignment & Exam Countdown Cards (Live 1-second Ticker)
+   ========================================================================== */
+function buildDefaultDeadlines() {
+  const daysFromNow = (d, hour = 23, min = 59) => {
+    const dt = new Date(Date.now() + d * 86400000);
+    dt.setHours(hour, min, 0, 0);
+    return dt.toISOString();
+  };
+  return [
+    {
+      id: 'dl-w2-lab1',
+      title: 'ใบงานที่ 1: เปรียบเทียบ SDLC & ทดลอง AI Prompt วิศวกรรมซอฟต์แวร์',
+      titleEn: 'Lab 1: SDLC Comparison & AI Prompt Engineering',
+      chapter: 'บทที่ 1 • สัปดาห์ที่ 2',
+      type: 'lab',
+      weight: '5%',
+      dueAt: daysFromNow(1, 23, 59),
+      submitUrl: 'https://classroom.google.com/',
+      desc: 'วิเคราะห์กรณีศึกษาระบบจองหอพักและเปรียบเทียบ Waterfall vs Agile พร้อมแนบผลลัพธ์จาก AI และข้อวิจารณ์'
+    },
+    {
+      id: 'dl-w4-lab2',
+      title: 'ใบงานที่ 2: Sprint Planning, Backlog & Jira/Trello Board',
+      titleEn: 'Lab 2: Sprint Planning & Jira/Trello Board',
+      chapter: 'บทที่ 2 • สัปดาห์ที่ 4',
+      type: 'assignment',
+      weight: '10%',
+      dueAt: daysFromNow(5, 23, 59),
+      submitUrl: 'https://classroom.google.com/',
+      desc: 'สร้าง Product Backlog อย่างน้อย 8 User Stories ประเมิน Story Points ด้วย Planning Poker และจัดบอร์ด Sprint 1'
+    },
+    {
+      id: 'dl-w8-design',
+      title: 'ใบงานที่ 3: ออกแบบ SOLID Architecture & UML Class Diagram',
+      titleEn: 'Lab 3: SOLID Architecture & UML Class Diagram',
+      chapter: 'บทที่ 3–4 • สัปดาห์ที่ 8',
+      type: 'lab',
+      weight: '10%',
+      dueAt: daysFromNow(14, 23, 59),
+      submitUrl: 'https://classroom.google.com/',
+      desc: 'ออกแบบ Class Diagram ด้วย draw.io โดยประยุกต์หลักการ SOLID และ Design Patterns อย่างน้อย 2 รูปแบบ'
+    },
+    {
+      id: 'dl-w9-midterm',
+      title: 'สอบกลางภาค (Midterm Examination)',
+      titleEn: 'Midterm Examination (Chapters 1–4)',
+      chapter: 'บทที่ 1–4 • สัปดาห์ที่ 9',
+      type: 'exam',
+      weight: '20%',
+      dueAt: daysFromNow(21, 9, 0),
+      submitUrl: '#assessment',
+      desc: 'ข้อสอบปรนัยและอัตนัยประยุกต์ ครอบคลุมบทที่ 1–4 (SDLC, Agile, SOLID, Design Patterns & UML)'
+    },
+    {
+      id: 'dl-w13-qa',
+      title: 'ใบงานที่ 4: Automated Testing (Postman/Playwright) & SonarQube',
+      titleEn: 'Lab 4: API/E2E Testing & SonarQube Quality Audit',
+      chapter: 'บทที่ 5–6 • สัปดาห์ที่ 13',
+      type: 'lab',
+      weight: '10%',
+      dueAt: daysFromNow(35, 23, 59),
+      submitUrl: 'https://classroom.google.com/',
+      desc: 'เขียน Test Case ตรวจสอบ API ด้วย Postman/Playwright และสรุปผลตรวจคุณภาพโค้ดตามมาตรฐาน ISO/IEC 25010'
+    },
+    {
+      id: 'dl-w16-project',
+      title: 'นำเสนอโครงงานกลุ่มฉบับสมบูรณ์ (Final Project Presentation)',
+      titleEn: 'Final Group Project Presentation & Demo',
+      chapter: 'บทที่ 9 • สัปดาห์ที่ 16',
+      type: 'project',
+      weight: '25%',
+      dueAt: daysFromNow(56, 13, 0),
+      submitUrl: 'https://classroom.google.com/',
+      desc: 'สาธิตซอฟต์แวร์จริงพร้อม CI/CD Pipeline, รายงานโครงงาน และประเมินร่วมกันโดยเพื่อนร่วมชั้น (Peer) และอาจารย์'
+    }
+  ];
+}
+
+function getLocalDeadlines() {
+  const raw = localStorage.getItem('se4613240_deadlines');
+  if (raw !== null) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {}
+  }
+  const seed = buildDefaultDeadlines();
+  localStorage.setItem('se4613240_deadlines', JSON.stringify(seed));
+  return seed;
+}
+
+function getDoneDeadlineIds() {
+  try {
+    return JSON.parse(localStorage.getItem('se4613240_done_deadlines') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveDoneDeadlineIds(ids) {
+  localStorage.setItem('se4613240_done_deadlines', JSON.stringify(ids));
+}
+
+let deadlineTickerHandle = null;
+
+function computeRemainingParts(dueIso) {
+  const diff = new Date(dueIso).getTime() - Date.now();
+  if (diff <= 0) return { diff: 0, d: 0, h: 0, m: 0, s: 0, expired: true };
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  return { diff, d, h, m, s, expired: false };
+}
+
+function tickDeadlineTimers() {
+  document.querySelectorAll('.js-cd-timer[data-due]').forEach((el) => {
+    const parts = computeRemainingParts(el.getAttribute('data-due'));
+    const pad = (n) => String(n).padStart(2, '0');
+    const nums = el.querySelectorAll('.cd-num');
+    if (nums.length === 4) {
+      nums[0].textContent = String(parts.d);
+      nums[1].textContent = pad(parts.h);
+      nums[2].textContent = pad(parts.m);
+      nums[3].textContent = pad(parts.s);
+    }
+  });
+}
+
+async function renderDeadlinesSection() {
+  const container = document.getElementById('deadlinesApp');
+  if (!container) return;
+  const isTh = state.lang === 'th';
+
+  let list = [];
+  const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+  if (apiBackendOnline) {
+    try {
+      const r = await fetch(`${apiUrl}/deadlines`);
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.deadlines) && d.deadlines.length) list = d.deadlines;
+      }
+    } catch {}
+  }
+  if (!list.length) list = getLocalDeadlines();
+  list = [...list].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt));
+
+  const doneIds = getDoneDeadlineIds();
+  const typeMeta = {
+    lab: { icon: '🧪', th: 'ใบงาน Lab', en: 'Lab' },
+    assignment: { icon: '📋', th: 'งานมอบหมาย', en: 'Assignment' },
+    exam: { icon: '📝', th: 'การสอบ', en: 'Exam' },
+    project: { icon: '🎤', th: 'โครงงานกลุ่ม', en: 'Project' }
+  };
+
+  const enriched = list.map((item) => {
+    const isDone = doneIds.includes(item.id);
+    const rem = computeRemainingParts(item.dueAt);
+    let urgency = 'normal';
+    if (isDone) urgency = 'done';
+    else if (rem.expired) urgency = 'expired';
+    else if (rem.diff <= 48 * 3600000) urgency = 'urgent';
+    else if (rem.diff <= 7 * 86400000) urgency = 'soon';
+    return { ...item, isDone, rem, urgency };
+  });
+
+  const filter = state.deadlineFilter || 'all';
+  const filtered = enriched.filter((x) => {
+    if (filter === 'pending') return !x.isDone && !x.rem.expired;
+    if (filter === 'soon') return !x.isDone && (x.urgency === 'urgent' || x.urgency === 'soon');
+    if (filter === 'done') return x.isDone;
+    return true;
+  });
+
+  const pendingCnt = enriched.filter((x) => !x.isDone && !x.rem.expired).length;
+  const doneCnt = enriched.filter((x) => x.isDone).length;
+  const soonCnt = enriched.filter((x) => !x.isDone && (x.urgency === 'urgent' || x.urgency === 'soon')).length;
+
+  const statusBadgeHtml = (x) => {
+    if (x.isDone) return `<span class="att-badge present">✅ ${isTh ? 'ส่งงานแล้ว' : 'Submitted'}</span>`;
+    if (x.rem.expired) return `<span class="att-badge absent">⌛ ${isTh ? 'หมดเขตแล้ว' : 'Overdue'}</span>`;
+    if (x.urgency === 'urgent') return `<span class="att-badge absent">🔥 ${isTh ? 'ด่วนมาก (<48 ชม.)' : 'Urgent (<48h)'}</span>`;
+    if (x.urgency === 'soon') return `<span class="att-badge late">⏰ ${isTh ? 'ใกล้กำหนด' : 'Due Soon'}</span>`;
+    return `<span class="att-badge leave">🟢 ${isTh ? 'กำลังดำเนินการ' : 'Upcoming'}</span>`;
+  };
+
+  const pad = (n) => String(n).padStart(2, '0');
+
+  container.innerHTML = `
+    <div class="cd-toolbar">
+      <div class="cd-filters">
+        <button type="button" class="cd-filter-btn ${filter === 'all' ? 'active' : ''}" data-cdfilter="all">${isTh ? 'ทั้งหมด' : 'All'} (${enriched.length})</button>
+        <button type="button" class="cd-filter-btn ${filter === 'pending' ? 'active' : ''}" data-cdfilter="pending">${isTh ? 'ยังไม่ส่ง' : 'Pending'} (${pendingCnt})</button>
+        <button type="button" class="cd-filter-btn ${filter === 'soon' ? 'active' : ''}" data-cdfilter="soon">🔥 ${isTh ? 'ใกล้กำหนด' : 'Due Soon'} (${soonCnt})</button>
+        <button type="button" class="cd-filter-btn ${filter === 'done' ? 'active' : ''}" data-cdfilter="done">✅ ${isTh ? 'ส่งแล้ว' : 'Completed'} (${doneCnt})</button>
+      </div>
+      <a href="admin.html" class="btn btn-secondary btn-xs">${isTh ? '⚙️ จัดการกำหนดส่งงาน (อาจารย์)' : '⚙️ Manage Deadlines'}</a>
+    </div>
+
+    ${
+      filtered.length
+        ? `<div class="cd-grid">
+            ${filtered
+              .map((x) => {
+                const tm = typeMeta[x.type] || typeMeta.assignment;
+                const titleTxt = !isTh && x.titleEn ? x.titleEn : x.title;
+                const isExternal = x.submitUrl && /^https?:\/\//i.test(x.submitUrl);
+                return `
+                  <article class="cd-card ${x.urgency}">
+                    <div class="cd-card-top">
+                      <span style="font-size: 0.76rem; font-weight: 700; color: var(--primary);">
+                        ${tm.icon} ${escapeHtmlSafe(x.chapter || (isTh ? tm.th : tm.en))}${x.weight ? ` • ${escapeHtmlSafe(x.weight)}` : ''}
+                      </span>
+                      ${statusBadgeHtml(x)}
+                    </div>
+
+                    <h3 class="cd-title">${escapeHtmlSafe(titleTxt)}</h3>
+                    <p class="cd-desc">${escapeHtmlSafe(x.desc || '')}</p>
+
+                    <div class="cd-timer js-cd-timer" data-due="${escapeHtmlSafe(x.dueAt)}">
+                      <div class="cd-unit"><div class="cd-num">${x.rem.d}</div><div class="cd-lbl">${isTh ? 'วัน' : 'Days'}</div></div>
+                      <div class="cd-unit"><div class="cd-num">${pad(x.rem.h)}</div><div class="cd-lbl">${isTh ? 'ชม.' : 'Hrs'}</div></div>
+                      <div class="cd-unit"><div class="cd-num">${pad(x.rem.m)}</div><div class="cd-lbl">${isTh ? 'นาที' : 'Min'}</div></div>
+                      <div class="cd-unit"><div class="cd-num">${pad(x.rem.s)}</div><div class="cd-lbl">${isTh ? 'วินาที' : 'Sec'}</div></div>
+                    </div>
+
+                    <div class="cd-meta">
+                      <span>📅 ${isTh ? 'กำหนดส่ง' : 'Due'}: <strong>${new Date(x.dueAt).toLocaleString(isTh ? 'th-TH' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}</strong></span>
+                    </div>
+
+                    <div class="cd-actions">
+                      ${
+                        x.submitUrl
+                          ? `<a href="${escapeHtmlSafe(x.submitUrl)}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} class="btn btn-primary btn-xs">📤 ${isTh ? 'ส่งงาน / รายละเอียด' : 'Open / Submit'}</a>`
+                          : ''
+                      }
+                      <button type="button" class="btn ${x.isDone ? 'btn-secondary' : 'btn-secondary'} btn-xs js-toggle-done" data-id="${escapeHtmlSafe(x.id)}">
+                        ${x.isDone ? (isTh ? '✅ ส่งแล้ว (ยกเลิก)' : '✅ Done (Undo)') : isTh ? '☐ ติ๊กว่าส่งงานแล้ว' : '☐ Mark Done'}
+                      </button>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>`
+        : `<div class="card" style="text-align: center; color: var(--text-muted); padding: 28px;">
+            ${isTh ? 'ไม่มีรายการงานในหมวดหมู่นี้' : 'No tasks in this filter.'}
+          </div>`
+    }
+  `;
+
+  container.querySelectorAll('[data-cdfilter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.deadlineFilter = btn.getAttribute('data-cdfilter');
+      renderDeadlinesSection();
+    });
+  });
+
+  container.querySelectorAll('.js-toggle-done').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const cur = getDoneDeadlineIds();
+      const idx = cur.indexOf(id);
+      const task = list.find((d) => d.id === id);
+      if (idx >= 0) {
+        cur.splice(idx, 1);
+        logActivity('chapter', 'deadline_unmark_done', `ยกเลิกสถานะส่งงาน: ${task ? task.title : id}`);
+      } else {
+        cur.push(id);
+        logActivity('chapter', 'deadline_mark_done', `ทำเครื่องหมายส่งงานแล้ว: ${task ? task.title : id}`);
+      }
+      saveDoneDeadlineIds(cur);
+      renderDeadlinesSection();
+    });
+  });
+
+  if (deadlineTickerHandle) clearInterval(deadlineTickerHandle);
+  deadlineTickerHandle = setInterval(tickDeadlineTimers, 1000);
+}
+
 function renderAll() {
   renderStaticTexts();
   updateStudentAuthUI();
@@ -4732,6 +5023,7 @@ function renderAll() {
   syncStudentProgressToDirectory();
   renderAnnouncementsBanner();
   renderAttendanceSection();
+  renderDeadlinesSection();
   renderDomains();
   renderSyllabus();
   renderChaptersHub();

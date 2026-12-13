@@ -104,7 +104,8 @@ function initDb() {
       chapterLinks: {},
       scores: [],
       attendanceSessions: [],
-      attendanceRecords: []
+      attendanceRecords: [],
+      deadlines: []
     };
     fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), 'utf8');
   }
@@ -115,6 +116,7 @@ function readDb() {
   const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
   if (!Array.isArray(db.attendanceSessions)) db.attendanceSessions = [];
   if (!Array.isArray(db.attendanceRecords)) db.attendanceRecords = [];
+  if (!Array.isArray(db.deadlines)) db.deadlines = [];
   return db;
 }
 
@@ -527,6 +529,44 @@ const server = http.createServer(async (req, res) => {
       const id = decodeURIComponent(pathname.split('/').pop());
       const db = readDb();
       db.attendanceRecords = db.attendanceRecords.filter((r) => r.id !== id);
+      writeDb(db);
+      return sendJson(res, 200, { deleted: id });
+    }
+
+    // ==================== Assignment Deadlines Endpoints ====================
+    if (pathname === '/api/deadlines' && req.method === 'GET') {
+      const db = readDb();
+      return sendJson(res, 200, { deadlines: db.deadlines });
+    }
+
+    if (pathname === '/api/deadlines' && req.method === 'POST') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const { title, chapter, type, weight, dueAt, submitUrl, desc } = await parseBody(req);
+      if (!title || !dueAt) return sendJson(res, 400, { error: 'Title and dueAt are required' });
+      const item = {
+        id: 'dl-' + Date.now(),
+        title: String(title).slice(0, 180),
+        chapter: String(chapter || 'รายวิชา 4613240').slice(0, 80),
+        type: String(type || 'assignment').slice(0, 30),
+        weight: String(weight || '').slice(0, 30),
+        dueAt: new Date(dueAt).toISOString(),
+        submitUrl: String(submitUrl || '').slice(0, 500),
+        desc: String(desc || '').slice(0, 400)
+      };
+      const db = readDb();
+      db.deadlines.push(item);
+      db.deadlines.sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt));
+      writeDb(db);
+      return sendJson(res, 201, { deadline: item });
+    }
+
+    if (pathname.startsWith('/api/deadlines/') && req.method === 'DELETE') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const db = readDb();
+      db.deadlines = db.deadlines.filter((d) => d.id !== id);
       writeDb(db);
       return sendJson(res, 200, { deleted: id });
     }
