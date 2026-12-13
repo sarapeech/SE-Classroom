@@ -1344,6 +1344,936 @@ const CHAPTER_IMAGES = {
    Prioritized 5-Step Chapter Modules (Video, Game, Worksheet, Mini-Quiz)
    For ALL 9 Chapters (TH & EN)
    ========================================================================== */
+/* ==========================================================================
+   Built-in Custom Animated Teaching Videos (All 9 Chapters — 100% Offline)
+   4 Structured Scenes per Chapter + Synchronized TH/EN Voice & Subtitles
+   ========================================================================== */
+const CHAPTER_VIDEOS = {
+  'w1-2': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • บทนำ',
+        title: 'ทำไมเราจึงต้องมี "วิศวกรรมซอฟต์แวร์"?',
+        points: [
+          'ซอฟต์แวร์ขนาดใหญ่ไม่สามารถเขียนแบบลองผิดลองถูกคนเดียวได้',
+          'วิศวกรรมซอฟต์แวร์ช่วยคุมคุณภาพ งบประมาณ และเวลาส่งมอบให้เป็นระบบ',
+          'ฐานรากสำคัญที่สุดคือ A Quality Focus (การมุ่งเน้นคุณภาพ)'
+        ],
+        visualType: 'image',
+        narration: 'ยินดีต้อนรับสู่บทที่ 1 หลักการวิศวกรรมซอฟต์แวร์ ซอฟต์แวร์สมัยใหม่มีความซับซ้อนสูง วิศวกรรมซอฟต์แวร์จึงช่วยให้เราพัฒนาซอฟต์แวร์ได้อย่างมีคุณภาพ ตรงเวลา และคุมงบประมาณได้ครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • SE Framework',
+        title: 'กรอบแนวคิด Process → Methods → Tools',
+        points: [
+          'Process: ขั้นตอนการทำงานของทีมตั้งแต่เก็บความต้องการจนถึงบำรุงรักษา',
+          'Methods: เทคนิคเชิงวิศวกรรม เช่น การออกแบบ, UML, และการทดสอบ',
+          'Tools: เครื่องมือช่วยงานอัตโนมัติ เช่น VS Code, Git, Jira และ AI'
+        ],
+        visualType: 'code',
+        code: '[ SE Framework Layers ]\n───────────────────────────\n  Tools   : VS Code, Jira, AI\n  Methods : Design, UML, Test\n  Process : Agile / SDLC\n═══════════════════════════\n  Bedrock : A Quality Focus',
+        narration: 'กรอบแนวคิดวิศวกรรมซอฟต์แวร์ประกอบด้วย 3 ชั้นหลัก บนฐานรากคุณภาพ ได้แก่ กระบวนการ วิธีการ และเครื่องมือช่วยพัฒนาครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • กรณีศึกษาจริง',
+        title: 'บทเรียนจากจรวด Ariane 5 Flight 501',
+        points: [
+          'นำโค้ดระบบนำร่องจาก Ariane 4 มาใช้ซ้ำโดยไม่ทดสอบกับค่าความเร็วใหม่',
+          'เกิดการแปลงค่า 64-bit float เป็น 16-bit int จนเกิด Integer Overflow',
+          'คอมพิวเตอร์สำรองรันโค้ดเดียวกันจึงล่มพร้อมกัน จรวดระเบิดใน 37 วินาที'
+        ],
+        visualType: 'code',
+        code: '// Ariane 5 Overflow Lesson\nfloat64 horizVelocity = 32768.5;\n// Unsafe cast -> Overflow!\nint16 bh = (int16) horizVelocity;\n// Lesson: Always re-validate\n// reused code & handle errors!',
+        narration: 'กรณีศึกษาจรวดแอเรียน 5 แสดงให้เห็นอันตรายของการนำโค้ดเก่ามาใช้โดยไม่ทดสอบซ้ำ จนเกิดตัวเลขล้นและระบบล่มภายใน 37 วินาทีครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • แนวทางปฏิบัติ',
+        title: 'จริยธรรม & การใช้ AI วิเคราะห์อย่างมีวิจารณญาณ',
+        points: [
+          'วิศวกรต้องยึดถือความปลอดภัยของผู้ใช้และประโยชน์สาธารณะเป็นหลัก',
+          'ในใบงานบทที่ 1: วิเคราะห์กรณีศึกษาด้วยตนเองก่อน แล้วค่อยถาม ChatGPT/Claude',
+          'เปรียบเทียบว่า AI สรุปจุดไหนดี และจุดไหนที่ AI พลาดหรือให้ข้อมูลไม่ครบ'
+        ],
+        visualType: 'image',
+        narration: 'สำหรับใบงานบทที่ 1 ให้นักศึกษาวิเคราะห์กรณีศึกษาด้วยตนเองก่อน แล้วลองใช้แชทจีพีทีหรือคลอดช่วยวิเคราะห์ เพื่อเปรียบเทียบและฝึกคิดอย่างมีวิจารณญาณครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Introduction',
+        title: 'Why Do We Need Software Engineering?',
+        points: [
+          'Large-scale software cannot rely on ad-hoc coding alone.',
+          'Software Engineering provides disciplined processes for quality, budget, and schedule.',
+          'Everything rests on one foundation: A Quality Focus.'
+        ],
+        visualType: 'image',
+        narration: 'Welcome to Chapter 1, Software Engineering Principles. Modern systems are complex, and software engineering gives us the discipline to deliver reliable software on time and on budget.'
+      },
+      {
+        badge: 'Scene 2/4 • SE Framework',
+        title: 'Process → Methods → Tools',
+        points: [
+          'Process: Defines the workflow from requirements to maintenance.',
+          'Methods: Technical practices including design, UML, and testing.',
+          'Tools: Automated support such as VS Code, Git, Jira, and AI.'
+        ],
+        visualType: 'code',
+        code: '[ SE Framework Layers ]\n───────────────────────────\n  Tools   : VS Code, Jira, AI\n  Methods : Design, UML, Test\n  Process : Agile / SDLC\n═══════════════════════════\n  Bedrock : A Quality Focus',
+        narration: 'The SE Framework combines three core layers on top of a quality focus: Process, Methods, and Tools.'
+      },
+      {
+        badge: 'Scene 3/4 • Real Case Study',
+        title: 'Lessons from Ariane 5 Flight 501',
+        points: [
+          'Navigation code from Ariane 4 was reused without re-validating new flight trajectories.',
+          'Converting a 64-bit float into a 16-bit integer triggered an uncaught overflow.',
+          'Both primary and backup computers ran identical code and failed at 37 seconds.'
+        ],
+        visualType: 'code',
+        code: '// Ariane 5 Overflow Lesson\nfloat64 horizVelocity = 32768.5;\n// Unsafe cast -> Overflow!\nint16 bh = (int16) horizVelocity;\n// Lesson: Always re-validate\n// reused code & handle errors!',
+        narration: 'The Ariane 5 disaster shows why blindly reusing legacy code without re-validation and exception handling can be catastrophic.'
+      },
+      {
+        badge: 'Scene 4/4 • Lab Walkthrough',
+        title: 'Ethics & Critical AI Analysis',
+        points: [
+          'Software engineers prioritize user safety and public interest.',
+          'In Lab 1: Analyze a software failure case yourself before prompting ChatGPT or Claude.',
+          'Compare where AI adds insight and where human engineering judgment is essential.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 1, analyze your chosen software failure independently first, then compare your findings against ChatGPT or Claude critically.'
+      }
+    ]
+  },
+
+  'w3-4': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • ภาพรวม',
+        title: 'การบริหารโครงการซอฟต์แวร์แบบ Agile',
+        points: [
+          'แบ่งงานใหญ่ให้เป็นรอบสั้น ๆ (Sprint 1–2 สัปดาห์) เพื่อส่งมอบงานได้เร็ว',
+          'รับมือการเปลี่ยนแปลงความต้องการของผู้ใช้ได้ดีกว่าแบบดั้งเดิม',
+          'เน้นการสื่อสารสั้น กระชับ ในทีมผ่าน Daily Scrum ทุกวัน'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 2 การบริหารโครงการซอฟต์แวร์แบบอาจายล์ ช่วยให้ทีมแบ่งงานออกเป็นรอบสั้น ๆ ส่งมอบคุณค่าได้ต่อเนื่อง และปรับตัวตามความต้องการได้รวดเร็วครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • การประมาณการ',
+        title: 'Story Points & Planning Poker',
+        points: [
+          'ใช้เลขลำดับ Fibonacci (1, 2, 3, 5, 8, 13) วัดความซับซ้อนสัมพัทธ์ของงาน',
+          'ทุกคนในทีมโหวตการ์ดพร้อมกันเพื่อป้องกันอคติจากการคล้อยตามคนแรก',
+          'ถ้าคะแนนต่างกันมาก ให้คุยเหตุผลแล้วโหวตใหม่จนเห็นพ้องต้องกัน'
+        ],
+        visualType: 'code',
+        code: '[ Planning Poker Scale ]\n  1–2 pts : งานเล็ก ชัดเจน\n  3–5 pts : งานปานกลาง 1–2 วัน\n  8–13pts : ซับซ้อน/เสี่ยงสูง\n            → ควรแตกเป็นงานย่อย!',
+        narration: 'สตอรีพอยต์และแพลนนิ่งโป๊กเกอร์ช่วยให้ทีมประเมินความซับซ้อนของงานร่วมกันอย่างโปร่งใส หากงานได้คะแนน 8 หรือ 13 ควรแตกเป็นงานย่อยครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • Jira & Burndown',
+        title: 'ติดตามงานด้วย Sprint Backlog & Burndown Chart',
+        points: [
+          'ย้ายการ์ดงานจาก To Do → In Progress → Done บนบอร์ด Jira / Trello',
+          'ดูกราฟ Burndown Chart เพื่อเปรียบเทียบงานคงเหลือจริงกับเส้นแผน (Guideline)',
+          'หากเส้นจริงอยู่สูงกว่าแผน แปลว่างานล่าช้า ต้องรีบแก้ปัญหาคอขวดทันที'
+        ],
+        visualType: 'code',
+        code: 'Sprint Burndown (Points)\n40 |*.\n30 |  * .   (Ideal Guideline)\n20 |    *---* (Actual -> ช้ากว่าแผน!)\n10 |          *.\n 0 +-----------------> Days',
+        narration: 'เบิร์นดาวน์ชาร์ตในจิราช่วยให้เห็นทันทีว่าทีมทำงานทันกำหนดหรือไม่ หากเส้นจริงลอยสูงกว่าเส้นแผน ต้องรีบช่วยกันปลดล็อกอุปสรรคครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • Workshop',
+        title: 'วิธีทำใบงานบทที่ 2 ให้ครบสมบูรณ์',
+        points: [
+          'สร้างบอร์ดโปรเจกต์กลุ่มใน Jira หรือ Trello พร้อม User Stories อย่างน้อย 6 ข้อ',
+          'ลองใช้เครื่องมือ Planning Poker ในแท็บ Interactive Lab เพื่อโหวตคะแนนกับเพื่อน',
+          'ระบุความเสี่ยงสำคัญ 2 ข้อพร้อมแผนรับมือ แล้วส่งลิงก์บอร์ดใน Google Classroom'
+        ],
+        visualType: 'image',
+        narration: 'ในเวิร์กชอปบทที่ 2 ให้นักศึกษาสร้างสปรินต์แบ็กล็อกจริงในจิราหรือเทรลโล โหวตสตอรีพอยต์ด้วยแพลนนิ่งโป๊กเกอร์ แล้วส่งลิงก์บอร์ดในกูเกิลคลาสรูมครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Overview',
+        title: 'Agile Software Project Management',
+        points: [
+          'Break large projects into short 1–2 week Sprints for rapid delivery.',
+          'Adapt smoothly to evolving user requirements and feedback.',
+          'Stay aligned with brief Daily Scrum check-ins.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 2 explores Agile Software Project Management, delivering working software iteratively in focused Sprints.'
+      },
+      {
+        badge: 'Scene 2/4 • Estimation',
+        title: 'Story Points & Planning Poker',
+        points: [
+          'Use Fibonacci numbers (1, 2, 3, 5, 8, 13) to estimate relative effort.',
+          'Everyone reveals cards simultaneously to avoid anchoring bias.',
+          'High scores (8–13) signal the team should split the story.'
+        ],
+        visualType: 'code',
+        code: '[ Planning Poker Scale ]\n  1–2 pts : Small & clear\n  3–5 pts : Moderate (1–2 days)\n  8–13pts : Complex / High Risk\n            -> Split into smaller tasks!',
+        narration: 'Story Points and Planning Poker help teams estimate complexity collaboratively without anchoring bias.'
+      },
+      {
+        badge: 'Scene 3/4 • Jira & Burndown',
+        title: 'Tracking Sprints with Burndown Charts',
+        points: [
+          'Move cards across To Do → In Progress → Done in Jira or Trello.',
+          'Compare actual remaining points against the ideal Burndown guideline.',
+          'If the actual line stays above ideal, inspect blockers early.'
+        ],
+        visualType: 'code',
+        code: 'Sprint Burndown (Points)\n40 |*.\n30 |  * .   (Ideal Guideline)\n20 |    *---* (Actual -> Behind!)\n10 |          *.\n 0 +-----------------> Days',
+        narration: 'A Burndown Chart gives instant visibility into Sprint progress so the team can resolve bottlenecks before the deadline.'
+      },
+      {
+        badge: 'Scene 4/4 • Workshop',
+        title: 'Completing Worksheet 2',
+        points: [
+          'Set up a Jira Scrum or Trello Kanban board with at least 6 User Stories.',
+          'Use the built-in Planning Poker tool in Interactive Lab with your teammates.',
+          'Document 2 project risks with mitigations and submit your board link.'
+        ],
+        visualType: 'image',
+        narration: 'For Worksheet 2, build your team Sprint Backlog in Jira or Trello, run Planning Poker, and submit your link on Google Classroom.'
+      }
+    ]
+  },
+
+  'w5-6': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • แนวคิดออกแบบ',
+        title: 'High Cohesion & Low Coupling',
+        points: [
+          'High Cohesion: ฟังก์ชันภายในคลาสเดียวกันต้องทำงานที่เกี่ยวข้องกันอย่างชัดเจน',
+          'Low Coupling: แต่ละโมดูลพึ่งพากันให้น้อยที่สุด แก้จุดหนึ่งไม่กระทบทั้งระบบ',
+          'เป็นหัวใจสำคัญที่ทำให้โค้ดอ่านง่าย ทดสอบง่าย และต่อยอดได้เร็ว'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 3 การออกแบบซอฟต์แวร์ หัวใจหลักคือการเกาะกลุ่มสูงและการพึ่งพาต่ำ เพื่อให้แต่ละโมดูลชัดเจนและแก้ไขได้โดยไม่กระทบส่วนอื่นครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • SOLID 5 ข้อ',
+        title: 'รู้จักหลักการออกแบบ SOLID ทั้ง 5 ข้อ',
+        points: [
+          'S (Single Responsibility): 1 คลาส มี 1 หน้าที่รับผิดชอบหลัก',
+          'O (Open/Closed): เปิดรับการขยายฟีเจอร์ใหม่ ปิดการแก้โค้ดเดิม',
+          'L (Liskov), I (Interface Segregation), D (Dependency Inversion)'
+        ],
+        visualType: 'code',
+        code: 'S - Single Responsibility\nO - Open / Closed\nL - Liskov Substitution\nI - Interface Segregation\nD - Dependency Inversion',
+        narration: 'หลักการโซลิดทั้ง 5 ข้อ ช่วยวางโครงสร้างโค้ดเชิงวัตถุให้ยืดหยุ่น โดยเฉพาะข้อเอส หนึ่งคลาสหนึ่งหน้าที่ และข้อโอ เปิดรับการขยายโดยไม่แก้โค้ดเดิมครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • ตัวอย่างโค้ด',
+        title: 'ตัวอย่างแก้โค้ดที่ละเมิด SRP',
+        points: [
+          'แบบไม่ดี: OrderManager ทำทั้งคิดเงิน, เซฟลง DB, และส่งอีเมลในคลาสเดียว',
+          'แบบดี: แยกหน้าที่ออกเป็น 3 คลาสอิสระ เพื่อให้ง่ายต่อการทดสอบและแก้ไข',
+          'ช่วยลดโอกาสเกิดบั๊กเมื่อต้องเปลี่ยนระบบส่งอีเมลหรือฐานข้อมูล'
+        ],
+        visualType: 'code',
+        code: '// ❌ Bad (Violates SRP)\nclass OrderManager {\n  calcTotal(); saveDB(); sendMail();\n}\n// ✅ Good (High Cohesion)\nclass OrderCalculator { calcTotal(); }\nclass OrderRepository { save(); }\nclass EmailNotifier   { send(); }',
+        narration: 'ดูตัวอย่างโค้ดด้านขวา แทนที่จะยัดทุกอย่างไว้ในออร์เดอร์เมเนเจอร์ เราแยกออกเป็นสามคลาสตามหน้าที่ ทำให้แต่ละคลาสดูแลและทดสอบได้ง่ายมากครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • AI + SonarQube',
+        title: 'ตรวจโค้ดด้วยตนเอง + AI + SonarQube',
+        points: [
+          'ลองวิเคราะห์โค้ดตัวอย่างด้วยตนเองก่อน แล้วค่อยใช้ Copilot/ChatGPT ช่วยตรวจ',
+          'นำผลจาก AI มาเทียบกับ SonarQube และวาดโครงสร้างใหม่ด้วย draw.io',
+          'ตรวจสอบเสมอว่าโค้ดที่ AI เสนอนั้นซับซ้อนเกินจำเป็นหรือไม่'
+        ],
+        visualType: 'image',
+        narration: 'ในแล็บบทที่ 3 ให้นักศึกษาเปรียบเทียบการตรวจโซลิดด้วยตนเอง กับผลจากเอไอและโซนาร์คิวบ์ พร้อมวาดโครงสร้างใหม่ในดรอว์ดอตไอโอครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Core Concept',
+        title: 'High Cohesion & Low Coupling',
+        points: [
+          'High Cohesion: Keep closely related responsibilities together inside one module.',
+          'Low Coupling: Minimize dependencies between modules so changes stay isolated.',
+          'Results in cleaner, testable, and maintainable architectures.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 3 covers Software Design Principles, centered on High Cohesion and Low Coupling for maintainable systems.'
+      },
+      {
+        badge: 'Scene 2/4 • SOLID',
+        title: 'The 5 SOLID Design Principles',
+        points: [
+          'S: Single Responsibility — one reason to change per class.',
+          'O: Open/Closed — extend behavior without editing stable code.',
+          'L: Liskov Substitution, I: Interface Segregation, D: Dependency Inversion.'
+        ],
+        visualType: 'code',
+        code: 'S - Single Responsibility\nO - Open / Closed\nL - Liskov Substitution\nI - Interface Segregation\nD - Dependency Inversion',
+        narration: 'The five SOLID principles guide clean object-oriented design, preventing rigid and fragile codebases.'
+      },
+      {
+        badge: 'Scene 3/4 • Code Example',
+        title: 'Fixing an SRP Violation',
+        points: [
+          'Bad: OrderManager computes totals, saves to DB, and sends emails.',
+          'Good: Split into OrderCalculator, OrderRepository, and EmailNotifier.',
+          'Each class can now be unit-tested and updated independently.'
+        ],
+        visualType: 'code',
+        code: '// ❌ Bad (Violates SRP)\nclass OrderManager {\n  calcTotal(); saveDB(); sendMail();\n}\n// ✅ Good (High Cohesion)\nclass OrderCalculator { calcTotal(); }\nclass OrderRepository { save(); }\nclass EmailNotifier   { send(); }',
+        narration: 'Splitting OrderManager into three cohesive classes immediately lowers coupling and simplifies unit testing.'
+      },
+      {
+        badge: 'Scene 4/4 • AI + SonarQube',
+        title: 'Auditing Code with AI & SonarQube',
+        points: [
+          'Audit sample code yourself first, then prompt Copilot or ChatGPT.',
+          'Cross-check AI suggestions against SonarQube warnings.',
+          'Diagram your improved architecture in draw.io.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 3, compare your manual SOLID review against AI suggestions and SonarQube results.'
+      }
+    ]
+  },
+
+  'w7-8': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • แนวคิด',
+        title: 'ทำไมต้องใช้ Design Patterns?',
+        points: [
+          'คือ "แม่แบบการแก้ปัญหาที่พิสูจน์แล้ว" สำหรับปัญหาการออกแบบที่พบบ่อย',
+          'ช่วยให้นักพัฒนาสื่อสารกันเข้าใจทันทีด้วยคำศัพท์มาตรฐานเดียวกัน',
+          'แบ่งเป็น 3 กลุ่มหลัก: Creational, Structural, Behavioral (+ Anti-Patterns)'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 4 รูปแบบการออกแบบซอฟต์แวร์ หรือดีไซน์แพตเทิร์น คือแนวทางแก้ปัญหาที่ผ่านการพิสูจน์แล้ว ช่วยให้ทีมออกแบบระบบได้อย่างมีมาตรฐานครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • 3 กลุ่มหลัก',
+        title: 'Creational • Structural • Behavioral',
+        points: [
+          'Creational: จัดการการสร้างออบเจกต์ (Singleton, Factory Method, Builder)',
+          'Structural: จัดโครงสร้างเชื่อมคลาสเข้าด้วยกัน (Adapter, Facade, Decorator)',
+          'Behavioral: จัดการการสื่อสารและพฤติกรรม (Observer, Strategy, Command)'
+        ],
+        visualType: 'code',
+        code: '[ GoF Pattern Categories ]\n• Creational : Factory, Singleton\n• Structural : Adapter, Facade\n• Behavioral : Observer, Strategy\n• Avoid!     : God Object (Anti-Pattern)',
+        narration: 'ดีไซน์แพตเทิร์นแบ่งเป็นสามกลุ่มหลัก คือกลุ่มสร้างออบเจกต์ กลุ่มโครงสร้าง และกลุ่มพฤติกรรม พร้อมเรียนรู้แอนตีแพตเทิร์นที่ควรหลีกเลี่ยงครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • ตัวอย่างจริง',
+        title: 'Strategy Pattern สำหรับระบบชำระเงิน',
+        points: [
+          'แทนที่จะเขียน if-else ยาวเหยียดเพื่อเลือกวิธีชำระเงิน',
+          'สร้าง Interface `PaymentStrategy` แล้วแยกคลาส PromptPay / CreditCard',
+          'เพิ่มช่องทางจ่ายเงินใหม่ในอนาคตได้ทันทีโดยไม่กระทบโค้ดเดิม (OCP)'
+        ],
+        visualType: 'code',
+        code: 'interface PaymentStrategy { pay(amt); }\nclass PromptPay   implements PaymentStrategy\nclass CreditCard  implements PaymentStrategy\n\n// Swap strategy cleanly at runtime!\ncheckout.setStrategy(new PromptPay());\ncheckout.process(500);',
+        narration: 'ตัวอย่างสแตรทีจีแพตเทิร์น ช่วยให้สลับวิธีชำระเงินระหว่างพร้อมเพย์และบัตรเครดิตได้อย่างยืดหยุ่นโดยไม่ต้องใช้คำสั่งอีฟเอลส์ยาวเหยียดครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • Lab & draw.io',
+        title: 'วาด Class Diagram & วิพากษ์ผลจาก AI',
+        points: [
+          'ลองอธิบายโจทย์ให้ AI แนะนำ Pattern และร่างแผนภาพคลาสเบื้องต้น',
+          'ตรวจสอบลูกศรความสัมพันธ์ (Inheritance, Composition, Association) ให้ถูกต้อง',
+          'วาดแผนภาพฉบับสมบูรณ์ใน draw.io พร้อมวิจารณ์จุดที่ AI เสนอถูก/ผิด'
+        ],
+        visualType: 'image',
+        narration: 'ในเวิร์กชอปบทที่ 4 ให้นักศึกษาใช้เอไอช่วยร่างคลาสไดอะแกรม แล้วนำมาปรับแก้ให้ถูกต้องในดรอว์ดอตไอโอพร้อมวิพากษ์ผลครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Overview',
+        title: 'Why Use Software Design Patterns?',
+        points: [
+          'Proven reusable blueprints for recurring software design problems.',
+          'Creates a shared architectural vocabulary across engineering teams.',
+          'Grouped into Creational, Structural, and Behavioral patterns.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 4 introduces Software Design Patterns — proven architectural solutions to recurring design challenges.'
+      },
+      {
+        badge: 'Scene 2/4 • 3 Categories',
+        title: 'Creational • Structural • Behavioral',
+        points: [
+          'Creational: Flexible object creation (Factory, Singleton, Builder).',
+          'Structural: Composing classes cleanly (Adapter, Facade, Decorator).',
+          'Behavioral: Object communication (Observer, Strategy, Command).'
+        ],
+        visualType: 'code',
+        code: '[ GoF Pattern Categories ]\n• Creational : Factory, Singleton\n• Structural : Adapter, Facade\n• Behavioral : Observer, Strategy\n• Avoid!     : God Object (Anti-Pattern)',
+        narration: 'GoF patterns span Creational, Structural, and Behavioral families, alongside Anti-Patterns to avoid.'
+      },
+      {
+        badge: 'Scene 3/4 • Example',
+        title: 'Strategy Pattern for Payments',
+        points: [
+          'Eliminate sprawling if-else chains for payment methods.',
+          'Define a PaymentStrategy interface with PromptPay & CreditCard classes.',
+          'Add new payment channels without modifying checkout logic.'
+        ],
+        visualType: 'code',
+        code: 'interface PaymentStrategy { pay(amt); }\nclass PromptPay   implements PaymentStrategy\nclass CreditCard  implements PaymentStrategy\n\ncheckout.setStrategy(new PromptPay());\ncheckout.process(500);',
+        narration: 'The Strategy Pattern lets us swap payment algorithms cleanly at runtime while respecting Open/Closed design.'
+      },
+      {
+        badge: 'Scene 4/4 • Lab & draw.io',
+        title: 'UML Class Diagrams & AI Critique',
+        points: [
+          'Ask AI to suggest a pattern and draft an initial Class Diagram.',
+          'Verify UML arrows (inheritance, composition, dependency) yourself.',
+          'Build the polished diagram in draw.io and critique AI accuracy.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 4, refine an AI-drafted Class Diagram in draw.io and document your critique of the AI output.'
+      }
+    ]
+  },
+
+  'w10-11': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • ระดับการทดสอบ',
+        title: 'พีระมิดการทดสอบ (Levels of Testing)',
+        points: [
+          'Unit Testing: ทดสอบฟังก์ชันย่อย (เร็วที่สุด ควรมีจำนวนมากที่สุด)',
+          'Integration Testing: ทดสอบการเชื่อมต่อระหว่างโมดูล / API / ฐานข้อมูล',
+          'System & Acceptance (UAT): ทดสอบทั้งระบบตรงตามความต้องการผู้ใช้จริง'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 5 การทดสอบซอฟต์แวร์ เริ่มจากการเข้าใจระดับการทดสอบทั้งสี่ขั้น ตั้งแต่ยูนิตเทสต์ อินทิเกรชัน ซิสเต็ม ไปจนถึงยูเอทีครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • เทคนิคออกแบบ',
+        title: 'Black-Box (EP & BVA) vs White-Box',
+        points: [
+          'Equivalence Partitioning (EP): แบ่งกลุ่มข้อมูลนำเข้าที่ให้พฤติกรรมเหมือนกัน',
+          'Boundary Value Analysis (BVA): เจาะทดสอบค่าที่ขอบเขต (เช่น 17, 18, 60, 61)',
+          'White-Box: ทดสอบเส้นทางเงื่อนไข (Branch / Path Coverage) ในโค้ด'
+        ],
+        visualType: 'code',
+        code: '[ BVA Example: Credits 1..22 ]\n• Invalid Low  : 0   -> Reject\n• Valid Min    : 1   -> Pass\n• Valid Max    : 22  -> Pass\n• Invalid High : 23  -> Reject',
+        narration: 'เทคนิคบาวดารีแวลูแอนะไลซิสช่วยจับบั๊กที่ซ่อนอยู่ตามขอบเขตข้อมูล เช่น ขอบล่างและขอบบนของจำนวนหน่วยกิตลงทะเบียนครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • Postman API',
+        title: 'ทดสอบ REST API ด้วย Postman',
+        points: [
+          'ส่ง HTTP Request (GET, POST, PUT, DELETE) พร้อม Header และ JSON Body',
+          'ตรวจสอบ HTTP Status Code (200 OK, 201 Created, 400 Bad Request, 404)',
+          'เขียนสคริปต์ตรวจอัตโนมัติในแท็บ Tests ของ Postman และทดสอบ UI ด้วย Playwright'
+        ],
+        visualType: 'code',
+        code: 'POST /api/courses/register\nBody: { "studentId": "66101", "credits": 23 }\n\n// Postman Test Assertion\npm.test("Reject >22 credits", () => {\n  pm.response.to.have.status(400);\n});',
+        narration: 'ในโพสต์แมน เราส่งคำขอเอพีไอและเขียนสคริปต์ตรวจสอบสถานะตอบกลับอัตโนมัติ เช่น การปฏิเสธเมื่อหน่วยกิตเกิน 22 หน่วยกิตครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • AI Test Cases',
+        title: 'ใช้ AI สร้าง Test Case & ตรวจความครบถ้วน',
+        points: [
+          'ป้อน Requirements ให้ AI ร่าง Test Case ทั้งกรณีปกติและกรณีผิดพลาด',
+          'ตรวจสอบว่า AI ลืม Edge Case สำคัญ (เช่น ค่าว่าง, ค่าติดลบ) หรือไม่',
+          'ส่งตาราง Test Case, Test Plan และผลทดสอบ Postman ใน Google Classroom'
+        ],
+        visualType: 'image',
+        narration: 'ในแล็บบทที่ 5 ให้นักศึกษาป้อนความต้องการให้เอไอช่วยร่างเทสต์เคส แล้วตรวจสอบความครอบคลุมก่อนรันทดสอบจริงในโพสต์แมนครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Testing Levels',
+        title: 'The Software Testing Pyramid',
+        points: [
+          'Unit Testing: Fast, isolated checks on individual functions.',
+          'Integration Testing: Verifying API, module, and database interactions.',
+          'System & UAT: End-to-end validation against real user requirements.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 5 covers Software Testing, from fast Unit Tests at the base up to Integration, System, and Acceptance Testing.'
+      },
+      {
+        badge: 'Scene 2/4 • Techniques',
+        title: 'Black-Box (EP & BVA) vs White-Box',
+        points: [
+          'Equivalence Partitioning groups equivalent input classes.',
+          'Boundary Value Analysis targets exact edges and off-by-one values.',
+          'White-Box inspects internal code branches and execution paths.'
+        ],
+        visualType: 'code',
+        code: '[ BVA Example: Credits 1..22 ]\n• Invalid Low  : 0   -> Reject\n• Valid Min    : 1   -> Pass\n• Valid Max    : 22  -> Pass\n• Invalid High : 23  -> Reject',
+        narration: 'Boundary Value Analysis catches edge-case bugs by testing right on and just outside valid limits.'
+      },
+      {
+        badge: 'Scene 3/4 • Postman API',
+        title: 'API Testing with Postman',
+        points: [
+          'Send GET, POST, PUT, DELETE requests with JSON payloads.',
+          'Verify HTTP status codes (200, 201, 400, 404) and response schema.',
+          'Automate assertions in Postman Tests and E2E flows in Playwright.'
+        ],
+        visualType: 'code',
+        code: 'POST /api/courses/register\nBody: { "studentId": "66101", "credits": 23 }\n\npm.test("Reject >22 credits", () => {\n  pm.response.to.have.status(400);\n});',
+        narration: 'Postman lets us automate API assertions to verify both happy paths and validation errors.'
+      },
+      {
+        badge: 'Scene 4/4 • AI Test Cases',
+        title: 'AI-Assisted Test Case Generation',
+        points: [
+          'Feed requirements to AI to draft normal and negative Test Cases.',
+          'Audit AI output for missing edge cases like nulls or boundary values.',
+          'Submit your Test Plan and Postman collection on Google Classroom.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 5, generate draft test cases with AI, refine edge-case coverage, and validate APIs in Postman.'
+      }
+    ]
+  },
+
+  'w12-13': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • คุณภาพซอฟต์แวร์',
+        title: 'มาตรฐานคุณภาพ ISO/IEC 25010',
+        points: [
+          'คุณภาพซอฟต์แวร์ไม่ได้วัดแค่ "รันผ่าน" แต่ต้องวัดครบ 8 คุณลักษณะหลัก',
+          'ได้แก่ Functional Suitability, Performance, Compatibility, Usability',
+          'และ Reliability, Security, Maintainability, Portability'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 6 การประกันคุณภาพซอฟต์แวร์ ใช้มาตรฐานไอเอสโอ 25010 ประเมินคุณภาพครบทั้ง 8 ด้าน ตั้งแต่ความถูกต้อง ความปลอดภัย ไปจนถึงการบำรุงรักษาครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • SQA & Code Review',
+        title: 'การประกันคุณภาพและ Peer Code Review',
+        points: [
+          'SQA เน้นป้องกันปัญหาตั้งแต่กระบวนการพัฒนา ไม่ใช่รอแก้ตอนจบ',
+          'Code Review ช่วยให้เพื่อนร่วมทีมช่วยตรวจจับจุดเสี่ยงและแชร์ความรู้',
+          'ใช้ Checklist เพื่อให้การตรวจโค้ดมีมาตรฐานสม่ำเสมอ'
+        ],
+        visualType: 'code',
+        code: '[ ISO/IEC 25010 Checklist ]\n✓ Functional Suitability\n✓ Performance Efficiency\n✓ Usability & Accessibility\n✓ Reliability & Security\n✓ Maintainability & Portability',
+        narration: 'การทำโค้ดรีวิวควบคู่กับเช็กลิสต์มาตรฐานช่วยให้ทีมตรวจพบข้อบกพร่องได้เร็วและยกระดับคุณภาพซอฟต์แวร์ร่วมกันครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • SonarQube',
+        title: 'วิเคราะห์โค้ดแบบสถิตด้วย SonarQube',
+        points: [
+          'สแกนซอร์สโค้ดอัตโนมัติโดยไม่ต้องรันโปรแกรมจริง (Static Analysis)',
+          'แยกปัญหาชัดเจน: Bugs, Vulnerabilities, Security Hotspots, Code Smells',
+          'กำหนด Quality Gate (ผ่าน / ไม่ผ่าน) ก่อนนำโค้ดขึ้นระบบจริง'
+        ],
+        visualType: 'code',
+        code: '[ SonarQube Quality Gate: PASSED ]\n• Bugs            : 0  (Rating A)\n• Vulnerabilities : 0  (Rating A)\n• Code Smells     : 3  (Rating A)\n• Duplications    : 1.2% (< 3%)',
+        narration: 'โซนาร์คิวบ์ช่วยวิเคราะห์โค้ดแบบสถิต ชี้จุดบั๊ก ช่องโหว่ และโค้ดสเมลล์ พร้อมตั้งเกณฑ์ควอลิตีเกตก่อนปล่อยงานครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • Workshop',
+        title: 'ใบงานประเมินคุณภาพโปรเจกต์จริง',
+        points: [
+          'นำโปรเจกต์กลุ่มมาประเมินด้วย ISO/IEC 25010 Checklist',
+          'รันสแกนด้วย SonarQube แล้วสรุปปัญหาสำคัญ 3 อันดับแรกที่ต้องแก้',
+          'ส่งรายงาน SQA และภาพผลสแกนใน Google Classroom'
+        ],
+        visualType: 'image',
+        narration: 'ในเวิร์กชอปบทที่ 6 ให้นักศึกษาประเมินโปรเจกต์กลุ่มด้วยเช็กลิสต์ไอเอสโอ 25010 และโซนาร์คิวบ์ แล้วสรุปแผนปรับปรุงคุณภาพครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Quality Standard',
+        title: 'ISO/IEC 25010 Software Quality Model',
+        points: [
+          'Quality goes far beyond "it runs" — it spans 8 engineering dimensions.',
+          'Functional Suitability, Performance Efficiency, Compatibility, Usability.',
+          'Reliability, Security, Maintainability, and Portability.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 6 introduces Software Quality Assurance using the 8-characteristic ISO/IEC 25010 quality standard.'
+      },
+      {
+        badge: 'Scene 2/4 • SQA & Review',
+        title: 'SQA & Structured Peer Code Review',
+        points: [
+          'SQA prevents defects across the process rather than fixing them late.',
+          'Peer Code Reviews catch subtle logic bugs and spread team knowledge.',
+          'Checklists ensure consistent, objective reviews.'
+        ],
+        visualType: 'code',
+        code: '[ ISO/IEC 25010 Checklist ]\n✓ Functional Suitability\n✓ Performance Efficiency\n✓ Usability & Accessibility\n✓ Reliability & Security\n✓ Maintainability & Portability',
+        narration: 'Pairing peer code reviews with standardized checklists keeps software quality consistently high.'
+      },
+      {
+        badge: 'Scene 3/4 • SonarQube',
+        title: 'Static Code Analysis with SonarQube',
+        points: [
+          'Analyzes source code automatically without executing the program.',
+          'Reports Bugs, Vulnerabilities, Security Hotspots, and Code Smells.',
+          'Enforces automated Quality Gates before production release.'
+        ],
+        visualType: 'code',
+        code: '[ SonarQube Quality Gate: PASSED ]\n• Bugs            : 0  (Rating A)\n• Vulnerabilities : 0  (Rating A)\n• Code Smells     : 3  (Rating A)\n• Duplications    : 1.2% (< 3%)',
+        narration: 'SonarQube inspects source code statically and enforces Quality Gates for security and maintainability.'
+      },
+      {
+        badge: 'Scene 4/4 • Workshop',
+        title: 'Auditing Your Team Project',
+        points: [
+          'Audit your project with the ISO/IEC 25010 Checklist.',
+          'Run a SonarQube scan and prioritize the top 3 quality improvements.',
+          'Submit your SQA report on Google Classroom.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 6, evaluate your team repository using ISO/IEC 25010 and SonarQube, then submit your quality audit.'
+      }
+    ]
+  },
+
+  'w14': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • DevOps & CI/CD',
+        title: 'การส่งมอบซอฟต์แวร์สมัยใหม่ (CI/CD)',
+        points: [
+          'CI (Continuous Integration): รวมโค้ดบ่อย ๆ พร้อม Build & Test อัตโนมัติ',
+          'CD (Continuous Delivery/Deployment): ส่งมอบซอฟต์แวร์สู่ผู้ใช้อย่างต่อเนื่อง',
+          'DevOps เชื่อมทีมพัฒนา (Dev) และปฏิบัติการ (Ops) ทำงานร่วมกันเป็นเนื้อเดียว'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 7 ซีไอซีดีและเดฟออปส์ ช่วยเปลี่ยนการส่งมอบซอฟต์แวร์จากการทำด้วยมือที่เสี่ยงผิดพลาด ให้เป็นกระบวนการอัตโนมัติที่รวดเร็วและเสถียรครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • Pipeline Flow',
+        title: 'ขั้นตอนการทำงานของ CI/CD Pipeline',
+        points: [
+          '1. Trigger: เมื่อมีการ `git push` หรือเปิด Pull Request',
+          '2. Build & Test: ติดตั้ง Dependencies, ตรวจ Lint และรัน Automated Tests',
+          '3. Deploy: หากผ่านทั้งหมด จึงนำขึ้นเซิร์ฟเวอร์หรือ GitHub Pages อัตโนมัติ'
+        ],
+        visualType: 'code',
+        code: 'git push main\n   │\n   ▼\n[ Build & Lint ] ──► [ Run Tests ]\n                           │ (Pass)\n                           ▼\n                    [ Auto Deploy ]',
+        narration: 'เมื่อนักพัฒนาพุชโค้ดขึ้นกิตฮับ ไปป์ไลน์จะทำงานอัตโนมัติตั้งแต่บิลด์ ตรวจโค้ด รันเทสต์ จนถึงดีพลอยขึ้นระบบจริงครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • YAML จริง',
+        title: 'โครงสร้างไฟล์ GitHub Actions (.yml)',
+        points: [
+          'เก็บไฟล์ไว้ที่ `.github/workflows/ci.yml` ใน Repository',
+          'กำหนด `on:` (เหตุการณ์กระตุ้น), `jobs:` และ `steps:` ให้ชัดเจน',
+          'ระวังการเว้นวรรค (Indentation) ของ YAML ซึ่งเป็นจุดที่ผิดพลาดบ่อยที่สุด'
+        ],
+        visualType: 'code',
+        code: 'name: SE Classroom CI\non: [push]\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: node --check script.js',
+        narration: 'ตัวอย่างไฟล์วายเอเอ็มแอลของกิตฮับแอ็กชันส์ด้านขวา จะสั่งตรวจสอบความถูกต้องของสคริปต์อัตโนมัติทุกครั้งที่มีการพุชโค้ดครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • AI Lab',
+        title: 'ทดลอง Deploy จริง & บันทึกผลการช่วยของ AI',
+        points: [
+          'ให้ AI ช่วยสร้าง YAML Workflow แล้วลองรันจริงบนแท็บ Actions ของ GitHub',
+          'หาก Workflow ขึ้นสีแดง (Failed) ให้นำ Error Log มาวิเคราะห์และแก้ร่วมกับ AI',
+          'จดบันทึกว่า AI สร้างส่วนไหนถูก และส่วนไหนที่เราต้องแก้เอง'
+        ],
+        visualType: 'image',
+        narration: 'ในแล็บบทที่ 7 ให้นักศึกษารันกิตฮับแอ็กชันส์จริง และบันทึกสิ่งที่เอไอสร้างถูกหรือผิดลงในใบงานครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • DevOps & CI/CD',
+        title: 'Modern Software Delivery (CI/CD)',
+        points: [
+          'CI: Frequently merge code with automated builds and tests.',
+          'CD: Deliver and deploy verified builds continuously.',
+          'DevOps unites Development and Operations for reliable releases.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 7 covers CI/CD and DevOps, turning manual error-prone releases into fast automated pipelines.'
+      },
+      {
+        badge: 'Scene 2/4 • Pipeline Flow',
+        title: 'Anatomy of a CI/CD Pipeline',
+        points: [
+          '1. Trigger on git push or Pull Request.',
+          '2. Build, lint, and execute automated test suites.',
+          '3. Automatically deploy only when all quality checks pass.'
+        ],
+        visualType: 'code',
+        code: 'git push main\n   │\n   ▼\n[ Build & Lint ] ──► [ Run Tests ]\n                           │ (Pass)\n                           ▼\n                    [ Auto Deploy ]',
+        narration: 'Every push automatically triggers build, test, and deployment stages with zero manual steps.'
+      },
+      {
+        badge: 'Scene 3/4 • Live YAML',
+        title: 'GitHub Actions Workflow Syntax',
+        points: [
+          'Store workflows inside .github/workflows/ci.yml.',
+          'Define triggers (on:), jobs, runners, and ordered steps.',
+          'Watch YAML indentation carefully — it is the #1 beginner pitfall.'
+        ],
+        visualType: 'code',
+        code: 'name: SE Classroom CI\non: [push]\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: node --check script.js',
+        narration: 'This concise YAML workflow checks JavaScript syntax automatically on every push to GitHub.'
+      },
+      {
+        badge: 'Scene 4/4 • AI Lab',
+        title: 'Live Deployment & AI Debug Log',
+        points: [
+          'Ask AI to draft your YAML workflow and run it live on GitHub Actions.',
+          'Debug any failed runs using error logs and AI assistance.',
+          'Log what AI got right versus what required manual fixes.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 7, deploy a live GitHub Actions workflow and record what AI generated accurately versus what you fixed.'
+      }
+    ]
+  },
+
+  'w15': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • การบำรุงรักษา',
+        title: '4 ประเภทของการบำรุงรักษาซอฟต์แวร์',
+        points: [
+          'Corrective: แก้ไขบั๊กที่พบหลังใช้งานจริง',
+          'Adaptive: ปรับระบบให้รองรับ OS, Browser หรือ API เวอร์ชันใหม่',
+          'Perfective & Preventive: เพิ่มประสิทธิภาพและปรับโครงสร้างป้องกันปัญหาอนาคต'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 8 การบำรุงรักษาซอฟต์แวร์ ซึ่งเป็นช่วงที่ใช้ต้นทุนมากที่สุดของวงจรชีวิตซอฟต์แวร์ แบ่งออกเป็น 4 ประเภทหลักครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • Technical Debt',
+        title: 'หนี้ทางเทคนิค (Technical Debt) คืออะไร?',
+        points: [
+          'เปรียบเสมือน "หนี้การเงิน" ที่เกิดจากการเลือกวิธีเขียนโค้ดแบบลัดเพื่อรีบส่งงาน',
+          'ยิ่งปล่อยไว้นาน "ดอกเบี้ย" ยิ่งเพิ่ม ทำให้เพิ่มฟีเจอร์ใหม่ช้าลงและบั๊กเยอะขึ้น',
+          'เราชำระหนี้นี้ได้ด้วยการ Refactoring อย่างค่อยเป็นค่อยไป'
+        ],
+        visualType: 'code',
+        code: '[ Technical Debt Formula ]\nQuick Shortcut Today\n  + No Tests / Duplicated Code\n  = Slower Features Tomorrow\n\nSolution: Incremental Refactoring!',
+        narration: 'หนี้ทางเทคนิคเกิดจากการรีบเขียนโค้ดแบบลัด ยิ่งปล่อยไว้นานยิ่งเพิ่มต้นทุนการแก้ไขในอนาคต เราจึงต้องทยอยปรับโครงสร้างโค้ดอยู่เสมอครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • Refactoring',
+        title: 'ตัวอย่าง Refactoring อย่างปลอดภัย',
+        points: [
+          'ปรับโครงสร้างภายในให้สะอาดขึ้นโดย "ไม่เปลี่ยนพฤติกรรมภายนอก"',
+          'ใช้ Extract Method แยกฟังก์ชันยาว ๆ เป็นฟังก์ชันย่อยที่สื่อความหมาย',
+          'ต้องรัน Automated Tests ทุกครั้งหลังแก้เพื่อยืนยันว่าของเดิมไม่พัง'
+        ],
+        visualType: 'code',
+        code: '// ❌ Before (Hard to read)\nif (u.age>=18 && u.cr<=22 && !u.ban) { ... }\n\n// ✅ After (Refactored & Clear)\nfunction canRegister(user) {\n  return user.age >= 18 && user.cr <= 22 && !user.ban;\n}\nif (canRegister(u)) { ... }',
+        narration: 'การรีแฟกเตอริงที่ดี เช่น การแยกเงื่อนไขซับซ้อนออกมาเป็นฟังก์ชันที่ชื่อชัดเจน ช่วยให้โค้ดอ่านเข้าใจทันทีโดยผลลัพธ์ยังเหมือนเดิมครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • AI Lab',
+        title: 'ประเมินแผน Refactoring ที่ AI เสนอ',
+        points: [
+          'หลีกเลี่ยงกับดัก "ลบเขียนใหม่ทั้งหมด" (Full Rewrite) เพราะเสี่ยงสูงมาก',
+          'ให้ AI เสนอ Refactoring Plan แล้วประเมินว่าแผนนั้นปลอดภัยและคุ้มค่าหรือไม่',
+          'สรุปเหตุผลการตัดสินใจลงใบงานส่งใน Google Classroom'
+        ],
+        visualType: 'image',
+        narration: 'ในแล็บบทที่ 8 ให้นักศึกษาประเมินแผนรีแฟกเตอริงที่เอไอเสนอ ว่าปลอดภัยและเหมาะกับการนำไปใช้จริงหรือไม่ครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Maintenance',
+        title: '4 Types of Software Maintenance',
+        points: [
+          'Corrective: Fixing bugs discovered in production.',
+          'Adaptive: Updating software for new OS, browsers, or APIs.',
+          'Perfective & Preventive: Improving performance and preventing future failures.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 8 examines Software Maintenance, the longest and costliest phase of the software lifecycle.'
+      },
+      {
+        badge: 'Scene 2/4 • Technical Debt',
+        title: 'Understanding Technical Debt',
+        points: [
+          'Like financial debt, shortcuts taken for speed incur ongoing interest.',
+          'Unpaid debt slows feature delivery and increases regression bugs.',
+          'Pay down debt steadily through disciplined refactoring.'
+        ],
+        visualType: 'code',
+        code: '[ Technical Debt Formula ]\nQuick Shortcut Today\n  + No Tests / Duplicated Code\n  = Slower Features Tomorrow\n\nSolution: Incremental Refactoring!',
+        narration: 'Technical debt compounds over time; incremental refactoring is how engineering teams keep velocity healthy.'
+      },
+      {
+        badge: 'Scene 3/4 • Refactoring',
+        title: 'Safe Incremental Refactoring',
+        points: [
+          'Improve internal code clarity without changing external behavior.',
+          'Use Extract Method to turn complex conditions into readable functions.',
+          'Always verify behavior with Automated Tests after each step.'
+        ],
+        visualType: 'code',
+        code: '// ❌ Before\nif (u.age>=18 && u.cr<=22 && !u.ban) { ... }\n\n// ✅ After (Refactored)\nfunction canRegister(user) {\n  return user.age >= 18 && user.cr <= 22 && !user.ban;\n}\nif (canRegister(u)) { ... }',
+        narration: 'Extracting readable helper functions clarifies intent without altering program behavior.'
+      },
+      {
+        badge: 'Scene 4/4 • AI Lab',
+        title: 'Evaluating AI Refactoring Plans',
+        points: [
+          'Avoid risky overnight Full Rewrites whenever incremental refactoring works.',
+          'Have AI propose a Refactoring Plan and critique its safety.',
+          'Submit your technical debt worksheet on Google Classroom.'
+        ],
+        visualType: 'image',
+        narration: 'In Lab 8, critically evaluate an AI-generated refactoring plan for safety and maintainability.'
+      }
+    ]
+  },
+
+  'w16': {
+    th: [
+      {
+        badge: 'ฉากที่ 1/4 • ภาพรวมทั้งวิชา',
+        title: 'เส้นทางทั้งหมดที่เราเรียนใน 4613240',
+        points: [
+          'วางแผนด้วย Agile/Jira → ออกแบบด้วย SOLID & Patterns → ทดสอบด้วย Postman',
+          'ประกันคุณภาพด้วย ISO/IEC 25010 & SonarQube → ส่งมอบด้วย GitHub Actions',
+          'ดูแลระยะยาวด้วย Refactoring และใช้ AI เป็นผู้ช่วยอย่างมีวิจารณญาณ'
+        ],
+        visualType: 'image',
+        narration: 'บทที่ 9 สรุปรายวิชา ตลอดทั้งเทอมนักศึกษาได้ฝึกครบวงจรวิศวกรรมซอฟต์แวร์สมัยใหม่ ตั้งแต่การวางแผน ออกแบบ ทดสอบ ไปจนถึงการส่งมอบและบำรุงรักษาครับ'
+      },
+      {
+        badge: 'ฉากที่ 2/4 • เทคนิคนำเสนอ',
+        title: 'โครงสร้างการนำเสนอโครงงานกลุ่ม (10–15 นาที)',
+        points: [
+          '1. ปัญหาและเป้าหมายของระบบ + แผน Sprint ใน Jira/Trello',
+          '2. สถาปัตยกรรม, SOLID/Design Patterns และ Class Diagram',
+          '3. สาธิตระบบจริง (Live Demo) + ผลทดสอบ Postman, SonarQube & CI/CD'
+        ],
+        visualType: 'code',
+        code: '[ Winning Project Pitch ]\n• 2 min : Problem & Agile Plan\n• 3 min : Architecture & Patterns\n• 5 min : Live Software Demo!\n• 3 min : QA, Tests & CI/CD Proof\n• 2 min : Q&A + Peer Feedback',
+        narration: 'การนำเสนอโครงงานที่ดีควรกระชับ เห็นทั้งสถาปัตยกรรม การสาธิตระบบจริง และหลักฐานการทดสอบคุณภาพซอฟต์แวร์ครับ'
+      },
+      {
+        badge: 'ฉากที่ 3/4 • เส้นทางอาชีพ',
+        title: 'เส้นทางอาชีพสาย Software Engineering',
+        points: [
+          'Full-Stack / Frontend / Backend Developer — สร้างผลิตภัณฑ์และ API',
+          'QA / Test Automation Engineer — เชี่ยวชาญการทดสอบและคุณภาพระบบ',
+          'DevOps / Cloud Engineer & Software Architect — ดูแล Pipeline และสถาปัตยกรรม'
+        ],
+        visualType: 'code',
+        code: '[ SE Career Tracks ]\nJunior SE (0–2 yrs)\n  └─► Mid-Level SE (2–5 yrs)\n        └─► Senior SE (5+ yrs)\n              ├── Staff / Architect (Tech)\n              └── Engineering Manager (Lead)',
+        narration: 'สายงานวิศวกรรมซอฟต์แวร์เปิดกว้างมาก ทั้งสายพัฒนาเว็บ สายทดสอบคุณภาพ สายเดฟออปส์ และเติบโตต่อได้ทั้งสายสถาปนิกและผู้บริหารทีมครับ'
+      },
+      {
+        badge: 'ฉากที่ 4/4 • เตรียมสอบปลายภาค',
+        title: 'พร้อมสู่สัปดาห์ที่ 16 & สอบปลายภาคสัปดาห์ที่ 17',
+        points: [
+          'ทบทวนครบทุกบทด้วย Flashcards 3D และ Quiz รวมในแท็บ Interactive Lab',
+          'ทดลองกรอกคะแนนเก็บใน Grade Simulator เพื่อตั้งเป้าหมายเกรด A',
+          'ขอให้นักศึกษาทุกคนประสบความสำเร็จในการนำเสนอและสอบปลายภาคครับ!'
+        ],
+        visualType: 'image',
+        narration: 'อย่าลืมใช้แฟลชการ์ดและแบบทดสอบบนเว็บไซต์นี้ช่วยทบทวนก่อนสอบปลายภาคในสัปดาห์ที่ 17 นะครับ ขอให้ทุกคนโชคดีครับ'
+      }
+    ],
+    en: [
+      {
+        badge: 'Scene 1/4 • Course Recap',
+        title: 'Your Full 4613240 Software Engineering Journey',
+        points: [
+          'Agile & Jira Planning → SOLID & Design Patterns → Postman Testing.',
+          'ISO/IEC 25010 & SonarQube SQA → GitHub Actions CI/CD.',
+          'Technical Debt Refactoring & Critical AI-Assisted Engineering.'
+        ],
+        visualType: 'image',
+        narration: 'Chapter 9 wraps up our entire Software Engineering lifecycle, from Agile planning and clean design to testing, QA, and automated delivery.'
+      },
+      {
+        badge: 'Scene 2/4 • Presentation Guide',
+        title: 'Delivering a Strong Group Project Pitch',
+        points: [
+          '1. Problem statement & Agile Sprint Backlog highlights.',
+          '2. Architecture, SOLID/Design Patterns, and UML Class Diagram.',
+          '3. Live Demo + Postman, SonarQube, and CI/CD evidence.'
+        ],
+        visualType: 'code',
+        code: '[ Winning Project Pitch ]\n• 2 min : Problem & Agile Plan\n• 3 min : Architecture & Patterns\n• 5 min : Live Software Demo!\n• 3 min : QA, Tests & CI/CD Proof\n• 2 min : Q&A + Peer Feedback',
+        narration: 'Structure your group pitch clearly with a live demo and concrete testing and quality evidence.'
+      },
+      {
+        badge: 'Scene 3/4 • Career Paths',
+        title: 'Software Engineering Career Tracks',
+        points: [
+          'Frontend, Backend, Full-Stack & Mobile Engineering.',
+          'QA / Test Automation Engineering & Security Engineering.',
+          'DevOps / Cloud Engineering, Software Architect & Engineering Manager.'
+        ],
+        visualType: 'code',
+        code: '[ SE Career Tracks ]\nJunior SE (0–2 yrs)\n  └─► Mid-Level SE (2–5 yrs)\n        └─► Senior SE (5+ yrs)\n              ├── Staff / Architect (Tech)\n              └── Engineering Manager (Lead)',
+        narration: 'Software engineering offers rich career tracks across development, QA, DevOps, architecture, and leadership.'
+      },
+      {
+        badge: 'Scene 4/4 • Final Exam Prep',
+        title: 'Ready for Week 16 & Week 17 Final Exam',
+        points: [
+          'Review all concepts using 3D Flashcards and Chapter Quizzes.',
+          'Check your target score with the Grade Simulator.',
+          'Best of luck on your presentation and final examination!'
+        ],
+        visualType: 'image',
+        narration: 'Use the flashcards and quizzes on this portal to review for your Week 17 final exam. Good luck!'
+      }
+    ]
+  }
+};
+
+function stopVideoPlayback() {
+  if (state.videoTimer) {
+    clearTimeout(state.videoTimer);
+    state.videoTimer = null;
+  }
+  state.videoPlaying = false;
+  if (window.speechSynthesis) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function speakScene(text, onDone) {
+  if (!state.videoVoice || !window.speechSynthesis) {
+    state.videoTimer = setTimeout(onDone, 6500);
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = state.lang === 'th' ? 'th-TH' : 'en-US';
+    utter.rate = state.lang === 'th' ? 1.02 : 1.0;
+    utter.onend = () => {
+      if (state.videoPlaying) state.videoTimer = setTimeout(onDone, 700);
+    };
+    utter.onerror = () => {
+      if (state.videoPlaying) state.videoTimer = setTimeout(onDone, 6000);
+    };
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    state.videoTimer = setTimeout(onDone, 6500);
+  }
+}
+
 const CHAPTER_MODULES = {
   'w1-2': {
     game: {
@@ -1888,6 +2818,10 @@ const state = {
   chapterTabs: {},
   chapterGameAns: {},
   chapterQuizAns: {},
+  videoScene: 0,
+  videoPlaying: false,
+  videoVoice: true,
+  videoTimer: null,
   activeLabTab: 'quiz',
   quizIdx: 0,
   quizScore: 0,
@@ -2153,6 +3087,8 @@ function renderChaptersHub() {
 
   pickerEl.querySelectorAll('.chapter-pick-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      stopVideoPlayback();
+      state.videoScene = 0;
       state.activeChapterId = btn.getAttribute('data-pick-ch');
       renderChaptersHub();
     });
@@ -2187,27 +3123,60 @@ function renderChaptersHub() {
         </div>
       </div>`;
   } else if (activeTab === 'video') {
-    tabContent = `
-      <div class="week-subhead">${t.videoSectionLabel}</div>
-      <div class="video-case-grid">
-        ${videos
-          .map(
-            (v) => `
-            <div class="video-case-card">
-              <div class="video-player-box" data-yt-id="${v.vid}" role="button" tabindex="0" aria-label="Play ${v.title}">
-                <img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="${v.title}" loading="lazy" />
-                <span class="video-play-btn" aria-hidden="true">▶</span>
+    const scenes = (CHAPTER_VIDEOS[item.id] && CHAPTER_VIDEOS[item.id][state.lang]) || [];
+    const safeIdx = Math.min(state.videoScene, Math.max(0, scenes.length - 1));
+    const sc = scenes[safeIdx];
+    tabContent = sc
+      ? `
+        <div class="week-subhead">🎬 ${isTh ? 'วิดีโอบทเรียนจำลองเฉพาะรายวิชา (4 ฉาก • พร้อมเสียงบรรยายอัตโนมัติ)' : 'Built-in Animated Teaching Lesson (4 Scenes • Auto Voice Narration)'}</div>
+        <div class="se-player">
+          <div class="se-screen">
+            <span class="se-scene-badge">${sc.badge}</span>
+            <div class="se-scene-grid">
+              <div>
+                <div class="se-scene-title">${sc.title}</div>
+                <ul class="se-scene-points">
+                  ${sc.points.map((pt) => `<li>${pt}</li>`).join('')}
+                </ul>
               </div>
-              <div class="video-case-body">
-                <span class="video-tool-badge">${v.tool}</span>
-                <div class="video-case-title">${v.title}</div>
-                <p class="video-case-desc">${v.desc}</p>
-                <a class="video-ext-link" href="https://www.youtube.com/watch?v=${v.vid}" target="_blank" rel="noopener noreferrer">${t.watchOnYoutube}</a>
+              <div class="se-scene-visual">
+                ${
+                  sc.visualType === 'code'
+                    ? `<pre class="se-code-demo">${sc.code}</pre>`
+                    : `<img src="${chapterImg}" alt="${sc.title}" />`
+                }
               </div>
-            </div>`
-          )
-          .join('')}
-      </div>`;
+            </div>
+            <div class="se-subtitle-bar">💬 ${sc.narration}</div>
+          </div>
+
+          <div class="se-controls">
+            <div class="se-timeline" role="group" aria-label="Video Timeline">
+              ${scenes
+                .map(
+                  (_, idx) =>
+                    `<button type="button" class="se-seg ${idx < safeIdx ? 'passed' : idx === safeIdx ? 'active' : ''}" data-seg-idx="${idx}" title="${isTh ? `ฉากที่ ${idx + 1}` : `Scene ${idx + 1}`}"></button>`
+                )
+                .join('')}
+            </div>
+            <div class="se-ctrl-row">
+              <div class="se-ctrl-group">
+                <button type="button" id="sePlayBtn" class="se-ctrl-btn primary">
+                  ${state.videoPlaying ? (isTh ? '⏸ หยุดชั่วคราว' : '⏸ Pause') : (isTh ? '▶ เล่นวิดีโอบทเรียน' : '▶ Play Lesson')}
+                </button>
+                <button type="button" id="sePrevBtn" class="se-ctrl-btn" ${safeIdx === 0 ? 'disabled' : ''}>⏮</button>
+                <button type="button" id="seNextBtn" class="se-ctrl-btn" ${safeIdx >= scenes.length - 1 ? 'disabled' : ''}>⏭</button>
+              </div>
+              <div class="se-ctrl-group">
+                <span class="se-ctrl-meta">${isTh ? `ฉาก ${safeIdx + 1} / ${scenes.length}` : `Scene ${safeIdx + 1} / ${scenes.length}`}</span>
+                <button type="button" id="seVoiceBtn" class="se-ctrl-btn">
+                  ${state.videoVoice ? (isTh ? '🔊 เสียงบรรยาย: เปิด' : '🔊 Voice: ON') : (isTh ? '🔇 เสียงบรรยาย: ปิด' : '🔇 Voice: OFF')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`
+      : '';
   } else if (activeTab === 'game') {
     const g = mod.game[state.lang];
     const picked = state.chapterGameAns[item.id];
@@ -2324,10 +3293,75 @@ function renderChaptersHub() {
 
   hubEl.querySelectorAll('.step-tab, .js-chip-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
+      stopVideoPlayback();
+      state.videoScene = 0;
       state.chapterTabs[tab.getAttribute('data-ch-id')] = tab.getAttribute('data-ch-tab');
       renderChaptersHub();
     });
   });
+
+  // Built-in Animated Video Player Controls
+  const playBtn = document.getElementById('sePlayBtn');
+  if (playBtn) {
+    const scenes = (CHAPTER_VIDEOS[item.id] && CHAPTER_VIDEOS[item.id][state.lang]) || [];
+    const advanceScene = () => {
+      if (!state.videoPlaying) return;
+      if (state.videoScene + 1 < scenes.length) {
+        state.videoScene += 1;
+        renderChaptersHub();
+        speakScene(scenes[state.videoScene].narration, advanceScene);
+      } else {
+        stopVideoPlayback();
+        renderChaptersHub();
+      }
+    };
+
+    playBtn.addEventListener('click', () => {
+      if (state.videoPlaying) {
+        stopVideoPlayback();
+        renderChaptersHub();
+      } else {
+        if (state.videoScene >= scenes.length - 1) state.videoScene = 0;
+        state.videoPlaying = true;
+        renderChaptersHub();
+        speakScene(scenes[state.videoScene].narration, advanceScene);
+      }
+    });
+
+    const prevBtn = document.getElementById('sePrevBtn');
+    const nextBtn = document.getElementById('seNextBtn');
+    const voiceBtn = document.getElementById('seVoiceBtn');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        stopVideoPlayback();
+        if (state.videoScene > 0) state.videoScene -= 1;
+        renderChaptersHub();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        stopVideoPlayback();
+        if (state.videoScene + 1 < scenes.length) state.videoScene += 1;
+        renderChaptersHub();
+      });
+    }
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', () => {
+        state.videoVoice = !state.videoVoice;
+        if (!state.videoVoice && window.speechSynthesis) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        renderChaptersHub();
+      });
+    }
+    hubEl.querySelectorAll('.se-seg').forEach((seg) => {
+      seg.addEventListener('click', () => {
+        stopVideoPlayback();
+        state.videoScene = Number(seg.getAttribute('data-seg-idx'));
+        renderChaptersHub();
+      });
+    });
+  }
 
   hubEl.querySelectorAll('.js-ch-game-opt').forEach((btn) => {
     btn.addEventListener('click', () => {
