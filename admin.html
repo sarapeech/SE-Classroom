@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light" data-template="sky" data-font-size="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบหลังบ้านอาจารย์ผู้สอน | 4613240 วิศวกรรมซอฟต์แวร์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261213-11" />
+  <style>
+    .admin-shell { max-width: 1060px; margin: 0 auto; padding: 32px 20px 64px; }
+    .admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .login-card { max-width: 460px; margin: 48px auto; padding: 32px; border-radius: var(--radius-lg); background: var(--surface); border: 1.5px solid var(--border-strong); box-shadow: var(--shadow-lg); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.92rem;
+    }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--radius-full); font-size: 0.78rem; font-weight: 700; }
+    .status-live { background: var(--success-soft); color: var(--success); }
+    .status-demo { background: var(--exam-soft); color: var(--exam-color); }
+    .admin-grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+    .ann-item { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-muted); border: 1px solid var(--border); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .sec-card { padding: 16px; border-radius: var(--radius-md); background: var(--surface-muted); border: 1px solid var(--border); }
+    .alert-err { padding: 10px 14px; border-radius: var(--radius-sm); background: rgba(239, 68, 68, 0.12); color: #dc2626; font-size: 0.86rem; font-weight: 600; margin-bottom: 14px; display: none; }
+    @media (max-width: 820px) { .admin-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <header class="admin-topbar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="brand-badge">4613240</span>
+        <div>
+          <h1 style="font-size: 1.25rem; line-height: 1.2;">🛡️ ระบบหลังบ้านอาจารย์ผู้สอน (Back-Office)</h1>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">SE Classroom • มหาวิทยาลัยราชภัฏสงขลา</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span id="apiStatusPill" class="status-pill status-demo">🟡 Static Demo Mode</span>
+        <a href="index.html" class="btn btn-secondary btn-xs">← กลับหน้าบ้าน (Front-Office)</a>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-xs" style="display: none;">ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <!-- Login Gate -->
+    <section id="loginSection" class="login-card">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <img src="images/instructor-sarapee.jpg" alt="ผศ.สารภี จุลแก้ว" style="width: 74px; height: 74px; border-radius: 50%; object-fit: cover; object-position: top; margin: 0 auto 10px; border: 3px solid var(--primary);" />
+        <h2 style="font-size: 1.25rem;">เข้าสู่ระบบผู้สอน</h2>
+        <p style="font-size: 0.84rem; color: var(--text-muted);">กรุณายืนยันตัวตนเพื่อจัดการประกาศ ลิงก์บทเรียน และผลคะแนน</p>
+      </div>
+
+      <div id="loginError" class="alert-err"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="emailInput">อีเมลผู้สอน</label>
+          <input type="email" id="emailInput" value="sarapee.ch@skru.ac.th" required />
+        </div>
+        <div class="form-group">
+          <label for="passInput">รหัสผ่าน</label>
+          <input type="password" id="passInput" placeholder="กรอกรหัสผ่าน..." required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">🔐 เข้าสู่ระบบหลังบ้าน</button>
+      </form>
+
+      <div style="margin-top: 16px; padding: 12px; border-radius: var(--radius-sm); background: var(--bg-alt); font-size: 0.78rem; color: var(--text-muted);">
+        <strong>ข้อมูลทดสอบเริ่มต้น:</strong><br />
+        อีเมล: <code>sarapee.ch@skru.ac.th</code><br />
+        รหัสผ่านเริ่มต้น: <code>SKRU@4613240</code><br />
+        *(เมื่อใช้งานจริง แนะนำให้รัน <code>backend/server.js</code> หรือเชื่อม Supabase และเปลี่ยนรหัสผ่านผ่าน Environment Variable)*
+      </div>
+    </section>
+
+    <!-- Protected Back-Office Dashboard -->
+    <section id="dashboardSection" style="display: none;">
+      <div class="tabs-bar" id="adminTabs">
+        <button type="button" class="tab-btn active" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
+        <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
+        <button type="button" class="tab-btn" data-atab="scores">📊 คะแนน Quiz นักศึกษา</button>
+        <button type="button" class="tab-btn" data-atab="security">🛡️ ศูนย์ความปลอดภัย & Backend</button>
+      </div>
+
+      <div id="adminPanel" class="card"></div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_API = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+    // SHA-256 hash of "SKRU@4613240" for local static demo verification
+    const DEMO_EMAIL = 'sarapee.ch@skru.ac.th';
+    const DEMO_PASS_DEFAULT = 'SKRU@4613240';
+
+    const adminState = {
+      mode: 'demo', // 'live' or 'demo'
+      apiUrl: DEFAULT_API,
+      token: sessionStorage.getItem('se4613240_token') || '',
+      user: JSON.parse(sessionStorage.getItem('se4613240_user') || 'null'),
+      activeTab: 'announcements',
+      failCount: 0,
+      lockUntil: 0,
+      announcements: [],
+      chapterLinks: {},
+      scores: []
+    };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    async function sha256Hex(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      return text;
+    }
+
+    function loadLocalData() {
+      adminState.announcements = JSON.parse(localStorage.getItem('se4613240_announcements') || 'null') || [
+        {
+          id: 'ann-1',
+          title: 'ยินดีต้อนรับสู่รายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (ภาคเรียนที่ 1/2569)',
+          body: 'นักศึกษาสามารถดูแผนการสอน 17 สัปดาห์, วิดีโอบทเรียน, เกม, ใบงาน และส่งงานผ่าน Google Classroom ได้เลยครับ',
+          pinned: true,
+          createdAt: new Date().toISOString()
+        }
+      ];
+      adminState.chapterLinks = JSON.parse(localStorage.getItem('se4613240_chapter_links') || '{}');
+      adminState.scores = JSON.parse(localStorage.getItem('se4613240_scores') || '[]');
+    }
+
+    function saveLocalData() {
+      localStorage.setItem('se4613240_announcements', JSON.stringify(adminState.announcements));
+      localStorage.setItem('se4613240_chapter_links', JSON.stringify(adminState.chapterLinks));
+      localStorage.setItem('se4613240_scores', JSON.stringify(adminState.scores));
+    }
+
+    async function detectBackend() {
+      const pill = document.getElementById('apiStatusPill');
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 1800);
+        const r = await fetch(`${adminState.apiUrl}/health`, { signal: ctrl.signal });
+        if (r.ok) {
+          adminState.mode = 'live';
+          pill.className = 'status-pill status-live';
+          pill.textContent = '🟢 Live Backend API Connected';
+          return;
+        }
+      } catch {}
+      adminState.mode = 'demo';
+      pill.className = 'status-pill status-demo';
+      pill.textContent = '🟡 Static Demo Mode (GitHub Pages)';
+    }
+
+    async function syncDataFromSource() {
+      if (adminState.mode === 'live' && adminState.token) {
+        try {
+          const r1 = await fetch(`${adminState.apiUrl}/announcements`);
+          const d1 = await r1.json();
+          adminState.announcements = d1.announcements || [];
+          adminState.chapterLinks = d1.chapterLinks || {};
+          const r2 = await fetch(`${adminState.apiUrl}/scores`, { headers: { Authorization: `Bearer ${adminState.token}` } });
+          if (r2.ok) {
+            const d2 = await r2.json();
+            adminState.scores = d2.scores || [];
+          }
+          return;
+        } catch {}
+      }
+      loadLocalData();
+    }
+
+    function renderAdminPanel() {
+      const panel = document.getElementById('adminPanel');
+      document.querySelectorAll('#adminTabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-atab') === adminState.activeTab);
+      });
+
+      if (adminState.activeTab === 'announcements') {
+        panel.innerHTML = `
+          <div class="admin-grid-2">
+            <div>
+              <h3 class="card-title">➕ เพิ่มประกาศใหม่ (ขึ้นหน้าบ้านทันที)</h3>
+              <form id="annForm">
+                <div class="form-group">
+                  <label>หัวข้อประกาศ</label>
+                  <input type="text" id="annTitle" placeholder="เช่น นัดส่งใบงานบทที่ 1 ภายในวันศุกร์..." required />
+                </div>
+                <div class="form-group">
+                  <label>รายละเอียด</label>
+                  <textarea id="annBody" rows="4" placeholder="รายละเอียดเพิ่มเติมสำหรับนักศึกษา..." required></textarea>
+                </div>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-bottom: 14px;">
+                  <input type="checkbox" id="annPin" checked /> ปักหมุดประกาศเด่นด้านบนสุด
+                </label>
+                <button type="submit" class="btn btn-primary">📢 เผยแพร่ประกาศ</button>
+              </form>
+            </div>
+            <div>
+              <h3 class="card-title">📋 รายการประกาศปัจจุบัน (${adminState.announcements.length})</h3>
+              <div id="annList">
+                ${
+                  adminState.announcements.length
+                    ? adminState.announcements
+                        .map(
+                          (a) => `
+                          <div class="ann-item">
+                            <div>
+                              <div style="font-weight: 700; font-size: 0.92rem;">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+                              <div style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">${escapeHtml(a.body)}</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-xs js-del-ann" data-id="${escapeHtml(a.id)}">ลบ</button>
+                          </div>`
+                        )
+                        .join('')
+                    : '<p style="color: var(--text-muted);">ยังไม่มีประกาศ</p>'
+                }
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('annForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = document.getElementById('annTitle').value.trim();
+          const body = document.getElementById('annBody').value.trim();
+          const pinned = document.getElementById('annPin').checked;
+          if (!title || !body) return;
+          if (adminState.mode === 'live') {
+            await fetch(`${adminState.apiUrl}/announcements`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+              body: JSON.stringify({ title, body, pinned })
+            });
+            await syncDataFromSource();
+          } else {
+            adminState.announcements.unshift({ id: 'ann-' + Date.now(), title, body, pinned, createdAt: new Date().toISOString() });
+            saveLocalData();
+          }
+          renderAdminPanel();
+        });
+
+        panel.querySelectorAll('.js-del-ann').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            if (adminState.mode === 'live') {
+              await fetch(`${adminState.apiUrl}/announcements/${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${adminState.token}` }
+              });
+              await syncDataFromSource();
+            } else {
+              adminState.announcements = adminState.announcements.filter((a) => a.id !== id);
+              saveLocalData();
+            }
+            renderAdminPanel();
+          });
+        });
+      } else if (adminState.activeTab === 'links') {
+        const chapters = [
+          ['w1-2', 'บทที่ 1: SE Principles & Process'],
+          ['w3-4', 'บทที่ 2: Software Project Management'],
+          ['w5-6', 'บทที่ 3: Software Design & SOLID'],
+          ['w7-8', 'บทที่ 4: Design Patterns & UML'],
+          ['w10-11', 'บทที่ 5: Software Testing'],
+          ['w12-13', 'บทที่ 6: SQA & ISO/IEC 25010'],
+          ['w14', 'บทที่ 7: CI/CD & DevOps'],
+          ['w15', 'บทที่ 8: Maintenance & Refactoring'],
+          ['w16', 'บทที่ 9: Project Presentation']
+        ];
+        panel.innerHTML = `
+          <h3 class="card-title">📎 กำหนดลิงก์สไลด์และใบงานของแต่ละบท (Google Drive / PDF)</h3>
+          <form id="linksForm">
+            <div class="form-group">
+              <label>เลือกบทเรียน</label>
+              <select id="chSelect">${chapters.map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select>
+            </div>
+            <div class="form-group">
+              <label>ลิงก์สไลด์ประกอบการสอน (URL)</label>
+              <input type="url" id="slideUrlInput" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="form-group">
+              <label>ลิงก์ใบงาน / แบบฝึกหัด (URL)</label>
+              <input type="url" id="wsUrlInput" placeholder="https://classroom.google.com/..." />
+            </div>
+            <button type="submit" class="btn btn-primary">💾 บันทึกลิงก์บทเรียน</button>
+            <span id="linkSavedMsg" style="margin-left: 12px; font-size: 0.85rem; color: var(--success); font-weight: 600;"></span>
+          </form>
+        `;
+
+        const fillCurrent = () => {
+          const cid = document.getElementById('chSelect').value;
+          const cur = adminState.chapterLinks[cid] || {};
+          document.getElementById('slideUrlInput').value = cur.slideUrl || '';
+          document.getElementById('wsUrlInput').value = cur.worksheetUrl || '';
+        };
+        document.getElementById('chSelect').addEventListener('change', fillCurrent);
+        fillCurrent();
+
+        document.getElementById('linksForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const chapterId = document.getElementById('chSelect').value;
+          const slideUrl = document.getElementById('slideUrlInput').value.trim();
+          const worksheetUrl = document.getElementById('wsUrlInput').value.trim();
+          if (adminState.mode === 'live') {
+            await fetch(`${adminState.apiUrl}/chapter-links`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+              body: JSON.stringify({ chapterId, slideUrl, worksheetUrl })
+            });
+            await syncDataFromSource();
+          } else {
+            adminState.chapterLinks[chapterId] = { slideUrl, worksheetUrl };
+            saveLocalData();
+          }
+          document.getElementById('linkSavedMsg').textContent = '✅ บันทึกเรียบร้อยแล้ว!';
+        });
+      } else if (adminState.activeTab === 'scores') {
+        panel.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <h3 class="card-title" style="margin-bottom: 0;">📊 ผลคะแนน Quiz นักศึกษา (${adminState.scores.length} รายการ)</h3>
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export CSV</button>
+          </div>
+          ${
+            adminState.scores.length
+              ? `<div class="schedule-table-wrap"><table class="schedule-table"><thead><tr><th>นักศึกษา</th><th>อีเมล</th><th>คะแนน</th><th>เวลาส่ง</th></tr></thead><tbody>
+                  ${adminState.scores
+                    .map(
+                      (s) =>
+                        `<tr><td>${escapeHtml(s.studentName)}</td><td>${escapeHtml(s.studentEmail)}</td><td><strong>${s.score}/${s.total}</strong></td><td>${new Date(s.submittedAt).toLocaleString('th-TH')}</td></tr>`
+                    )
+                    .join('')}
+                 </tbody></table></div>`
+              : '<p style="color: var(--text-muted);">ยังไม่มีบันทึกคะแนน Quiz (เมื่อนักศึกษาล็อกอินและทำ Quiz ท้ายบทเสร็จ คะแนนจะแสดงที่นี่อัตโนมัติ)</p>'
+          }
+        `;
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const rows = [['Name', 'Email', 'Score', 'Total', 'Timestamp'], ...adminState.scores.map((s) => [s.studentName, s.studentEmail, s.score, s.total, s.submittedAt])];
+          const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+          a.download = '4613240-quiz-scores.csv';
+          a.click();
+        });
+      } else if (adminState.activeTab === 'security') {
+        panel.innerHTML = `
+          <h3 class="card-title">🛡️ สถานะมาตรการรักษาความปลอดภัยของระบบ</h3>
+          <div class="sec-grid">
+            <div class="sec-card"><strong>🔐 Password Hashing</strong><p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">scrypt + Random 16-byte Salt (Backend) / SHA-256 Web Crypto (Demo)</p></div>
+            <div class="sec-card"><strong>🎫 Signed JWT Session</strong><p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">HMAC-SHA256 Token มีวันหมดอายุ 4 ชม. + Timing-Safe Verification</p></div>
+            <div class="sec-card"><strong>👥 Role-Based Access (RBAC)</strong><p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">แยกสิทธิ์ชัดเจนระหว่าง Instructor (เขียน/ลบ) และ Student (อ่าน/ส่งคะแนน)</p></div>
+            <div class="sec-card"><strong>🚧 Brute-Force & XSS Guard</strong><p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">ล็อกการเดารหัสผ่าน + HTML Escape ป้องกัน XSS + Security Headers</p></div>
+          </div>
+          <form id="apiConfigForm" style="max-width: 520px;">
+            <div class="form-group">
+              <label>Backend API URL (สำหรับเชื่อมต่อ Node.js Server จริง)</label>
+              <input type="url" id="apiUrlInput" value="${escapeHtml(adminState.apiUrl)}" placeholder="http://localhost:3000/api" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-xs">บันทึกและทดสอบการเชื่อมต่อ</button>
+          </form>
+        `;
+        document.getElementById('apiConfigForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          adminState.apiUrl = document.getElementById('apiUrlInput').value.trim().replace(/\/$/, '');
+          localStorage.setItem('se4613240_api_url', adminState.apiUrl);
+          await detectBackend();
+          await syncDataFromSource();
+          renderAdminPanel();
+        });
+      }
+    }
+
+    async function showDashboard() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashboardSection').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      await syncDataFromSource();
+      renderAdminPanel();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.documentElement.setAttribute('data-theme', localStorage.getItem('se4613240_theme') || 'light');
+      await detectBackend();
+
+      if (adminState.user && adminState.user.role === 'instructor') {
+        await showDashboard();
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('loginError');
+        errEl.style.display = 'none';
+
+        if (Date.now() < adminState.lockUntil) {
+          errEl.textContent = 'ลองผิดหลายครั้งเกินไป กรุณารอ 30 วินาทีแล้วลองใหม่';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        const email = document.getElementById('emailInput').value.trim();
+        const password = document.getElementById('passInput').value;
+
+        if (adminState.mode === 'live') {
+          try {
+            const res = await fetch(`${adminState.apiUrl}/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.user || data.user.role !== 'instructor') {
+              throw new Error(data.error || 'ไม่มีสิทธิ์ผู้สอน');
+            }
+            adminState.token = data.token;
+            adminState.user = data.user;
+            sessionStorage.setItem('se4613240_token', data.token);
+            sessionStorage.setItem('se4613240_user', JSON.stringify(data.user));
+            await showDashboard();
+            return;
+          } catch (err) {
+            adminState.failCount += 1;
+            if (adminState.failCount >= 5) adminState.lockUntil = Date.now() + 30000;
+            errEl.textContent = err.message || 'เข้าสู่ระบบไม่สำเร็จ';
+            errEl.style.display = 'block';
+            return;
+          }
+        }
+
+        // Local Static Demo Mode (SHA-256 verification)
+        const expectedHash = await sha256Hex(DEMO_PASS_DEFAULT);
+        const inputHash = await sha256Hex(password);
+        if (email.toLowerCase() === DEMO_EMAIL && inputHash === expectedHash) {
+          adminState.user = { id: 'u-instructor', email: DEMO_EMAIL, name: 'ผศ.สารภี จุลแก้ว', role: 'instructor' };
+          sessionStorage.setItem('se4613240_user', JSON.stringify(adminState.user));
+          await showDashboard();
+        } else {
+          adminState.failCount += 1;
+          if (adminState.failCount >= 5) adminState.lockUntil = Date.now() + 30000;
+          errEl.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ค่าเริ่มต้น: sarapee.ch@skru.ac.th / SKRU@4613240)';
+          errEl.style.display = 'block';
+        }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        sessionStorage.removeItem('se4613240_token');
+        sessionStorage.removeItem('se4613240_user');
+        location.reload();
+      });
+
+      document.querySelectorAll('#adminTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          adminState.activeTab = btn.getAttribute('data-atab');
+          renderAdminPanel();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

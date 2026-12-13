@@ -15,6 +15,7 @@ const CONTENT = {
     navAssessment: 'การประเมินผล',
     navResources: 'เครื่องมือและเอกสาร',
     navContact: 'ติดต่อผู้สอน',
+    navAdmin: '🔐 หลังบ้านอาจารย์',
     templateBtn: 'ธีม',
     templateMenuTitle: 'เลือก Template เว็บไซต์',
     tplGamified: '🎮 Modern Gamified Classroom',
@@ -674,6 +675,7 @@ const CONTENT = {
     navAssessment: 'Assessment',
     navResources: 'Resources',
     navContact: 'Contact',
+    navAdmin: '🔐 Instructor Portal',
     templateBtn: 'Theme',
     templateMenuTitle: 'Select Website Template',
     tplGamified: '🎮 Modern Gamified Classroom',
@@ -3846,9 +3848,64 @@ function renderInteractiveLab() {
   }
 }
 
+function escapeHtmlSafe(str) {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+async function renderAnnouncementsBanner() {
+  const bar = document.getElementById('announcementsBar');
+  if (!bar) return;
+  const isTh = state.lang === 'th';
+  let list = [];
+  const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 1200);
+    const res = await fetch(`${apiUrl}/announcements`, { signal: ctrl.signal });
+    if (res.ok) {
+      const data = await res.json();
+      list = data.announcements || [];
+    }
+  } catch {}
+
+  if (!list.length) {
+    list = JSON.parse(localStorage.getItem('se4613240_announcements') || 'null') || [
+      {
+        id: 'ann-default',
+        title: isTh
+          ? 'ยินดีต้อนรับสู่รายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (ภาคเรียนที่ 1/2569)'
+          : 'Welcome to 4613240 Software Engineering (Semester 1/2026)',
+        body: isTh
+          ? 'ติดตามแผนการสอน 17 สัปดาห์, วิดีโอบทเรียน, เกม, ใบงาน และประกาศจากอาจารย์ได้ที่นี่'
+          : 'Explore the 17-week schedule, animated lessons, mini-games, worksheets, and announcements here.',
+        pinned: true
+      }
+    ];
+  }
+
+  const topAnn = list.find((a) => a.pinned) || list[0];
+  if (!topAnn) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.innerHTML = `
+    <div class="card" style="padding: 14px 20px; border-left: 4px solid var(--primary); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+      <div>
+        <div style="font-size: 0.76rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">📢 ${isTh ? 'ประกาศจากอาจารย์ผู้สอน' : 'Instructor Announcement'}</div>
+        <div style="font-weight: 700; color: var(--text); margin-top: 2px;">${escapeHtmlSafe(topAnn.title)}</div>
+        <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 2px;">${escapeHtmlSafe(topAnn.body)}</div>
+      </div>
+      <a href="admin.html" class="btn btn-secondary btn-xs">${isTh ? '🔐 จัดการประกาศ' : '🔐 Manage'}</a>
+    </div>
+  `;
+}
+
 function renderAll() {
   renderStaticTexts();
   renderQuestHud();
+  renderAnnouncementsBanner();
   renderDomains();
   renderSyllabus();
   renderChaptersHub();

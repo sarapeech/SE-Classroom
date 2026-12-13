@@ -1,5 +1,7 @@
-# Keep internal TQF3 source documents local
+# Keep internal TQF3 source documents & backend data local
 *.docx
 *.pdf
+backend/data/
+.env
 .DS_Store
 Thumbs.db
