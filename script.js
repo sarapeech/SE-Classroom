@@ -168,6 +168,22 @@ const CONTENT = {
     pokerReveal: '👁️ เปิดการ์ด',
     pokerHide: '🙈 ซ่อนการ์ด',
     pokerReset: 'รีเซ็ต',
+    chatFabLabel: 'ถามผู้ช่วยรายวิชา',
+    chatTitle: 'ผู้ช่วยรายวิชา 4613240',
+    chatStatus: 'Offline • ตอบเฉพาะข้อมูลในเว็บไซต์นี้',
+    chatSend: 'ส่ง',
+    chatPlaceholder: 'ถามเกี่ยวกับรายวิชา เช่น คะแนน, บทที่ 1, อีเมล...',
+    chatWelcome:
+      'สวัสดีครับ! ผมคือผู้ช่วยรายวิชา 4613240 วิศวกรรมซอฟต์แวร์ (ทำงานแบบ Offline)\nผมตอบคำถามเฉพาะข้อมูลในเว็บไซต์นี้เท่านั้น เช่น แผนการสอน บทที่ 1–9, สัดส่วนคะแนน, เกณฑ์เกรด, เครื่องมือ, เอกสารอ้างอิง หรือช่องทางติดต่ออาจารย์ครับ',
+    chatQuickQuestions: [
+      'อาจารย์ผู้สอนและอีเมล?',
+      'สัดส่วนคะแนนและเกรด?',
+      'สอบกลางภาค/ปลายภาคสัปดาห์ไหน?',
+      'บทที่ 1 เรียนอะไรบ้าง?',
+      'ใช้เครื่องมืออะไรบ้าง?'
+    ],
+    chatOutOfScope:
+      'ขออภัยครับ ผมตอบได้เฉพาะข้อมูลที่อยู่ในเว็บไซต์รายวิชา 4613240 วิศวกรรมซอฟต์แวร์ เท่านั้นครับ\nลองถามเกี่ยวกับ: ข้อมูลรายวิชา, อาจารย์ผู้สอน, แผนการสอนบทที่ 1–9, สอบกลางภาค/ปลายภาค, สัดส่วนคะแนน/เกรด, เครื่องมือ หรือหนังสืออ้างอิงนะครับ',
 
     quiz: [
       {
@@ -773,6 +789,22 @@ const CONTENT = {
     pokerReveal: '👁️ Reveal Card',
     pokerHide: '🙈 Hide Card',
     pokerReset: 'Reset',
+    chatFabLabel: 'Course Assistant',
+    chatTitle: '4613240 SE Assistant',
+    chatStatus: 'Offline • Course Website Info Only',
+    chatSend: 'Send',
+    chatPlaceholder: 'Ask about grades, Chapter 1, instructor...',
+    chatWelcome:
+      'Hello! I am the Offline Assistant for 4613240 Software Engineering.\nI answer questions strictly based on this course website: syllabus (Ch. 1–9), exam weeks, grading weights, tools, references, and instructor contact.',
+    chatQuickQuestions: [
+      'Instructor & email?',
+      'Grading & score weights?',
+      'When are Midterm & Final?',
+      'What is in Chapter 1?',
+      'What tools are used?'
+    ],
+    chatOutOfScope:
+      'Sorry, I can only answer questions about the 4613240 Software Engineering course information on this website.\nTry asking about: course info, instructor, Chapters 1–9, exams, grading criteria, tools, or textbooks.',
 
     quiz: [
       {
@@ -1312,6 +1344,8 @@ function renderStaticTexts() {
   // Update search placeholder
   const searchInput = document.getElementById('syllabusSearch');
   if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+  const chatInput = document.getElementById('chatInput');
+  if (chatInput) chatInput.placeholder = t.chatPlaceholder;
 
   // Overview lists
   document.getElementById('courseDescText').textContent = t.courseDesc;
@@ -1849,9 +1883,195 @@ function renderAll() {
   renderInteractiveLab();
   renderAssessment();
   renderResources();
+  renderChatQuickChips();
   applyTheme(state.theme);
   applyTemplate(state.template);
   applyFontSize(state.fontSize);
+}
+
+/* ==========================================================================
+   Offline Course-Only Chatbot Engine
+   Strictly answers using ONLY data from CONTENT (this website)
+   ========================================================================== */
+const CHAPTER_ID_MAP = {
+  1: 'w1-2',
+  2: 'w3-4',
+  3: 'w5-6',
+  4: 'w7-8',
+  5: 'w10-11',
+  6: 'w12-13',
+  7: 'w14',
+  8: 'w15',
+  9: 'w16'
+};
+
+function formatChapterReply(item, lang) {
+  const isTh = lang === 'th';
+  const lines = [
+    `📘 ${item.title} (${item.week}${item.hours ? ` • ${item.hours} ${isTh ? 'ชม.' : 'hrs'}` : ''})`,
+    isTh ? '• หัวข้อเนื้อหา:' : '• Key Topics:',
+    ...item.topics.map((tp) => `  - ${tp}`),
+    `${isTh ? '• ปฏิบัติ (Lab):' : '• Lab:'} ${item.lab}`
+  ];
+  if (item.aiActivity) {
+    lines.push(`${isTh ? '• กิจกรรม AI:' : '• AI Activity:'} ${item.aiActivity}`);
+  }
+  lines.push(`${isTh ? '• สื่อ/เครื่องมือ:' : '• Tools/Media:'} ${item.media.join(', ')}`);
+  return lines.join('\n');
+}
+
+function getOfflineBotReply(rawText) {
+  const lang = state.lang;
+  const t = CONTENT[lang];
+  const isTh = lang === 'th';
+  const q = rawText.trim().toLowerCase();
+  if (!q) return t.chatOutOfScope;
+
+  const hasAny = (keywords) => keywords.some((k) => q.includes(k));
+
+  // Greetings / Thanks
+  if (/^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|hello|hi|hey)\b/.test(q)) {
+    return t.chatWelcome;
+  }
+  if (hasAny(['ขอบคุณ', 'thank', 'thanks'])) {
+    return isTh
+      ? 'ยินดีครับ! หากมีคำถามเพิ่มเติมเกี่ยวกับรายวิชา 4613240 วิศวกรรมซอฟต์แวร์ ถามได้ตลอดเลยครับ 😊'
+      : 'You are welcome! Feel free to ask anything else about 4613240 Software Engineering 😊';
+  }
+
+  // 1. Specific Chapter lookup (บทที่ 1-9 / chapter 1-9 / ch 1-9)
+  const chMatch = q.match(/(?:บทที่|บท|chapter|ch\.?)\s*([1-9])/i);
+  if (chMatch) {
+    const chNum = Number(chMatch[1]);
+    const item = t.syllabus.find((s) => s.id === CHAPTER_ID_MAP[chNum]);
+    if (item) return formatChapterReply(item, lang);
+  }
+
+  // 2. Specific Week lookup (สัปดาห์ 1-17 / week 1-17)
+  const wkMatch = q.match(/(?:สัปดาห์ที่|สัปดาห์|week|wk\.?)\s*(\d{1,2})/i);
+  if (wkMatch) {
+    const wk = Number(wkMatch[1]);
+    const weekMap = {
+      1: 'w1-2', 2: 'w1-2', 3: 'w3-4', 4: 'w3-4', 5: 'w5-6', 6: 'w5-6',
+      7: 'w7-8', 8: 'w7-8', 9: 'w9', 10: 'w10-11', 11: 'w10-11',
+      12: 'w12-13', 13: 'w12-13', 14: 'w14', 15: 'w15', 16: 'w16', 17: 'w17'
+    };
+    const item = t.syllabus.find((s) => s.id === weekMap[wk]);
+    if (item) return formatChapterReply(item, lang);
+  }
+
+  // 3. Instructor / Contact / Email / Consultation / Location
+  if (hasAny(['อาจารย์', 'ผู้สอน', 'สารภี', 'อีเมล', 'email', 'mail', 'ติดต่อ', 'ปรึกษา', 'office hour', 'อาคาร', 'สถานที่', 'ห้องเรียน', 'instructor', 'contact', 'sarapee'])) {
+    return isTh
+      ? `👩‍🏫 อาจารย์ผู้รับผิดชอบและผู้สอน: ${t.instructorName}\n🏛️ สถานที่เรียน: ${t.roomValue}\n📧 อีเมล: sarapee.ch@skru.ac.th\n🕒 เวลาให้คำปรึกษา: ${t.officeHoursValue}\n📚 ช่องทางส่งงาน: Google Classroom`
+      : `👩‍🏫 Instructor: ${t.instructorName}\n🏛️ Classroom: ${t.roomValue}\n📧 Email: sarapee.ch@skru.ac.th\n🕒 Consultation: ${t.officeHoursValue}\n📚 Submissions: Google Classroom`;
+  }
+
+  // 4. Exams (Midterm / Final)
+  if (hasAny(['สอบกลางภาค', 'สอบปลายภาค', 'midterm', 'final', 'สอบสัปดาห์', 'exam'])) {
+    return isTh
+      ? '📝 ตารางสอบรายวิชา 4613240:\n• สอบกลางภาค: สัปดาห์ที่ 9 (เนื้อหาบทที่ 1–4, สัดส่วน 20%)\n• สอบปลายภาค: สัปดาห์ที่ 17 (ภาพรวมตลอดภาคการศึกษา, สัดส่วน 20%)\n• สอบย่อย: ตลอดภาคการศึกษา (สัดส่วน 10%)'
+      : '📝 Exam Schedule for 4613240:\n• Midterm Exam: Week 9 (Chapters 1–4, 20% weight)\n• Final Exam: Week 17 (Comprehensive, 20% weight)\n• Quizzes: Throughout the semester (10% weight)';
+  }
+
+  // 5. Assessment / Weights / Grades
+  if (hasAny(['คะแนน', 'เกรด', 'grade', 'ประเมิน', 'วัดผล', 'น้ำหนัก', 'เปอร์เซ็นต์', 'สัดส่วน', 'ตัดเกรด', 'weight', 'score', 'gpa'])) {
+    const wLines = t.weights.map((w) => `• ${w.name}: ${w.max}% (${w.when})`);
+    const gSummary = isTh
+      ? 'เกณฑ์เกรด: A (80–100), B+ (75–79), B (70–74), C+ (65–69), C (60–64), D+ (55–59), D (50–54), E (0–49)'
+      : 'Grading Scale: A (80–100), B+ (75–79), B (70–74), C+ (65–69), C (60–64), D+ (55–59), D (50–54), E (0–49)';
+    return `${isTh ? '📊 สัดส่วนการวัดผล (รวม 100%):' : '📊 Assessment Weights (100%):'}\n${wLines.join('\n')}\n\n${gSummary}`;
+  }
+
+  // 6. Course Info / Credits / Hours / Pre-req / Description
+  if (hasAny(['รหัส', 'หน่วยกิต', 'credit', 'ภาคเรียน', 'ชั้นปี', 'บังคับก่อน', 'prereq', 'co-req', 'คำอธิบาย', 'จุดมุ่งหมาย', 'ชั่วโมง', 'บรรยาย', 'ศึกษาด้วยตนเอง', 'overview', 'course info', '4613240'])) {
+    return isTh
+      ? `📚 ข้อมูลรายวิชา:\n• รหัสและชื่อวิชา: 4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering)\n• หน่วยกิต: 3 หน่วยกิต (2-2-5) — บรรยาย 30 ชม., ปฏิบัติ 30 ชม., ศึกษาด้วยตนเอง 75 ชม.\n• ภาคการศึกษา / ชั้นปี: 1/2569 • ชั้นปีที่ 3 (วท.บ. วิทยาการคอมพิวเตอร์ มรภ.สงขลา)\n• วิชาบังคับก่อน: ไม่มี\n• คำอธิบายย่อ: ${t.courseDesc}`
+      : `📚 Course Information:\n• Course: 4613240 Software Engineering (B.Sc. Computer Science, SKRU)\n• Credits: 3 (2-2-5) — Lecture 30 hrs, Lab 30 hrs, Self-study 75 hrs\n• Term / Year: Semester 1/2026 (2569) • 3rd Year\n• Pre-requisite: None\n• Description: ${t.courseDesc}`;
+  }
+
+  // 7. 5 Learning Outcome Domains
+  if (hasAny(['ผลการเรียนรู้', '5 ด้าน', 'คุณธรรม', 'จริยธรรม', 'ทักษะทางปัญญา', 'ความสัมพันธ์', 'outcome', 'domain', 'tqf', 'มคอ'])) {
+    const dLines = t.domains.map((d) => `• ${d.title} (${d.codes.join(', ')})`);
+    return `${isTh ? '🎯 ผลการเรียนรู้ 5 ด้านตาม มคอ.3:' : '🎯 5 TQF3 Learning Outcome Domains:'}\n${dLines.join('\n')}`;
+  }
+
+  // 8. Tools & Software
+  if (hasAny(['เครื่องมือ', 'ซอฟต์แวร์ที่ใช้', 'tool', 'software used', 'โปรแกรมอะไร'])) {
+    const toolLines = t.tools.map((tl) => `• ${tl.name} (${tl.cat}) — ${tl.desc}`);
+    return `${isTh ? '🛠️ เครื่องมือที่ใช้ในรายวิชานี้:' : '🛠️ Tools Used in This Course:'}\n${toolLines.join('\n')}`;
+  }
+
+  // 9. Textbooks & References
+  if (hasAny(['หนังสือ', 'ตำรา', 'เอกสาร', 'อ้างอิง', 'reference', 'textbook', 'book', 'pressman', 'sommerville', 'fowler', 'martin', 'gamma'])) {
+    return isTh
+      ? '📖 เอกสารและตำราอ้างอิงหลัก:\n• สไลด์และเอกสารประกอบการสอน 4613240 โดย ผศ.สารภี จุลแก้ว (2569)\n• ภาษาไทย: น้ำฝน อัศวเมฆิน (2558), กิตติ และพนิดา (2551), กิตติพงษ์ กลมกล่อม (2552)\n• ภาษาอังกฤษ: Pressman & Maxim (2019), Sommerville (2015), Fowler (2018), Martin (2017), Gamma et al. (1994)\n• ออนไลน์: Atlassian Agile Coach, GitHub Actions Docs, SonarQube Docs'
+      : '📖 Primary Materials & References:\n• Lecture Slides & Handouts (4613240) by Asst. Prof. Sarapee Chulkaew (2026)\n• Textbooks: Pressman & Maxim (2019), Sommerville (2015), Fowler (2018), Martin (2017), Gamma et al. (1994)\n• Thai Texts: Assawamekin (2015), Pakdeewattanakul & Panichkul (2008), Klomklom (2009)\n• Online Docs: Atlassian Agile Coach, GitHub Actions Docs, SonarQube Docs';
+  }
+
+  // 10. Interactive Lab / Videos / Syllabus overview
+  if (hasAny(['แผนการสอน', 'syllabus', 'กี่บท', 'เรียนอะไรบ้าง', 'หัวข้อทั้งหมด'])) {
+    const list = t.syllabus.map((s) => `• ${s.week}: ${s.title}`).join('\n');
+    return `${isTh ? '🗓️ ภาพรวมแผนการสอน 17 สัปดาห์:' : '🗓️ 17-Week Syllabus Overview:'}\n${list}`;
+  }
+
+  if (hasAny(['quiz', 'แบบทดสอบ', 'flashcard', 'แฟลชการ์ด', 'planning poker', 'interactive', 'วิดีโอ', 'video'])) {
+    return isTh
+      ? '🎮 บนเว็บไซต์นี้มีเครื่องมือโต้ตอบสำหรับนักศึกษา:\n• Interactive Lab: Quiz ท้ายบท (8 ข้อ), Flashcards 3D ทบทวน (10 ใบ), และการ์ด Planning Poker (บทที่ 2)\n• เครื่องคำนวณเกรดคาดการณ์ (Grade Simulator) ในส่วนการประเมินผล\n• วิดีโอกรณีศึกษาการใช้งานเครื่องมือในบทที่ 1 และบทที่ 2'
+      : '🎮 Interactive features available on this website:\n• Interactive Lab: 8-question Chapter Quiz, 10 3D Study Flashcards, and Agile Planning Poker (Ch. 2)\n• Interactive Grade Simulator in the Assessment section\n• Embedded case-study & tool tutorial videos in Chapters 1 and 2';
+  }
+
+  // 11. Dynamic search across syllabus chapters (e.g. SOLID, Postman, Jira, CI/CD, ISO, Refactoring, Ariane, AI)
+  const matches = t.syllabus.filter((item) => {
+    const blob = [item.title, ...item.topics, item.lab, item.aiActivity, ...item.media].join(' ').toLowerCase();
+    return blob.includes(q) || q.split(/\s+/).some((tok) => tok.length >= 3 && blob.includes(tok));
+  });
+
+  if (matches.length === 1) {
+    return formatChapterReply(matches[0], lang);
+  }
+  if (matches.length > 1) {
+    const summary = matches.slice(0, 4).map((m) => `• ${m.week}: ${m.title}`).join('\n');
+    return `${isTh ? '🔎 พบหัวข้อที่เกี่ยวข้องในแผนการสอน:' : '🔎 Related topics found in the syllabus:'}\n${summary}\n${isTh ? '(พิมพ์ชื่อบท เช่น "บทที่ 3" เพื่อดูรายละเอียดครบถ้วน)' : '(Type e.g. "Chapter 3" for full details)'}`;
+  }
+
+  // 12. Strict Out-of-Scope Guardrail
+  return t.chatOutOfScope;
+}
+
+function appendChatMessage(role, text) {
+  const container = document.getElementById('chatMessages');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.textContent = text;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function renderChatQuickChips() {
+  const t = CONTENT[state.lang];
+  const bar = document.getElementById('chatQuickBar');
+  if (!bar) return;
+  bar.innerHTML = t.chatQuickQuestions
+    .map((q) => `<button type="button" class="chat-chip">${q}</button>`)
+    .join('');
+
+  bar.querySelectorAll('.chat-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      handleUserChat(chip.textContent);
+    });
+  });
+}
+
+function handleUserChat(text) {
+  const clean = text.trim();
+  if (!clean) return;
+  appendChatMessage('user', clean);
+  const reply = getOfflineBotReply(clean);
+  setTimeout(() => {
+    appendChatMessage('bot', reply);
+  }, 180);
 }
 
 /* ==========================================================================
@@ -1961,6 +2181,37 @@ document.addEventListener('DOMContentLoaded', () => {
       state.activeLabTab = btn.getAttribute('data-lab-tab');
       renderInteractiveLab();
     });
+  });
+
+  // Offline Chatbot Controls
+  const chatFab = document.getElementById('chatFab');
+  const chatWindow = document.getElementById('chatWindow');
+  const chatClose = document.getElementById('chatClose');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  let chatInitialized = false;
+
+  const toggleChat = (forceState) => {
+    const isOpen = typeof forceState === 'boolean' ? forceState : !chatWindow.classList.contains('open');
+    chatWindow.classList.toggle('open', isOpen);
+    chatWindow.setAttribute('aria-hidden', String(!isOpen));
+    chatFab.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      if (!chatInitialized) {
+        appendChatMessage('bot', CONTENT[state.lang].chatWelcome);
+        chatInitialized = true;
+      }
+      setTimeout(() => chatInput.focus(), 100);
+    }
+  };
+
+  chatFab.addEventListener('click', () => toggleChat());
+  chatClose.addEventListener('click', () => toggleChat(false));
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = chatInput.value;
+    chatInput.value = '';
+    handleUserChat(val);
   });
 
   // Back to Top Button & Active Nav Highlight

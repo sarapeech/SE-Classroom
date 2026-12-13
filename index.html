@@ -445,6 +445,34 @@
 
   <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" title="กลับขึ้นด้านบน">↑</button>
 
+  <!-- Offline Course Assistant Chatbot -->
+  <button type="button" id="chatFab" class="chat-fab" aria-label="Open Course Assistant Chatbot" aria-expanded="false">
+    <span aria-hidden="true">💬</span>
+    <span data-i18n="chatFabLabel">ถามผู้ช่วยรายวิชา</span>
+  </button>
+
+  <section id="chatWindow" class="chat-window" aria-label="Offline Course Assistant" aria-hidden="true">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar" aria-hidden="true">🤖</div>
+        <div>
+          <div class="chat-title" data-i18n="chatTitle">ผู้ช่วยรายวิชา 4613240</div>
+          <div class="chat-status" data-i18n="chatStatus">Offline • ตอบเฉพาะข้อมูลในเว็บไซต์นี้</div>
+        </div>
+      </div>
+      <button type="button" id="chatClose" class="chat-close-btn" aria-label="Close chat">✕</button>
+    </div>
+
+    <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+    <div id="chatQuickBar" class="chat-quick-bar" aria-label="Quick questions"></div>
+
+    <form id="chatForm" class="chat-input-form" autocomplete="off">
+      <input type="text" id="chatInput" placeholder="ถามเกี่ยวกับรายวิชา เช่น คะแนน, บทที่ 1, อีเมล..." aria-label="Type your question" />
+      <button type="submit" class="chat-send-btn" data-i18n="chatSend">ส่ง</button>
+    </form>
+  </section>
+
   <script src="script.js"></script>
 </body>
 </html>
