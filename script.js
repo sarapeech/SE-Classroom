@@ -43,6 +43,22 @@ const CONTENT = {
     qrDownloadBtn: '⬇️ ดาวน์โหลด QR',
     qrModalTitle: 'สแกนเพื่อเข้าสู่เว็บไซต์รายวิชา',
     qrModalSub: 'ใช้กล้องมือถือสแกนเพื่อเปิดแผนการสอน, Quiz, Flashcards และแชทบอท',
+    rpProfileTitle: 'อาจารย์ผู้สอน',
+    rpProfileSub: 'วิทยาการคอมพิวเตอร์ • มรภ.สงขลา',
+    rpProgressTitle: 'ความคืบหน้าโดยรวม',
+    rpDoneLabel: 'สำเร็จแล้ว',
+    rpLegQuests: 'บทเรียน',
+    rpLegQuiz: 'Quiz',
+    rpLegLab: 'Cards/Poker',
+    rpRemindersTitle: 'กำหนดการสำคัญ',
+    rpRem1Title: 'สอบกลางภาค (20%)',
+    rpRem1Meta: 'สัปดาห์ที่ 9 • บทที่ 1–4',
+    rpRem2Title: 'นำเสนอโครงงานกลุ่ม',
+    rpRem2Meta: 'สัปดาห์ที่ 16 • Peer + อาจารย์',
+    rpRem3Title: 'สอบปลายภาค (20%)',
+    rpRem3Meta: 'สัปดาห์ที่ 17 • ภาพรวมรายวิชา',
+    rpRem4Title: 'ให้คำปรึกษาทางวิชาการ',
+    rpRem4Meta: '2 ชม./สัปดาห์ • นัดทางอีเมล',
 
     quickInfoTitle: 'ข้อมูลรายวิชาตาม มคอ.3',
     metaCodeLabel: 'รหัสวิชา',
@@ -682,6 +698,22 @@ const CONTENT = {
     qrDownloadBtn: '⬇️ Download QR',
     qrModalTitle: 'Scan to Open Course Website',
     qrModalSub: 'Point your phone camera to access syllabus, Quiz, Flashcards & Assistant.',
+    rpProfileTitle: 'Instructor Profile',
+    rpProfileSub: 'Computer Science • SKRU',
+    rpProgressTitle: 'Overall Progress',
+    rpDoneLabel: 'Completed',
+    rpLegQuests: 'Chapters',
+    rpLegQuiz: 'Quiz',
+    rpLegLab: 'Cards/Poker',
+    rpRemindersTitle: 'Key Reminders',
+    rpRem1Title: 'Midterm Exam (20%)',
+    rpRem1Meta: 'Week 9 • Chapters 1–4',
+    rpRem2Title: 'Group Project Presentation',
+    rpRem2Meta: 'Week 16 • Peer + Instructor',
+    rpRem3Title: 'Final Exam (20%)',
+    rpRem3Meta: 'Week 17 • Comprehensive',
+    rpRem4Title: 'Academic Consultation',
+    rpRem4Meta: '2 hrs/week • By Email',
 
     quickInfoTitle: 'TQF3 Course Specification',
     metaCodeLabel: 'Course Code',
@@ -1776,6 +1808,22 @@ function renderQuestHud() {
         .join('')}
     </div>
   `;
+
+  // Sync EduCore Right Panel Donut Chart
+  const donut = document.getElementById('rpDonut');
+  const donutPct = document.getElementById('rpDonutPct');
+  const xpText = document.getElementById('rpXpText');
+  if (donut && donutPct && xpText) {
+    const chPct = Math.round(((completedCount * 80) / maxXp) * 100);
+    const qzPct = Math.round(((Math.min(g.quizBest, 8) * 25) / maxXp) * 100);
+    const lbPct = Math.round((((Math.min(g.flashFlips, 10) * 10) + (Math.min(g.pokerReveals, 5) * 20)) / maxXp) * 100);
+    const s1 = chPct;
+    const s2 = Math.min(100, s1 + qzPct);
+    const s3 = Math.min(100, s2 + lbPct);
+    donut.style.background = `conic-gradient(#0284c7 0% ${s1}%, #10b981 ${s1}% ${s2}%, #f59e0b ${s2}% ${s3}%, var(--border) ${s3}% 100%)`;
+    donutPct.textContent = `${pct}%`;
+    xpText.textContent = `${xp} XP`;
+  }
 }
 
 function applyFontSize(size) {

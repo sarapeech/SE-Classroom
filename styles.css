@@ -72,8 +72,9 @@
   --radius-full: 9999px;
 
   --nav-height: 62px;
-  --sidebar-width: 256px;
-  --container-max: 1120px;
+  --sidebar-width: 240px;
+  --right-panel-width: 290px;
+  --container-max: 1080px;
   --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -494,12 +495,11 @@ img {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  border-radius: 12px;
   color: var(--text-secondary);
   font-size: 0.9rem;
   font-weight: 600;
-  border-left: 3px solid transparent;
   transition: all var(--transition);
 }
 
@@ -509,9 +509,13 @@ img {
 }
 
 .sidebar-nav a.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-  border-left-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+
+[data-theme="dark"] .sidebar-nav a.active {
+  color: #0b1120;
 }
 
 .sidebar-icon {
@@ -551,10 +555,223 @@ img {
 
 .app-main {
   margin-left: var(--sidebar-width);
+  margin-right: var(--right-panel-width);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: margin-left 0.25s ease;
+  transition: margin 0.25s ease;
+}
+
+/* ==========================================================================
+   EduCore-Style Right Profile, Progress & Reminders Panel
+   ========================================================================== */
+.right-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--right-panel-width);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 20px 18px 92px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 1020;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.rp-section-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-profile-card {
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rp-avatar-ring {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 12px;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) 0deg 260deg, var(--border) 260deg 360deg);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.18);
+}
+
+.rp-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 3px solid var(--surface);
+}
+
+.rp-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.rp-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.rp-icon-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.rp-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all var(--transition);
+}
+
+.rp-icon-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Overall Progress Donut Chart */
+.rp-progress-box {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rp-donut {
+  width: 132px;
+  height: 132px;
+  margin: 4px auto 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) 0% 10%, var(--border) 10% 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.rp-donut-inner {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-donut-pct {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.rp-donut-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.rp-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.rp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Reminders List */
+.rp-reminders {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rp-reminder-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+}
+
+.rp-rem-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.rp-rem-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.rp-rem-meta {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 1340px) {
+  .right-panel {
+    display: none;
+  }
+  .app-main {
+    margin-right: 0;
+  }
 }
 
 .navbar {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-5" />
+  <link rel="stylesheet" href="styles.css?v=20261213-6" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -489,6 +489,81 @@
   </footer>
   </div><!-- /.app-main -->
 
+  <!-- EduCore-Style Right Panel (Instructor Profile, Overall Progress & Reminders) -->
+  <aside id="rightPanel" class="right-panel" aria-label="Course Dashboard Summary">
+    <div class="rp-profile-card">
+      <div class="rp-section-title">
+        <span data-i18n="rpProfileTitle">อาจารย์ผู้สอน</span>
+        <span style="font-size: 0.75rem; color: var(--primary);">SKRU</span>
+      </div>
+      <div class="rp-avatar-ring">
+        <img src="images/instructor-sarapee.jpg" alt="ผู้ช่วยศาสตราจารย์สารภี จุลแก้ว" />
+      </div>
+      <div class="rp-name" data-i18n="metaInstructorVal">ผศ.สารภี จุลแก้ว</div>
+      <div class="rp-sub" data-i18n="rpProfileSub">วิทยาการคอมพิวเตอร์ • มรภ.สงขลา</div>
+      <div class="rp-icon-actions">
+        <a href="mailto:sarapee.ch@skru.ac.th" class="rp-icon-btn" title="Email" aria-label="Email Instructor">📧</a>
+        <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" class="rp-icon-btn" title="Google Classroom" aria-label="Google Classroom">📚</a>
+        <button type="button" class="rp-icon-btn js-open-qr" title="QR Code" aria-label="Open QR Code">📱</button>
+      </div>
+    </div>
+
+    <div class="rp-progress-box">
+      <div class="rp-section-title">
+        <span data-i18n="rpProgressTitle">Overall Progress</span>
+        <span id="rpXpText" style="font-size: 0.76rem; color: var(--primary);">0 XP</span>
+      </div>
+      <div id="rpDonut" class="rp-donut">
+        <div class="rp-donut-inner">
+          <span id="rpDonutPct" class="rp-donut-pct">0%</span>
+          <span class="rp-donut-lbl" data-i18n="rpDoneLabel">สำเร็จแล้ว</span>
+        </div>
+      </div>
+      <div class="rp-legend">
+        <span class="rp-legend-item"><span class="rp-dot" style="background: #0284c7;"></span><span data-i18n="rpLegQuests">บทเรียน</span></span>
+        <span class="rp-legend-item"><span class="rp-dot" style="background: #10b981;"></span><span data-i18n="rpLegQuiz">Quiz</span></span>
+        <span class="rp-legend-item"><span class="rp-dot" style="background: #f59e0b;"></span><span data-i18n="rpLegLab">Lab/Cards</span></span>
+      </div>
+    </div>
+
+    <div>
+      <div class="rp-section-title">
+        <span data-i18n="rpRemindersTitle">กำหนดการสำคัญ</span>
+        <span aria-hidden="true">🔔</span>
+      </div>
+      <ul class="rp-reminders">
+        <li class="rp-reminder-item">
+          <div class="rp-rem-icon" aria-hidden="true">📝</div>
+          <div>
+            <div class="rp-rem-title" data-i18n="rpRem1Title">สอบกลางภาค (20%)</div>
+            <div class="rp-rem-meta" data-i18n="rpRem1Meta">สัปดาห์ที่ 9 • บทที่ 1–4</div>
+          </div>
+        </li>
+        <li class="rp-reminder-item">
+          <div class="rp-rem-icon" aria-hidden="true">🎤</div>
+          <div>
+            <div class="rp-rem-title" data-i18n="rpRem2Title">นำเสนอโครงงานกลุ่ม</div>
+            <div class="rp-rem-meta" data-i18n="rpRem2Meta">สัปดาห์ที่ 16 • Peer + อาจารย์</div>
+          </div>
+        </li>
+        <li class="rp-reminder-item">
+          <div class="rp-rem-icon" aria-hidden="true">🎓</div>
+          <div>
+            <div class="rp-rem-title" data-i18n="rpRem3Title">สอบปลายภาค (20%)</div>
+            <div class="rp-rem-meta" data-i18n="rpRem3Meta">สัปดาห์ที่ 17 • ภาพรวมรายวิชา</div>
+          </div>
+        </li>
+        <li class="rp-reminder-item">
+          <div class="rp-rem-icon" aria-hidden="true">🕒</div>
+          <div>
+            <div class="rp-rem-title" data-i18n="rpRem4Title">ให้คำปรึกษาทางวิชาการ</div>
+            <div class="rp-rem-meta" data-i18n="rpRem4Meta">2 ชม./สัปดาห์ • นัดทางอีเมล</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
   <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" title="กลับขึ้นด้านบน">↑</button>
 
   <!-- Offline Course Assistant Chatbot -->
@@ -534,6 +609,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-5"></script>
+  <script src="script.js?v=20261213-6"></script>
 </body>
 </html>
