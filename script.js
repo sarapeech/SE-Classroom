@@ -2095,6 +2095,37 @@ function renderSyllabus() {
   });
 }
 
+const MEDIA_LINKS = {
+  'Slides': { url: 'https://classroom.google.com/', icon: '📑' },
+  'Video Clip': { tab: 'video', icon: '🎬' },
+  'ChatGPT / Claude': { url: 'https://claude.ai/', icon: '✨' },
+  'GitHub Copilot / ChatGPT': { url: 'https://chatgpt.com/', icon: '✨' },
+  'AI Assistant': { url: 'https://claude.ai/', icon: '✨' },
+  'Google Classroom': { url: 'https://classroom.google.com/', icon: '📚' },
+  'Jira': { url: 'https://www.atlassian.com/software/jira', icon: '📋' },
+  'Trello': { url: 'https://trello.com/', icon: '📌' },
+  'draw.io': { url: 'https://app.diagrams.net/', icon: '📐' },
+  'VS Code': { url: 'https://code.visualstudio.com/', icon: '💻' },
+  'Postman': { url: 'https://www.postman.com/', icon: '🚀' },
+  'Playwright': { url: 'https://playwright.dev/', icon: '🎭' },
+  'SonarQube': { url: 'https://www.sonarsource.com/products/sonarqube/', icon: '🛡️' },
+  'ISO/IEC 25010 Checklist': { tab: 'worksheet', icon: '✅' },
+  'GitHub Actions': { url: 'https://github.com/features/actions', icon: '⚙️' },
+  'GitLab CI': { url: 'https://docs.gitlab.com/ee/ci/', icon: '🦊' },
+  'Case Study / Worksheet': { tab: 'worksheet', icon: '📋' },
+  'Group Presentation': { tab: 'worksheet', icon: '🎤' },
+  'Peer & Instructor Rubric': { tab: 'worksheet', icon: '⭐' }
+};
+
+function renderMediaChip(label, chId) {
+  const cfg = MEDIA_LINKS[label];
+  if (!cfg) return `<span class="media-chip">${label}</span>`;
+  if (cfg.tab) {
+    return `<button type="button" class="media-chip js-chip-tab" data-ch-id="${chId}" data-ch-tab="${cfg.tab}">${cfg.icon} ${label}</button>`;
+  }
+  return `<a class="media-chip" href="${cfg.url}" target="_blank" rel="noopener noreferrer">${cfg.icon} ${label} ↗</a>`;
+}
+
 function renderChaptersHub() {
   const t = CONTENT[state.lang];
   const pickerEl = document.getElementById('chapterPicker');
@@ -2148,7 +2179,7 @@ function renderChaptersHub() {
           <div class="week-subhead">${t.topicsLabel}</div>
           <ul class="topic-list">${item.topics.map((topic) => `<li>${topic}</li>`).join('')}</ul>
           <div class="week-subhead">${t.mediaLabel}</div>
-          <div class="media-chips">${item.media.map((m) => `<span class="media-chip">${m}</span>`).join('')}</div>
+          <div class="media-chips">${item.media.map((m) => renderMediaChip(m, item.id)).join('')}</div>
         </div>
         <div>
           ${chapterImg ? `<figure class="chapter-figure"><img src="${chapterImg}" alt="${item.title}" loading="lazy" /></figure>` : ''}
@@ -2291,7 +2322,7 @@ function renderChaptersHub() {
     ${tabContent}
   `;
 
-  hubEl.querySelectorAll('.step-tab').forEach((tab) => {
+  hubEl.querySelectorAll('.step-tab, .js-chip-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       state.chapterTabs[tab.getAttribute('data-ch-id')] = tab.getAttribute('data-ch-tab');
       renderChaptersHub();
