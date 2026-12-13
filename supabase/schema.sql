@@ -210,6 +210,40 @@ create policy "Instructors can delete attendance records"
   to authenticated
   using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
 
+-- 7. Activity Logs Table (Audit Logfile for all user selections & events)
+create table if not exists public.se_activity_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  source text not null default 'front-office' check (source in ('front-office', 'back-office')),
+  category text not null,
+  action text not null,
+  detail text not null default '',
+  actor text not null default 'Guest',
+  actor_code text not null default '',
+  page text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_se_activity_logs_created on public.se_activity_logs(created_at desc);
+create index if not exists idx_se_activity_logs_category on public.se_activity_logs(category, created_at desc);
+
+alter table public.se_activity_logs enable row level security;
+
+create policy "Anyone can insert activity logs"
+  on public.se_activity_logs for insert
+  to anon, authenticated
+  with check (true);
+
+create policy "Instructors can read all activity logs"
+  on public.se_activity_logs for select
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
+create policy "Instructors can delete activity logs"
+  on public.se_activity_logs for delete
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
 -- Explicit API Grants
 grant usage on schema public to anon, authenticated;
 grant select on public.se_announcements to anon, authenticated;
@@ -219,3 +253,5 @@ grant insert, delete on public.se_announcements to authenticated;
 grant select on public.se_instructors to authenticated;
 grant select, insert, update, delete on public.se_attendance_sessions to authenticated;
 grant select, insert, update, delete on public.se_attendance_records to authenticated;
+grant insert on public.se_activity_logs to anon, authenticated;
+grant select, delete on public.se_activity_logs to authenticated;

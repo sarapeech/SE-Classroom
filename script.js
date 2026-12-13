@@ -2910,6 +2910,151 @@ function recordStudentQuizScore(score, total) {
     submittedAt: new Date().toISOString()
   });
   localStorage.setItem('se4613240_scores', JSON.stringify(scores));
+  logActivity('quiz', 'quiz_submit', `ส่งแบบทดสอบได้คะแนน ${score}/${total}`);
+}
+
+/* ==========================================================================
+   Activity Audit Logfile Engine (Captures all user selections & events)
+   Stores in localStorage (max 2,000 entries) & syncs to Backend /api/logs
+   ========================================================================== */
+const ACT_LOG_KEY = 'se4613240_activity_logs';
+let apiBackendOnline = false;
+
+function getActivityLogs() {
+  try {
+    return JSON.parse(localStorage.getItem(ACT_LOG_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function logActivity(category, action, detail = '') {
+  try {
+    const stu = typeof state !== 'undefined' ? state.currentStudent : null;
+    const lastCode = localStorage.getItem('se4613240_last_att_code') || '';
+    const actor = stu
+      ? `${stu.studentCode} ${stu.fullName}`
+      : lastCode
+        ? `Guest (${lastCode})`
+        : 'Guest';
+    const entry = {
+      id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+      timestamp: new Date().toISOString(),
+      source: 'front-office',
+      category: String(category || 'interaction'),
+      action: String(action || 'select'),
+      detail: String(detail || '').replace(/\s+/g, ' ').trim().slice(0, 320),
+      actor,
+      actorCode: stu ? stu.studentCode : lastCode,
+      page: 'index.html' + (window.location.hash || '')
+    };
+    const logs = getActivityLogs();
+    logs.unshift(entry);
+    if (logs.length > 2000) logs.length = 2000;
+    localStorage.setItem(ACT_LOG_KEY, JSON.stringify(logs));
+
+    if (apiBackendOnline) {
+      const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+      fetch(`${apiUrl}/logs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    }
+  } catch {}
+}
+
+function initActivityTracker() {
+  logActivity('navigation', 'page_view', `เปิดเว็บไซต์รายวิชา 4613240 (ภาษา: ${state.lang.toUpperCase()}, ธีม: ${state.template}, โหมด: ${state.theme})`);
+
+  // Global delegated click listener for every button, link, tab, card, or option
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target.closest('button, a, [role="menuitem"], [role="tab"], .flashcard, .poker-card, .quiz-opt, .chapter-pick-btn');
+      if (!el) return;
+      const rawText = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').replace(/\s+/g, ' ').trim();
+      const label = rawText.slice(0, 120) || el.id || el.tagName;
+
+      // Classify selection cleanly
+      let category = 'interaction';
+      let action = 'click';
+      const href = el.tagName === 'A' ? el.getAttribute('href') || '' : '';
+
+      if (el.closest('#sidebar') || el.closest('.hero-actions') || el.id === 'backToTop') {
+        category = 'navigation';
+        action = href.startsWith('#') ? 'nav_section' : 'nav_click';
+      } else if (el.closest('#attendance')) {
+        category = 'attendance';
+        action = el.getAttribute('data-atttab') ? 'attendance_tab' : 'attendance_click';
+      } else if (el.closest('#chapters') || el.closest('#syllabus')) {
+        category = 'chapter';
+        if (el.classList.contains('chapter-pick-btn')) action = 'chapter_select';
+        else if (el.classList.contains('step-tab')) action = 'chapter_step_tab';
+        else if (el.classList.contains('js-complete-quest')) action = 'quest_complete';
+        else action = 'chapter_action';
+      } else if (el.closest('#interactive')) {
+        category = el.closest('#quizArea') ? 'quiz' : 'lab';
+        action = el.classList.contains('flashcard')
+          ? 'flashcard_flip'
+          : el.classList.contains('poker-card')
+            ? 'poker_vote'
+            : 'lab_select';
+      } else if (el.closest('#chatWindow') || el.id === 'chatFab') {
+        category = 'chatbot';
+        action = el.id === 'chatFab' ? 'chatbot_toggle' : 'chatbot_action';
+      } else if (
+        el.id === 'themeToggle' ||
+        el.id === 'langToggle' ||
+        el.id === 'fontIncrease' ||
+        el.id === 'fontDecrease' ||
+        el.id === 'fontReset' ||
+        el.hasAttribute('data-template-choice') ||
+        el.classList.contains('js-open-qr')
+      ) {
+        category = 'ui';
+        action = el.hasAttribute('data-template-choice')
+          ? 'template_change'
+          : el.id === 'themeToggle'
+            ? 'theme_toggle'
+            : el.id === 'langToggle'
+              ? 'lang_toggle'
+              : el.classList.contains('js-open-qr')
+                ? 'qr_modal_open'
+                : 'font_size_change';
+      } else if (el.closest('#studentAuthModal') || el.id === 'studentAuthBtn') {
+        category = 'auth';
+        action = 'student_auth_action';
+      } else if (el.closest('#assessment')) {
+        category = 'assessment';
+        action = 'assessment_click';
+      } else if (href && /^https?:\/\//i.test(href)) {
+        category = 'navigation';
+        action = 'external_link';
+      }
+
+      const detail = href && !href.startsWith('#') ? `${label} (${href})` : label;
+      logActivity(category, action, detail);
+    },
+    true
+  );
+
+  // Track select dropdowns & Grade Simulator sliders (debounced for range)
+  let rangeTimer = null;
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el) return;
+    if (el.tagName === 'SELECT') {
+      const optText = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : el.value;
+      const cat = el.closest('#attendance') ? 'attendance' : el.closest('#syllabus') ? 'chapter' : 'interaction';
+      logActivity(cat, 'select_change', `${el.id || 'select'}: ${optText}`);
+    } else if (el.tagName === 'INPUT' && el.type === 'range') {
+      clearTimeout(rangeTimer);
+      rangeTimer = setTimeout(() => {
+        logActivity('assessment', 'grade_slider_change', `${el.id || 'slider'} = ${el.value}`);
+      }, 300);
+    }
+  });
 }
 
 const state = {
@@ -3976,6 +4121,7 @@ async function renderAnnouncementsBanner() {
     setTimeout(() => ctrl.abort(), 1200);
     const res = await fetch(`${apiUrl}/announcements`, { signal: ctrl.signal });
     if (res.ok) {
+      apiBackendOnline = true;
       const data = await res.json();
       list = data.announcements || [];
     }
@@ -4104,6 +4250,7 @@ async function fetchAttendanceState(lookupCode) {
     setTimeout(() => ctrl.abort(), 1200);
     const res = await fetch(`${apiUrl}/attendance/sessions`, { signal: ctrl.signal });
     if (res.ok) {
+      apiBackendOnline = true;
       const data = await res.json();
       let records = [];
       if (lookupCode) {
@@ -4446,6 +4593,7 @@ async function renderAttendanceSection() {
               ? `✅ เช็คชื่อสำเร็จ! สถานะ: ${getAttStatusLabel(data.record.status, true)} (+25 XP)`
               : `✅ Checked in! Status: ${getAttStatusLabel(data.record.status, false)} (+25 XP)`
           };
+          logActivity('attendance', 'attendance_checkin', `${studentCode} ${fullName} เช็คชื่อสำเร็จ (${data.record.status})`);
           return renderAttendanceSection();
         } catch {
           state.attFeedback = { ok: false, msg: isTh ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' : 'Server connection failed.' };
@@ -4504,6 +4652,7 @@ async function renderAttendanceSection() {
           ? `✅ เช็คชื่อสำเร็จ! สถานะ: ${getAttStatusLabel(status, true)} (+25 XP)`
           : `✅ Checked in! Status: ${getAttStatusLabel(status, false)} (+25 XP)`
       };
+      logActivity('attendance', 'attendance_checkin', `${studentCode} ${fullName} เช็คชื่อ ${target.topic} (${status})`);
       renderAttendanceSection();
     });
   }
@@ -4543,6 +4692,7 @@ async function renderAttendanceSection() {
           state.attLookupCode = studentCode;
           localStorage.setItem('se4613240_last_att_code', studentCode);
           state.attFeedback = { ok: true, msg: isTh ? '📩 ส่งใบแจ้งลาเรียนเรียบร้อยแล้ว อาจารย์จะเห็นบันทึกในระบบหลังบ้าน' : '📩 Leave request submitted.' };
+          logActivity('attendance', 'attendance_leave', `${studentCode} ${fullName} แจ้ง${leaveType} สัปดาห์ที่ ${week}`);
           return renderAttendanceSection();
         } catch {}
       }
@@ -4569,6 +4719,7 @@ async function renderAttendanceSection() {
       state.attLookupCode = studentCode;
       localStorage.setItem('se4613240_last_att_code', studentCode);
       state.attFeedback = { ok: true, msg: isTh ? '📩 ส่งใบแจ้งลาเรียนเรียบร้อยแล้ว อาจารย์จะเห็นบันทึกในระบบหลังบ้าน' : '📩 Leave request submitted.' };
+      logActivity('attendance', 'attendance_leave', `${studentCode} ${fullName} แจ้ง${leaveType} สัปดาห์ที่ ${week}`);
       renderAttendanceSection();
     });
   }
@@ -5048,6 +5199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncStudentProgressToDirectory();
     updateStudentAuthUI();
     renderAttendanceSection();
+    logActivity('auth', 'student_register', `ลงทะเบียนนักศึกษาใหม่: ${studentCode} ${fullName} (หมู่ ${section})`);
     regForm.reset();
     showStuMsg(state.lang === 'th' ? '✅ ลงทะเบียนสำเร็จ! ยินดีต้อนรับเข้าสู่ห้องเรียน' : '✅ Registration successful! Welcome to SE Classroom.', true);
     setTimeout(() => renderStuModalView(), 900);
@@ -5070,11 +5222,14 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('se4613240_current_student', JSON.stringify(state.currentStudent));
     updateStudentAuthUI();
     renderAttendanceSection();
+    logActivity('auth', 'student_login', `เข้าสู่ระบบนักศึกษา: ${found.studentCode} ${found.fullName}`);
     loginForm.reset();
     renderStuModalView();
   });
 
   document.getElementById('studentLogoutBtn').addEventListener('click', () => {
+    const prev = state.currentStudent;
+    logActivity('auth', 'student_logout', prev ? `ออกจากระบบนักศึกษา: ${prev.studentCode} ${prev.fullName}` : 'ออกจากระบบนักศึกษา');
     state.currentStudent = null;
     localStorage.removeItem('se4613240_current_student');
     updateStudentAuthUI();
@@ -5120,6 +5275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Initial Render
+  // Initial Render & Start Activity Logfile Tracker
   renderAll();
+  initActivityTracker();
 });

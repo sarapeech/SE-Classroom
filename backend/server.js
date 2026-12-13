@@ -17,6 +17,7 @@ const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+const LOG_FILE = path.join(DATA_DIR, 'activity.log');
 
 /* ---------- Security Helpers ---------- */
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -119,6 +120,38 @@ function readDb() {
 
 function writeDb(data) {
   fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+/* ---------- Persistent Activity Logfile (NDJSON) ---------- */
+function appendActivityLog(entry) {
+  initDb();
+  const safe = {
+    id: entry.id || 'log-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+    timestamp: entry.timestamp || new Date().toISOString(),
+    source: String(entry.source || 'front-office').slice(0, 30),
+    category: String(entry.category || 'interaction').slice(0, 40),
+    action: String(entry.action || 'click').slice(0, 80),
+    detail: String(entry.detail || '').slice(0, 500),
+    actor: String(entry.actor || 'Guest').slice(0, 120),
+    actorCode: String(entry.actorCode || '').slice(0, 40),
+    page: String(entry.page || '').slice(0, 120),
+    ip: String(entry.ip || '').slice(0, 60)
+  };
+  fs.appendFileSync(LOG_FILE, JSON.stringify(safe) + '\n', 'utf8');
+  return safe;
+}
+
+function readActivityLogs(limit = 1000) {
+  initDb();
+  if (!fs.existsSync(LOG_FILE)) return [];
+  const lines = fs.readFileSync(LOG_FILE, 'utf8').split(/\r?\n/).filter(Boolean);
+  const parsed = [];
+  for (let i = lines.length - 1; i >= 0 && parsed.length < limit; i--) {
+    try {
+      parsed.push(JSON.parse(lines[i]));
+    } catch {}
+  }
+  return parsed;
 }
 
 /* ---------- HTTP Helpers ---------- */
@@ -496,6 +529,66 @@ const server = http.createServer(async (req, res) => {
       db.attendanceRecords = db.attendanceRecords.filter((r) => r.id !== id);
       writeDb(db);
       return sendJson(res, 200, { deleted: id });
+    }
+
+    // ==================== Activity Logfile Endpoints ====================
+    // Record an activity event (Front-Office or Back-Office)
+    if (pathname === '/api/logs' && req.method === 'POST') {
+      const body = await parseBody(req);
+      const saved = appendActivityLog({ ...body, ip });
+      return sendJson(res, 201, { ok: true, log: saved });
+    }
+
+    // Instructor Only: Read activity logs
+    if (pathname === '/api/logs' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const limit = Math.min(2000, Math.max(10, Number(url.searchParams.get('limit')) || 1000));
+      const category = (url.searchParams.get('category') || '').trim().toLowerCase();
+      const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+      let logs = readActivityLogs(limit);
+      if (category && category !== 'all') {
+        logs = logs.filter((l) => l.category.toLowerCase() === category);
+      }
+      if (q) {
+        logs = logs.filter((l) =>
+          `${l.actor} ${l.actorCode} ${l.category} ${l.action} ${l.detail} ${l.page}`.toLowerCase().includes(q)
+        );
+      }
+      return sendJson(res, 200, { logs, total: logs.length });
+    }
+
+    // Instructor Only: Download raw plain-text .log file
+    if (pathname === '/api/logs/download' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const logs = readActivityLogs(5000).reverse();
+      const text = logs
+        .map((l) => `[${l.timestamp}] [${l.source}] [${l.category}] [${l.actor}] ${l.action} — ${l.detail}`)
+        .join('\n');
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="4613240-activity.log"');
+      res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+      res.writeHead(200);
+      return res.end(text + (text ? '\n' : ''));
+    }
+
+    // Instructor Only: Clear activity logfile
+    if (pathname === '/api/logs' && req.method === 'DELETE') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      initDb();
+      fs.writeFileSync(LOG_FILE, '', 'utf8');
+      appendActivityLog({
+        source: 'back-office',
+        category: 'admin',
+        action: 'logs_cleared',
+        detail: 'ล้างไฟล์บันทึกกิจกรรม (activity.log)',
+        actor: user.email,
+        page: 'admin.html',
+        ip
+      });
+      return sendJson(res, 200, { ok: true });
     }
 
     return sendJson(res, 404, { error: 'Endpoint not found' });

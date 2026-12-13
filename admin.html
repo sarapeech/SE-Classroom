@@ -95,6 +95,7 @@
         <button type="button" class="tab-btn" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
         <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
         <button type="button" class="tab-btn" data-atab="scores">📊 คะแนน Quiz นักศึกษา</button>
+        <button type="button" class="tab-btn" data-atab="logs">📜 บันทึกกิจกรรม (Logfile)</button>
         <button type="button" class="tab-btn" data-atab="security">🛡️ ศูนย์ความปลอดภัย & Backend</button>
       </div>
 
@@ -170,8 +171,47 @@
       chapterLinks: {},
       scores: [],
       attSessions: [],
-      attRecords: []
+      attRecords: [],
+      logs: [],
+      logFilterCat: 'all',
+      logSearch: ''
     };
+
+    function logAdminActivity(action, detail = '') {
+      try {
+        const entry = {
+          id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+          timestamp: new Date().toISOString(),
+          source: 'back-office',
+          category: 'admin',
+          action: String(action || 'admin_action'),
+          detail: String(detail || '').slice(0, 320),
+          actor: adminState.user ? `${adminState.user.name} (${adminState.user.email})` : 'Instructor',
+          actorCode: 'INSTRUCTOR',
+          page: 'admin.html'
+        };
+        const list = JSON.parse(localStorage.getItem('se4613240_activity_logs') || '[]');
+        list.unshift(entry);
+        if (list.length > 2000) list.length = 2000;
+        localStorage.setItem('se4613240_activity_logs', JSON.stringify(list));
+        adminState.logs = list;
+
+        if (adminState.mode === 'live') {
+          fetch(`${adminState.apiUrl}/logs`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    function downloadTextFile(filename, text, mime = 'text/plain;charset=utf-8') {
+      const a = document.createElement('a');
+      a.href = `data:${mime},` + encodeURIComponent(text);
+      a.download = filename;
+      a.click();
+    }
 
     function genPin6() {
       return String(Math.floor(100000 + Math.random() * 900000));
@@ -233,6 +273,7 @@
         localStorage.setItem('se4613240_att_sessions', JSON.stringify(adminState.attSessions));
       }
       adminState.attRecords = JSON.parse(localStorage.getItem('se4613240_att_records') || '[]');
+      adminState.logs = JSON.parse(localStorage.getItem('se4613240_activity_logs') || '[]');
       if (!adminState.selectedSessionId && adminState.attSessions.length) {
         adminState.selectedSessionId = adminState.attSessions[0].id;
       }
@@ -285,6 +326,13 @@
           if (r4.ok) {
             const d4 = await r4.json();
             adminState.attRecords = d4.records || [];
+          }
+          const r5 = await fetch(`${adminState.apiUrl}/logs?limit=1500`, { headers: { Authorization: `Bearer ${adminState.token}` } });
+          if (r5.ok) {
+            const d5 = await r5.json();
+            adminState.logs = d5.logs || [];
+          } else {
+            adminState.logs = JSON.parse(localStorage.getItem('se4613240_activity_logs') || '[]');
           }
           adminState.students = JSON.parse(localStorage.getItem('se4613240_students') || '[]');
           if (!adminState.selectedSessionId && adminState.attSessions.length) {
@@ -657,6 +705,7 @@
               adminState.selectedSessionId = sess.id;
               saveLocalData();
             }
+            logAdminActivity('att_session_create', `เปิดรอบเช็คชื่อ ${topic} (${date}, PIN: ${pin})`);
             renderAdminPanel();
           });
         }
@@ -748,6 +797,7 @@
             }
             saveLocalData();
           }
+          logAdminActivity('att_status_update', `ปรับสถานะ ${payload.studentCode} (${payload.fullName}) เป็น ${payload.status}`);
           renderAdminPanel();
         }
 
@@ -922,6 +972,7 @@
             adminState.announcements.unshift({ id: 'ann-' + Date.now(), title, body, pinned, createdAt: new Date().toISOString() });
             saveLocalData();
           }
+          logAdminActivity('att_status_update', `ปรับสถานะ ${payload.studentCode} (${payload.fullName}) เป็น ${payload.status}`);
           renderAdminPanel();
         });
 
@@ -1027,6 +1078,143 @@
           a.download = '4613240-quiz-scores.csv';
           a.click();
         });
+      } else if (adminState.activeTab === 'logs') {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const allLogs = adminState.logs || [];
+        const todayCount = allLogs.filter((l) => String(l.timestamp || '').startsWith(todayIso)).length;
+        const attCount = allLogs.filter((l) => l.category === 'attendance').length;
+        const chCount = allLogs.filter((l) => l.category === 'chapter' || l.category === 'quiz' || l.category === 'lab').length;
+        const adminCount = allLogs.filter((l) => l.source === 'back-office' || l.category === 'admin').length;
+
+        const catFilter = adminState.logFilterCat || 'all';
+        const q = (adminState.logSearch || '').trim().toLowerCase();
+        const filtered = allLogs.filter((l) => {
+          if (catFilter !== 'all' && l.category !== catFilter) return false;
+          if (q && !`${l.actor} ${l.actorCode} ${l.category} ${l.action} ${l.detail} ${l.source}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const catBadge = (cat) => {
+          if (cat === 'attendance') return 'present';
+          if (cat === 'admin' || cat === 'auth') return 'late';
+          if (cat === 'chapter' || cat === 'quiz' || cat === 'lab') return 'leave';
+          return 'leave';
+        };
+
+        panel.innerHTML = `
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+            <div>
+              <h3 class="card-title" style="margin-bottom: 2px;">📜 บันทึกกิจกรรมเว็บไซต์ (Activity Logfile)</h3>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">
+                บันทึกทุกการเลือก/คลิก/เช็คชื่อ/สลับบทเรียน/ส่งฟอร์มอัตโนมัติ ${adminState.mode === 'live' ? '(ซิงก์ไฟล์ backend/data/activity.log)' : '(จัดเก็บในเบราว์เซอร์ & ดาวน์โหลด .log ได้)'}
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" id="refreshLogsBtn" class="btn btn-secondary btn-xs">🔄 รีเฟรช</button>
+              <button type="button" id="dlLogTxtBtn" class="btn btn-primary btn-xs">⬇️ ดาวน์โหลด .log</button>
+              <button type="button" id="dlLogCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export CSV</button>
+              <button type="button" id="dlLogJsonBtn" class="btn btn-secondary btn-xs">⬇️ Export JSON</button>
+              <button type="button" id="clearLogsBtn" class="btn btn-secondary btn-xs">🗑️ ล้าง Log</button>
+            </div>
+          </div>
+
+          <div class="att-kpi-grid" style="margin-bottom: 16px;">
+            <div class="att-kpi"><div class="att-kpi-val" style="color: var(--primary);">${allLogs.length}</div><div class="att-kpi-lbl">กิจกรรมทั้งหมด</div></div>
+            <div class="att-kpi"><div class="att-kpi-val" style="color: var(--success);">${todayCount}</div><div class="att-kpi-lbl">กิจกรรมวันนี้</div></div>
+            <div class="att-kpi"><div class="att-kpi-val" style="color: #2563eb;">${attCount + chCount}</div><div class="att-kpi-lbl">เช็คชื่อ & การเรียน</div></div>
+            <div class="att-kpi"><div class="att-kpi-val" style="color: #d97706;">${adminCount}</div><div class="att-kpi-lbl">กิจกรรมหลังบ้าน</div></div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <select id="logCatSelect" style="padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;">
+              <option value="all" ${catFilter === 'all' ? 'selected' : ''}>ทุกหมวดหมู่ (${allLogs.length})</option>
+              <option value="navigation" ${catFilter === 'navigation' ? 'selected' : ''}>🧭 การนำทาง (navigation)</option>
+              <option value="attendance" ${catFilter === 'attendance' ? 'selected' : ''}>✅ เช็คชื่อเข้าเรียน (attendance)</option>
+              <option value="chapter" ${catFilter === 'chapter' ? 'selected' : ''}>📚 เนื้อหา/แผนการสอน (chapter)</option>
+              <option value="quiz" ${catFilter === 'quiz' ? 'selected' : ''}>📝 แบบทดสอบ (quiz)</option>
+              <option value="lab" ${catFilter === 'lab' ? 'selected' : ''}>🎮 Interactive Lab (lab)</option>
+              <option value="chatbot" ${catFilter === 'chatbot' ? 'selected' : ''}>💬 แชทบอท (chatbot)</option>
+              <option value="auth" ${catFilter === 'auth' ? 'selected' : ''}>👤 เข้าสู่ระบบ/ลงทะเบียน (auth)</option>
+              <option value="ui" ${catFilter === 'ui' ? 'selected' : ''}>🎨 ปรับแต่งหน้าจอ/ธีม (ui)</option>
+              <option value="assessment" ${catFilter === 'assessment' ? 'selected' : ''}>🧮 ประเมินผล/คำนวณเกรด (assessment)</option>
+              <option value="admin" ${catFilter === 'admin' ? 'selected' : ''}>🛡️ หลังบ้านอาจารย์ (admin)</option>
+            </select>
+            <input type="search" id="logSearchInput" value="${escapeHtml(adminState.logSearch)}" placeholder="ค้นหาผู้ใช้งาน, รหัสนักศึกษา, กิจกรรม หรือรายละเอียด..." style="flex: 1; min-width: 220px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+          </div>
+
+          ${
+            filtered.length
+              ? `<div class="schedule-table-wrap" style="max-height: 460px; overflow-y: auto;"><table class="schedule-table">
+                  <thead><tr><th>วัน-เวลา</th><th>ผู้ใช้งาน (Actor)</th><th>หมวดหมู่</th><th>กิจกรรม (Action)</th><th>รายละเอียด</th><th>ฝั่งระบบ</th></tr></thead>
+                  <tbody>
+                    ${filtered
+                      .slice(0, 300)
+                      .map(
+                        (l) => `
+                        <tr>
+                          <td style="font-size: 0.78rem; white-space: nowrap;">${l.timestamp ? new Date(l.timestamp).toLocaleString('th-TH') : '-'}</td>
+                          <td style="font-size: 0.82rem; font-weight: 600;">${escapeHtml(l.actor || 'Guest')}</td>
+                          <td><span class="att-badge ${catBadge(l.category)}">${escapeHtml(l.category)}</span></td>
+                          <td><code style="font-size: 0.78rem;">${escapeHtml(l.action)}</code></td>
+                          <td style="font-size: 0.82rem;">${escapeHtml(l.detail || '-')}</td>
+                          <td style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtml(l.source || 'front-office')}</td>
+                        </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table></div>
+                ${filtered.length > 300 ? `<div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">แสดงล่าสุด 300 จาก ${filtered.length} รายการ (กดดาวน์โหลด .log / CSV เพื่อดูทั้งหมด)</div>` : ''}`
+              : '<p style="color: var(--text-muted); padding: 14px 0;">ยังไม่มีบันทึกกิจกรรมที่ตรงกับเงื่อนไข</p>'
+          }
+        `;
+
+        document.getElementById('logCatSelect').addEventListener('change', (e) => {
+          adminState.logFilterCat = e.target.value;
+          renderAdminPanel();
+        });
+        document.getElementById('logSearchInput').addEventListener('input', (e) => {
+          adminState.logSearch = e.target.value;
+          renderAdminPanel();
+        });
+        document.getElementById('refreshLogsBtn').addEventListener('click', async () => {
+          await syncDataFromSource();
+          renderAdminPanel();
+        });
+        document.getElementById('dlLogTxtBtn').addEventListener('click', () => {
+          const lines = [...filtered]
+            .reverse()
+            .map((l) => `[${l.timestamp}] [${l.source}] [${l.category}] [${l.actor}] ${l.action} — ${l.detail}`)
+            .join('\n');
+          downloadTextFile(`4613240-activity-${todayIso}.log`, lines + '\n', 'text/plain;charset=utf-8');
+          logAdminActivity('log_download', `ดาวน์โหลดไฟล์ .log (${filtered.length} รายการ)`);
+        });
+        document.getElementById('dlLogCsvBtn').addEventListener('click', () => {
+          const rows = [
+            ['Timestamp', 'Source', 'Category', 'Action', 'Actor', 'Actor Code', 'Detail', 'Page'],
+            ...filtered.map((l) => [l.timestamp, l.source, l.category, l.action, l.actor, l.actorCode || '', l.detail, l.page || ''])
+          ];
+          downloadCsv(`4613240-activity-logs-${todayIso}.csv`, rows);
+          logAdminActivity('log_export_csv', `ส่งออก CSV Logfile (${filtered.length} รายการ)`);
+        });
+        document.getElementById('dlLogJsonBtn').addEventListener('click', () => {
+          downloadTextFile(`4613240-activity-logs-${todayIso}.json`, JSON.stringify(filtered, null, 2), 'application/json;charset=utf-8');
+          logAdminActivity('log_export_json', `ส่งออก JSON Logfile (${filtered.length} รายการ)`);
+        });
+        document.getElementById('clearLogsBtn').addEventListener('click', async () => {
+          if (!confirm('ยืนยันล้างประวัติบันทึกกิจกรรม (Logfile) ทั้งหมด?')) return;
+          if (adminState.mode === 'live') {
+            await fetch(`${adminState.apiUrl}/logs`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${adminState.token}` }
+            });
+            await syncDataFromSource();
+          } else {
+            localStorage.setItem('se4613240_activity_logs', '[]');
+            adminState.logs = [];
+            logAdminActivity('logs_cleared', 'ล้างบันทึกกิจกรรมทั้งหมดในเบราว์เซอร์');
+          }
+          renderAdminPanel();
+        });
       } else if (adminState.activeTab === 'security') {
         panel.innerHTML = `
           <h3 class="card-title">🛡️ สถานะมาตรการรักษาความปลอดภัยของระบบ</h3>
@@ -1109,6 +1297,7 @@
             adminState.user = data.user;
             sessionStorage.setItem('se4613240_token', data.token);
             sessionStorage.setItem('se4613240_user', JSON.stringify(data.user));
+            logAdminActivity('admin_login', `เข้าสู่ระบบหลังบ้านอาจารย์ (Live API): ${data.user.email}`);
             await showDashboard();
             return;
           } catch (err) {
@@ -1126,6 +1315,7 @@
         if (email.toLowerCase() === DEMO_EMAIL && inputHash === expectedHash) {
           adminState.user = { id: 'u-instructor', email: DEMO_EMAIL, name: 'ผศ.สารภี จุลแก้ว', role: 'instructor' };
           sessionStorage.setItem('se4613240_user', JSON.stringify(adminState.user));
+          logAdminActivity('admin_login', `เข้าสู่ระบบหลังบ้านอาจารย์ (Demo Mode): ${DEMO_EMAIL}`);
           await showDashboard();
         } else {
           adminState.failCount += 1;
@@ -1136,6 +1326,7 @@
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
+        logAdminActivity('admin_logout', 'ออกจากระบบหลังบ้านอาจารย์');
         sessionStorage.removeItem('se4613240_token');
         sessionStorage.removeItem('se4613240_user');
         location.reload();
@@ -1144,6 +1335,7 @@
       document.querySelectorAll('#adminTabs .tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           adminState.activeTab = btn.getAttribute('data-atab');
+          logAdminActivity('admin_tab_switch', `เปิดแท็บหลังบ้าน: ${btn.textContent.trim()}`);
           renderAdminPanel();
         });
       });
