@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-12" />
+  <link rel="stylesheet" href="styles.css?v=20261213-13" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -25,6 +25,7 @@
 
     <nav class="sidebar-nav" aria-label="Primary Navigation">
       <ul>
+        <li><a href="#attendance"><span class="sidebar-icon" aria-hidden="true">✅</span><span data-i18n="navAttendance">เช็คชื่อเข้าเรียน</span></a></li>
         <li><a href="#overview"><span class="sidebar-icon" aria-hidden="true">📖</span><span data-i18n="navOverview">ภาพรวม</span></a></li>
         <li><a href="#outcomes"><span class="sidebar-icon" aria-hidden="true">🎯</span><span data-i18n="navOutcomes">ผลการเรียนรู้</span></a></li>
         <li><a href="#syllabus"><span class="sidebar-icon" aria-hidden="true">🗓️</span><span data-i18n="navSyllabus">แผนการสอน</span></a></li>
@@ -132,7 +133,8 @@
           </div>
 
           <div class="hero-actions">
-            <a href="#syllabus" class="btn btn-primary" data-i18n="ctaSyllabus">ดูแผนการสอน 17 สัปดาห์</a>
+            <a href="#attendance" class="btn btn-primary" data-i18n="ctaAttendance">✅ เช็คชื่อเข้าเรียน</a>
+            <a href="#syllabus" class="btn btn-outline-light" data-i18n="ctaSyllabus">ดูแผนการสอน 17 สัปดาห์</a>
             <a href="#assessment" class="btn btn-outline-light" data-i18n="ctaAssessment">เกณฑ์การประเมินและคำนวณเกรด</a>
             <button type="button" class="btn btn-outline-light js-open-qr" data-i18n="ctaQr">📱 QR Code ห้องเรียน</button>
           </div>
@@ -202,6 +204,21 @@
     <div class="container" style="margin-top: 18px;">
       <div id="announcementsBar" aria-label="Course Announcements"></div>
     </div>
+
+    <!-- Section 0: Classroom Attendance Check-in System -->
+    <section id="attendance" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="attTag">ระบบเช็คชื่อเข้าเรียน • จิตพิสัย 10% (เกณฑ์เข้าเรียน ≥ 80%)</span>
+          <h2 class="section-title" data-i18n="attTitle">เช็คชื่อเข้าเรียนรายวิชาวิศวกรรมซอฟต์แวร์</h2>
+          <p class="section-subtitle" data-i18n="attSubtitle">
+            เช็คชื่อด้วยรหัส PIN 6 หลักที่อาจารย์เปิดหน้าห้อง แจ้งลาเรียนออนไลน์ และตรวจสอบประวัติการเข้าเรียนได้ทันที
+          </p>
+        </div>
+
+        <div id="attendanceStudentApp"></div>
+      </div>
+    </section>
 
     <!-- Section 1: Course Overview & Objectives (TQF3 Sections 2 & 3) -->
     <section id="overview" class="section">
@@ -702,6 +719,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-13"></script>
+  <script src="script.js?v=20261213-14"></script>
 </body>
 </html>

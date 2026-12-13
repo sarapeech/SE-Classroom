@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-11" />
+  <link rel="stylesheet" href="styles.css?v=20261213-13" />
   <style>
     .admin-shell { max-width: 1060px; margin: 0 auto; padding: 32px 20px 64px; }
     .admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
@@ -90,7 +90,8 @@
     <!-- Protected Back-Office Dashboard -->
     <section id="dashboardSection" style="display: none;">
       <div class="tabs-bar" id="adminTabs">
-        <button type="button" class="tab-btn active" data-atab="students">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน</button>
+        <button type="button" class="tab-btn active" data-atab="attendance">✅ ระบบเช็คชื่อเข้าเรียน</button>
+        <button type="button" class="tab-btn" data-atab="students">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน</button>
         <button type="button" class="tab-btn" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
         <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
         <button type="button" class="tab-btn" data-atab="scores">📊 คะแนน Quiz นักศึกษา</button>
@@ -101,25 +102,88 @@
     </section>
   </div>
 
+  <!-- Classroom Attendance Projector Modal -->
+  <div id="projectorModal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="qr-modal-card" style="max-width: 680px; width: 94%;">
+      <button type="button" id="projectorClose" class="qr-modal-close" aria-label="Close">✕</button>
+      <span class="section-tag">4613240 วิศวกรรมซอฟต์แวร์ • เช็คชื่อเข้าเรียน</span>
+      <h3 id="projTopic" style="font-size: 1.3rem; margin-top: 6px;"></h3>
+      <div id="projMeta" style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;"></div>
+      <div id="projPin" class="att-pin-hero">000000</div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; margin-top: 12px;">
+        <div style="text-align: center;">
+          <img src="images/qr-se-classroom.png" alt="QR Code ห้องเรียน" style="width: 150px; height: 150px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 6px;" />
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">สแกนเพื่อเปิดหน้าเช็คชื่อ</div>
+        </div>
+        <div style="text-align: left; max-width: 300px;">
+          <div id="projCount" style="font-size: 1.1rem; font-weight: 700; color: var(--success); margin-bottom: 6px;">เช็คชื่อแล้ว 0 คน</div>
+          <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
+            1. สแกน QR Code หรือเปิดเว็บไซต์รายวิชา<br />
+            2. ไปที่เมนู <strong>✅ เช็คชื่อเข้าเรียน</strong><br />
+            3. กรอกรหัส PIN 6 หลักด้านบนเพื่อยืนยัน
+          </div>
+          <button type="button" id="projRefreshBtn" class="btn btn-secondary btn-xs" style="margin-top: 10px;">🔄 อัปเดตยอดเช็คชื่อ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_API = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
     // SHA-256 hash of "SKRU@4613240" for local static demo verification
     const DEMO_EMAIL = 'sarapee.ch@skru.ac.th';
     const DEMO_PASS_DEFAULT = 'SKRU@4613240';
 
+    const ATT_WEEK_TOPICS = [
+      { w: 1, label: 'สัปดาห์ที่ 1: บทที่ 1 แนวคิดพื้นฐานวิศวกรรมซอฟต์แวร์' },
+      { w: 2, label: 'สัปดาห์ที่ 2: บทที่ 1 SDLC, Agile & AI-Assisted SE' },
+      { w: 3, label: 'สัปดาห์ที่ 3: บทที่ 2 การบริหารโครงการและ Agile/Scrum' },
+      { w: 4, label: 'สัปดาห์ที่ 4: บทที่ 2 Planning Poker & Jira/Trello Lab' },
+      { w: 5, label: 'สัปดาห์ที่ 5: บทที่ 3 การออกแบบซอฟต์แวร์และสถาปัตยกรรม' },
+      { w: 6, label: 'สัปดาห์ที่ 6: บทที่ 3 หลักการ SOLID & Clean Code Lab' },
+      { w: 7, label: 'สัปดาห์ที่ 7: บทที่ 4 Design Patterns (Creational/Structural)' },
+      { w: 8, label: 'สัปดาห์ที่ 8: บทที่ 4 Design Patterns & UML Diagram Lab' },
+      { w: 9, label: 'สัปดาห์ที่ 9: สอบกลางภาค (Midterm Exam)' },
+      { w: 10, label: 'สัปดาห์ที่ 10: บทที่ 5 การทดสอบซอฟต์แวร์ (Unit & Integration)' },
+      { w: 11, label: 'สัปดาห์ที่ 11: บทที่ 5 API & E2E Testing (Postman/Playwright)' },
+      { w: 12, label: 'สัปดาห์ที่ 12: บทที่ 6 การประกันคุณภาพ (SQA) & ISO/IEC 25010' },
+      { w: 13, label: 'สัปดาห์ที่ 13: บทที่ 6 Code Quality Audit & SonarQube Lab' },
+      { w: 14, label: 'สัปดาห์ที่ 14: บทที่ 7 CI/CD & DevOps (GitHub Actions)' },
+      { w: 15, label: 'สัปดาห์ที่ 15: บทที่ 8 การบำรุงรักษาซอฟต์แวร์ & Refactoring' },
+      { w: 16, label: 'สัปดาห์ที่ 16: บทที่ 9 นำเสนอโครงงานกลุ่ม (Project Presentation)' },
+      { w: 17, label: 'สัปดาห์ที่ 17: สอบปลายภาค (Final Exam)' }
+    ];
+
     const adminState = {
       mode: 'demo', // 'live' or 'demo'
       apiUrl: DEFAULT_API,
       token: sessionStorage.getItem('se4613240_token') || '',
       user: JSON.parse(sessionStorage.getItem('se4613240_user') || 'null'),
-      activeTab: 'students',
+      activeTab: 'attendance',
+      attSubTab: 'sessions', // 'sessions' or 'summary'
+      selectedSessionId: '',
+      projectorSessionId: '',
       failCount: 0,
       lockUntil: 0,
       students: [],
       announcements: [],
       chapterLinks: {},
-      scores: []
+      scores: [],
+      attSessions: [],
+      attRecords: []
     };
+
+    function genPin6() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+      a.download = filename;
+      a.click();
+    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -146,12 +210,40 @@
       ];
       adminState.chapterLinks = JSON.parse(localStorage.getItem('se4613240_chapter_links') || '{}');
       adminState.scores = JSON.parse(localStorage.getItem('se4613240_scores') || '[]');
+      const rawSess = localStorage.getItem('se4613240_att_sessions');
+      if (rawSess !== null) {
+        adminState.attSessions = JSON.parse(rawSess);
+      } else {
+        adminState.attSessions = [
+          {
+            id: 'att-sess-demo-w1',
+            week: 1,
+            topic: ATT_WEEK_TOPICS[0].label,
+            date: new Date().toISOString().slice(0, 10),
+            section: 'ทุกหมู่เรียน',
+            pin: '461324',
+            durationMin: 0,
+            lateAfterMin: 15,
+            isOpen: true,
+            isDemoSeed: true,
+            openedAt: new Date().toISOString(),
+            closesAt: null
+          }
+        ];
+        localStorage.setItem('se4613240_att_sessions', JSON.stringify(adminState.attSessions));
+      }
+      adminState.attRecords = JSON.parse(localStorage.getItem('se4613240_att_records') || '[]');
+      if (!adminState.selectedSessionId && adminState.attSessions.length) {
+        adminState.selectedSessionId = adminState.attSessions[0].id;
+      }
     }
 
     function saveLocalData() {
       localStorage.setItem('se4613240_announcements', JSON.stringify(adminState.announcements));
       localStorage.setItem('se4613240_chapter_links', JSON.stringify(adminState.chapterLinks));
       localStorage.setItem('se4613240_scores', JSON.stringify(adminState.scores));
+      localStorage.setItem('se4613240_att_sessions', JSON.stringify(adminState.attSessions));
+      localStorage.setItem('se4613240_att_records', JSON.stringify(adminState.attRecords));
     }
 
     async function detectBackend() {
@@ -184,10 +276,38 @@
             const d2 = await r2.json();
             adminState.scores = d2.scores || [];
           }
+          const r3 = await fetch(`${adminState.apiUrl}/attendance/sessions`, { headers: { Authorization: `Bearer ${adminState.token}` } });
+          if (r3.ok) {
+            const d3 = await r3.json();
+            adminState.attSessions = d3.sessions || [];
+          }
+          const r4 = await fetch(`${adminState.apiUrl}/attendance/records`, { headers: { Authorization: `Bearer ${adminState.token}` } });
+          if (r4.ok) {
+            const d4 = await r4.json();
+            adminState.attRecords = d4.records || [];
+          }
+          adminState.students = JSON.parse(localStorage.getItem('se4613240_students') || '[]');
+          if (!adminState.selectedSessionId && adminState.attSessions.length) {
+            adminState.selectedSessionId = adminState.attSessions[0].id;
+          }
           return;
         } catch {}
       }
       loadLocalData();
+    }
+
+    function openProjectorModal(sessionId) {
+      const sess = adminState.attSessions.find((s) => s.id === sessionId);
+      if (!sess) return;
+      adminState.projectorSessionId = sessionId;
+      const count = adminState.attRecords.filter((r) => r.sessionId === sessionId && (r.status === 'present' || r.status === 'late')).length;
+      document.getElementById('projTopic').textContent = sess.topic;
+      document.getElementById('projMeta').textContent = `📅 ${sess.date} • หมู่เรียน: ${sess.section || 'ทุกหมู่เรียน'} • ${sess.isOpen ? '🟢 กำลังเปิดรับเช็คชื่อ' : '🔴 ปิดรับแล้ว'}`;
+      document.getElementById('projPin').textContent = sess.pin || '------';
+      document.getElementById('projCount').textContent = `✅ เช็คชื่อแล้ว ${count} คน`;
+      const modal = document.getElementById('projectorModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
     }
 
     function renderAdminPanel() {
@@ -196,7 +316,512 @@
         b.classList.toggle('active', b.getAttribute('data-atab') === adminState.activeTab);
       });
 
-      if (adminState.activeTab === 'students') {
+      if (adminState.activeTab === 'attendance') {
+        const activeSess = adminState.attSessions.find((s) => s.id === adminState.selectedSessionId) || adminState.attSessions[0] || null;
+        if (activeSess) adminState.selectedSessionId = activeSess.id;
+
+        const statusMap = {
+          present: '✅ มาเรียน',
+          late: '⏰ มาสาย',
+          leave: '📝 ลาเรียน',
+          absent: '❌ ขาดเรียน'
+        };
+
+        // Build unified student roster from registered students + anyone in attendance records
+        const rosterMap = new Map();
+        adminState.students.forEach((st) => {
+          rosterMap.set(st.studentCode.toLowerCase(), {
+            studentCode: st.studentCode,
+            fullName: st.fullName,
+            section: st.section || '01'
+          });
+        });
+        adminState.attRecords.forEach((r) => {
+          const key = r.studentCode.toLowerCase();
+          if (!rosterMap.has(key)) {
+            rosterMap.set(key, { studentCode: r.studentCode, fullName: r.fullName, section: r.section || '01' });
+          }
+        });
+        const roster = Array.from(rosterMap.values()).sort((a, b) => a.studentCode.localeCompare(b.studentCode));
+
+        let bodyHtml = '';
+
+        if (adminState.attSubTab === 'sessions') {
+          const sessRecords = activeSess ? adminState.attRecords.filter((r) => r.sessionId === activeSess.id) : [];
+          const recByCode = new Map();
+          sessRecords.forEach((r) => recByCode.set(r.studentCode.toLowerCase(), r));
+
+          // Roll-call rows: combine roster + any record in this session
+          const rollCallRows = roster.map((st) => {
+            const rec = recByCode.get(st.studentCode.toLowerCase()) || null;
+            return { ...st, rec };
+          });
+
+          const cPresent = sessRecords.filter((r) => r.status === 'present').length;
+          const cLate = sessRecords.filter((r) => r.status === 'late').length;
+          const cLeave = sessRecords.filter((r) => r.status === 'leave').length;
+          const cAbsent = sessRecords.filter((r) => r.status === 'absent').length;
+
+          bodyHtml = `
+            <div class="admin-grid-2" style="margin-bottom: 22px;">
+              <!-- Create New Attendance Session -->
+              <div style="padding: 18px; border-radius: var(--radius-md); background: var(--surface-muted); border: 1px solid var(--border);">
+                <h4 style="font-size: 1rem; margin-bottom: 12px;">➕ เปิดรอบเช็คชื่อใหม่</h4>
+                <form id="createAttSessionForm">
+                  <div class="form-group">
+                    <label>สัปดาห์และหัวข้อเรียน (ตาม มคอ.3)</label>
+                    <select id="attNewWeek">
+                      ${ATT_WEEK_TOPICS.map((w) => `<option value="${w.w}">${escapeHtml(w.label)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                      <label>วันที่เรียน</label>
+                      <input type="date" id="attNewDate" value="${new Date().toISOString().slice(0, 10)}" required />
+                    </div>
+                    <div class="form-group">
+                      <label>หมู่เรียน</label>
+                      <input type="text" id="attNewSection" value="ทุกหมู่เรียน" placeholder="เช่น 01 หรือ ทุกหมู่เรียน" />
+                    </div>
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                      <label>รหัส PIN 6 หลัก</label>
+                      <div style="display: flex; gap: 6px;">
+                        <input type="text" id="attNewPin" value="${genPin6()}" maxlength="6" required style="font-family: monospace; font-weight: 700; letter-spacing: 2px;" />
+                        <button type="button" id="attGenPinBtn" class="btn btn-secondary btn-xs" title="สุ่มรหัสใหม่">🎲</button>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>เวลาเปิดรับ</label>
+                      <select id="attNewDuration">
+                        <option value="0">ไม่จำกัดเวลา</option>
+                        <option value="15">15 นาที</option>
+                        <option value="30" selected>30 นาที</option>
+                        <option value="60">60 นาที</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>สายหลังเปิด</label>
+                      <select id="attNewLate">
+                        <option value="10">10 นาที</option>
+                        <option value="15" selected>15 นาที</option>
+                        <option value="30">30 นาที</option>
+                        <option value="0">ไม่นับสาย</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">🚀 เปิดรอบเช็คชื่อทันที</button>
+                </form>
+              </div>
+
+              <!-- Sessions List -->
+              <div>
+                <h4 style="font-size: 1rem; margin-bottom: 12px;">📅 รอบเช็คชื่อทั้งหมด (${adminState.attSessions.length} รอบ)</h4>
+                <div style="max-height: 315px; overflow-y: auto; padding-right: 4px;">
+                  ${
+                    adminState.attSessions.length
+                      ? adminState.attSessions
+                          .map((s) => {
+                            const cnt = adminState.attRecords.filter((r) => r.sessionId === s.id && (r.status === 'present' || r.status === 'late')).length;
+                            const isSel = activeSess && activeSess.id === s.id;
+                            return `
+                              <div class="ann-item" style="${isSel ? 'border-color: var(--primary); background: var(--primary-soft);' : ''}">
+                                <div style="flex: 1;">
+                                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                                    <span class="att-badge ${s.isOpen ? 'present' : 'absent'}">${s.isOpen ? '🟢 เปิดรับ' : '🔴 ปิดแล้ว'}</span>
+                                    <span style="font-family: monospace; font-weight: 700; font-size: 0.88rem; color: var(--primary);">PIN: ${escapeHtml(s.pin)}</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">เช็คแล้ว ${cnt} คน</span>
+                                  </div>
+                                  <div style="font-weight: 700; font-size: 0.88rem; margin-top: 4px;">${escapeHtml(s.topic)}</div>
+                                  <div style="font-size: 0.78rem; color: var(--text-muted);">📅 ${escapeHtml(s.date)} • หมู่: ${escapeHtml(s.section || 'ทุกหมู่เรียน')}</div>
+                                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                                    <button type="button" class="btn btn-primary btn-xs js-att-select" data-id="${escapeHtml(s.id)}">📋 เช็คชื่อรอบนี้</button>
+                                    <button type="button" class="btn btn-secondary btn-xs js-att-proj" data-id="${escapeHtml(s.id)}">📺 ฉายหน้าจอ</button>
+                                    <button type="button" class="btn btn-secondary btn-xs js-att-toggle" data-id="${escapeHtml(s.id)}">${s.isOpen ? '⏸️ ปิดรับ' : '▶️ เปิดใหม่'}</button>
+                                    <button type="button" class="btn btn-secondary btn-xs js-att-del" data-id="${escapeHtml(s.id)}">🗑️</button>
+                                  </div>
+                                </div>
+                              </div>`;
+                          })
+                          .join('')
+                      : '<p style="color: var(--text-muted);">ยังไม่มีรอบเช็คชื่อ — สร้างรอบใหม่ทางด้านซ้ายได้เลยครับ</p>'
+                  }
+                </div>
+              </div>
+            </div>
+
+            ${
+              activeSess
+                ? `
+                  <div style="border-top: 1px solid var(--border); padding-top: 18px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+                      <div>
+                        <h4 style="font-size: 1.02rem; margin: 0;">📋 เช็คชื่อรายบุคคล: ${escapeHtml(activeSess.topic)}</h4>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                          PIN: <strong>${escapeHtml(activeSess.pin)}</strong> • มาเรียน ${cPresent} • มาสาย ${cLate} • ลา ${cLeave} • ขาด ${cAbsent}
+                        </div>
+                      </div>
+                      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" id="projActiveBtn" class="btn btn-primary btn-xs">📺 ฉาย PIN หน้าห้อง</button>
+                        <button type="button" id="exportSessCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export CSV รอบนี้</button>
+                      </div>
+                    </div>
+
+                    <!-- Manual Add Check-in -->
+                    <form id="manualCheckinForm" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-muted); border: 1px solid var(--border); align-items: flex-end;">
+                      <div style="flex: 1; min-width: 130px;">
+                        <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">รหัสนักศึกษา</label>
+                        <input type="text" id="manCode" placeholder="664123456" required style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" />
+                      </div>
+                      <div style="flex: 1.5; min-width: 160px;">
+                        <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">ชื่อ-นามสกุล</label>
+                        <input type="text" id="manName" placeholder="นายสมชาย ใจดี" required style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" />
+                      </div>
+                      <div style="width: 90px;">
+                        <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">หมู่เรียน</label>
+                        <input type="text" id="manSec" value="01" style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" />
+                      </div>
+                      <div style="width: 125px;">
+                        <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">สถานะ</label>
+                        <select id="manStatus" style="width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);">
+                          <option value="present">✅ มาเรียน</option>
+                          <option value="late">⏰ มาสาย</option>
+                          <option value="leave">📝 ลาเรียน</option>
+                          <option value="absent">❌ ขาดเรียน</option>
+                        </select>
+                      </div>
+                      <div style="flex: 1; min-width: 130px;">
+                        <label style="display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px;">หมายเหตุ</label>
+                        <input type="text" id="manNote" placeholder="เช่น ลาป่วย" style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" />
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-xs" style="height: 35px;">➕ บันทึกเช็คชื่อ</button>
+                    </form>
+
+                    ${
+                      rollCallRows.length
+                        ? `<div class="schedule-table-wrap"><table class="schedule-table">
+                            <thead><tr><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>หมู่</th><th>สถานะปัจจุบัน</th><th>เปลี่ยนสถานะ (1 คลิก)</th><th>เวลา / หมายเหตุ</th></tr></thead>
+                            <tbody>
+                              ${rollCallRows
+                                .map((row) => {
+                                  const st = row.rec ? row.rec.status : '';
+                                  return `
+                                    <tr>
+                                      <td><strong>${escapeHtml(row.studentCode)}</strong></td>
+                                      <td>${escapeHtml(row.fullName)}</td>
+                                      <td>${escapeHtml(row.section)}</td>
+                                      <td>${st ? `<span class="att-badge ${st}">${statusMap[st]}</span>` : '<span style="font-size:0.8rem;color:var(--text-muted);">ยังไม่เช็คชื่อ</span>'}</td>
+                                      <td>
+                                        <div class="att-status-btn-group">
+                                          <button type="button" class="att-st-btn ${st === 'present' ? 'active-present' : ''} js-set-st" data-code="${escapeHtml(row.studentCode)}" data-name="${escapeHtml(row.fullName)}" data-sec="${escapeHtml(row.section)}" data-st="present">มา</button>
+                                          <button type="button" class="att-st-btn ${st === 'late' ? 'active-late' : ''} js-set-st" data-code="${escapeHtml(row.studentCode)}" data-name="${escapeHtml(row.fullName)}" data-sec="${escapeHtml(row.section)}" data-st="late">สาย</button>
+                                          <button type="button" class="att-st-btn ${st === 'leave' ? 'active-leave' : ''} js-set-st" data-code="${escapeHtml(row.studentCode)}" data-name="${escapeHtml(row.fullName)}" data-sec="${escapeHtml(row.section)}" data-st="leave">ลา</button>
+                                          <button type="button" class="att-st-btn ${st === 'absent' ? 'active-absent' : ''} js-set-st" data-code="${escapeHtml(row.studentCode)}" data-name="${escapeHtml(row.fullName)}" data-sec="${escapeHtml(row.section)}" data-st="absent">ขาด</button>
+                                        </div>
+                                      </td>
+                                      <td style="font-size: 0.78rem; color: var(--text-muted);">
+                                        ${row.rec?.checkedInAt ? new Date(row.rec.checkedInAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '-'}
+                                        ${row.rec?.note ? ` • ${escapeHtml(row.rec.note)}` : ''}
+                                      </td>
+                                    </tr>`;
+                                })
+                                .join('')}
+                            </tbody>
+                          </table></div>`
+                        : '<p style="color: var(--text-muted);">ยังไม่มีรายชื่อนักศึกษาในรอบนี้ — เมื่อนักศึกษาเช็คชื่อด้วย PIN หรืออาจารย์เพิ่มด้านบน รายชื่อจะแสดงทันทีครับ</p>'
+                    }
+                  </div>
+                `
+                : ''
+            }
+          `;
+        } else {
+          // Semester Summary Tab
+          const totalSess = Math.max(adminState.attSessions.length, 1);
+          const summaryRows = roster.map((st) => {
+            const recs = adminState.attRecords.filter((r) => r.studentCode.toLowerCase() === st.studentCode.toLowerCase());
+            const p = recs.filter((r) => r.status === 'present').length;
+            const l = recs.filter((r) => r.status === 'late').length;
+            const lv = recs.filter((r) => r.status === 'leave').length;
+            const ab = recs.filter((r) => r.status === 'absent').length;
+            const rate = Math.min(100, Math.round(((p + l) / totalSess) * 100));
+            const score = Math.min(10, Number((((p + l * 0.75 + lv * 0.5) / totalSess) * 10).toFixed(1)));
+            const risk = adminState.attSessions.length >= 2 && rate < 80;
+            return { ...st, p, l, lv, ab, rate, score, risk };
+          });
+
+          bodyHtml = `
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <div>
+                <h4 style="margin: 0; font-size: 1.02rem;">📊 สรุปการเข้าเรียนทั้งภาคการศึกษา (${adminState.attSessions.length} รอบเช็คชื่อ)</h4>
+                <div style="font-size: 0.82rem; color: var(--text-muted);">คำนวณคะแนนจิตพิสัย 10% (มา=1.0, สาย=0.75, ลา=0.5, ขาด=0) และแจ้งเตือนสิทธิ์สอบเกณฑ์ 80%</div>
+              </div>
+              <button type="button" id="exportSummaryCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export สรุปทั้งเทอม (CSV)</button>
+            </div>
+            ${
+              summaryRows.length
+                ? `<div class="schedule-table-wrap"><table class="schedule-table">
+                    <thead><tr><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>หมู่</th><th>มา</th><th>สาย</th><th>ลา</th><th>ขาด</th><th>ร้อยละ</th><th>จิตพิสัย (10)</th><th>สิทธิ์สอบ</th></tr></thead>
+                    <tbody>
+                      ${summaryRows
+                        .map(
+                          (r) => `
+                          <tr>
+                            <td><strong>${escapeHtml(r.studentCode)}</strong></td>
+                            <td>${escapeHtml(r.fullName)}</td>
+                            <td>${escapeHtml(r.section)}</td>
+                            <td style="color: var(--success); font-weight: 700;">${r.p}</td>
+                            <td style="color: #d97706; font-weight: 700;">${r.l}</td>
+                            <td style="color: #2563eb; font-weight: 700;">${r.lv}</td>
+                            <td style="color: #dc2626; font-weight: 700;">${r.ab}</td>
+                            <td><strong>${r.rate}%</strong></td>
+                            <td><strong>${r.score}</strong></td>
+                            <td><span class="att-badge ${r.risk ? 'absent' : 'present'}">${r.risk ? '⚠️ เสี่ยง (<80%)' : '✅ ปกติ'}</span></td>
+                          </tr>`
+                        )
+                        .join('')}
+                    </tbody>
+                  </table></div>`
+                : '<p style="color: var(--text-muted);">ยังไม่มีข้อมูลการเข้าเรียนของนักศึกษา</p>'
+            }
+          `;
+        }
+
+        panel.innerHTML = `
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
+            <h3 class="card-title" style="margin-bottom: 0;">✅ ระบบเช็คชื่อเข้าเรียน 4613240 วิศวกรรมซอฟต์แวร์</h3>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn ${adminState.attSubTab === 'sessions' ? 'btn-primary' : 'btn-secondary'} btn-xs js-att-sub" data-sub="sessions">📋 รอบเช็คชื่อ & เช็คชื่อรายบุคคล</button>
+              <button type="button" class="btn ${adminState.attSubTab === 'summary' ? 'btn-primary' : 'btn-secondary'} btn-xs js-att-sub" data-sub="summary">📊 สรุปทั้งเทอม & เกณฑ์ 80%</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        `;
+
+        // Sub-tab switch
+        panel.querySelectorAll('.js-att-sub').forEach((b) => {
+          b.addEventListener('click', () => {
+            adminState.attSubTab = b.getAttribute('data-sub');
+            renderAdminPanel();
+          });
+        });
+
+        // Generate random PIN
+        const genBtn = document.getElementById('attGenPinBtn');
+        if (genBtn) {
+          genBtn.addEventListener('click', () => {
+            document.getElementById('attNewPin').value = genPin6();
+          });
+        }
+
+        // Create attendance session
+        const createForm = document.getElementById('createAttSessionForm');
+        if (createForm) {
+          createForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const week = Number(document.getElementById('attNewWeek').value) || 1;
+            const wkObj = ATT_WEEK_TOPICS.find((x) => x.w === week);
+            const topic = wkObj ? wkObj.label : `สัปดาห์ที่ ${week}`;
+            const date = document.getElementById('attNewDate').value || new Date().toISOString().slice(0, 10);
+            const section = document.getElementById('attNewSection').value.trim() || 'ทุกหมู่เรียน';
+            const pin = document.getElementById('attNewPin').value.replace(/\D/g, '').slice(0, 6) || genPin6();
+            const durationMin = Number(document.getElementById('attNewDuration').value) || 0;
+            const lateAfterMin = Number(document.getElementById('attNewLate').value) || 0;
+
+            if (adminState.mode === 'live') {
+              const res = await fetch(`${adminState.apiUrl}/attendance/sessions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+                body: JSON.stringify({ week, topic, date, section, pin, durationMin, lateAfterMin })
+              });
+              const data = await res.json();
+              await syncDataFromSource();
+              if (data.session) adminState.selectedSessionId = data.session.id;
+            } else {
+              const now = Date.now();
+              const sess = {
+                id: 'att-sess-' + now,
+                week,
+                topic,
+                date,
+                section,
+                pin,
+                durationMin,
+                lateAfterMin,
+                isOpen: true,
+                openedAt: new Date(now).toISOString(),
+                closesAt: durationMin > 0 ? new Date(now + durationMin * 60 * 1000).toISOString() : null
+              };
+              adminState.attSessions.unshift(sess);
+              adminState.selectedSessionId = sess.id;
+              saveLocalData();
+            }
+            renderAdminPanel();
+          });
+        }
+
+        // Select session / Projector / Toggle / Delete
+        panel.querySelectorAll('.js-att-select').forEach((b) => {
+          b.addEventListener('click', () => {
+            adminState.selectedSessionId = b.getAttribute('data-id');
+            renderAdminPanel();
+          });
+        });
+        panel.querySelectorAll('.js-att-proj').forEach((b) => {
+          b.addEventListener('click', () => openProjectorModal(b.getAttribute('data-id')));
+        });
+        const projActiveBtn = document.getElementById('projActiveBtn');
+        if (projActiveBtn && activeSess) {
+          projActiveBtn.addEventListener('click', () => openProjectorModal(activeSess.id));
+        }
+        panel.querySelectorAll('.js-att-toggle').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = b.getAttribute('data-id');
+            const cur = adminState.attSessions.find((s) => s.id === id);
+            if (!cur) return;
+            const nextOpen = !cur.isOpen;
+            if (adminState.mode === 'live') {
+              await fetch(`${adminState.apiUrl}/attendance/sessions/${encodeURIComponent(id)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+                body: JSON.stringify({ isOpen: nextOpen })
+              });
+              await syncDataFromSource();
+            } else {
+              cur.isOpen = nextOpen;
+              if (nextOpen) {
+                cur.openedAt = new Date().toISOString();
+                cur.closesAt = cur.durationMin > 0 ? new Date(Date.now() + cur.durationMin * 60 * 1000).toISOString() : null;
+              }
+              saveLocalData();
+            }
+            renderAdminPanel();
+          });
+        });
+        panel.querySelectorAll('.js-att-del').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = b.getAttribute('data-id');
+            if (!confirm('ยืนยันลบรอบเช็คชื่อนี้และประวัติในรอบนี้ทั้งหมด?')) return;
+            if (adminState.mode === 'live') {
+              await fetch(`${adminState.apiUrl}/attendance/sessions/${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${adminState.token}` }
+              });
+              await syncDataFromSource();
+            } else {
+              adminState.attSessions = adminState.attSessions.filter((s) => s.id !== id);
+              adminState.attRecords = adminState.attRecords.filter((r) => r.sessionId !== id);
+              saveLocalData();
+            }
+            if (adminState.selectedSessionId === id) {
+              adminState.selectedSessionId = adminState.attSessions[0]?.id || '';
+            }
+            renderAdminPanel();
+          });
+        });
+
+        // Upsert helper for manual / 1-click status change
+        async function upsertAttendanceRecord(payload) {
+          if (adminState.mode === 'live') {
+            await fetch(`${adminState.apiUrl}/attendance/records`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminState.token}` },
+              body: JSON.stringify(payload)
+            });
+            await syncDataFromSource();
+          } else {
+            const idx = adminState.attRecords.findIndex(
+              (r) => r.sessionId === payload.sessionId && r.studentCode.toLowerCase() === payload.studentCode.toLowerCase()
+            );
+            if (idx >= 0) {
+              adminState.attRecords[idx].status = payload.status;
+              if (typeof payload.note === 'string' && payload.note) adminState.attRecords[idx].note = payload.note;
+              adminState.attRecords[idx].updatedAt = new Date().toISOString();
+            } else {
+              adminState.attRecords.unshift({
+                id: 'att-rec-' + Date.now(),
+                ...payload,
+                method: 'manual',
+                checkedInAt: new Date().toISOString()
+              });
+            }
+            saveLocalData();
+          }
+          renderAdminPanel();
+        }
+
+        // Manual check-in form
+        const manForm = document.getElementById('manualCheckinForm');
+        if (manForm && activeSess) {
+          manForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await upsertAttendanceRecord({
+              sessionId: activeSess.id,
+              week: activeSess.week,
+              topic: activeSess.topic,
+              date: activeSess.date,
+              studentCode: document.getElementById('manCode').value.trim(),
+              fullName: document.getElementById('manName').value.trim(),
+              section: document.getElementById('manSec').value.trim() || '01',
+              status: document.getElementById('manStatus').value,
+              note: document.getElementById('manNote').value.trim()
+            });
+          });
+        }
+
+        // 1-click status buttons
+        panel.querySelectorAll('.js-set-st').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!activeSess) return;
+            await upsertAttendanceRecord({
+              sessionId: activeSess.id,
+              week: activeSess.week,
+              topic: activeSess.topic,
+              date: activeSess.date,
+              studentCode: btn.getAttribute('data-code'),
+              fullName: btn.getAttribute('data-name'),
+              section: btn.getAttribute('data-sec'),
+              status: btn.getAttribute('data-st')
+            });
+          });
+        });
+
+        // Export Session CSV
+        const exportSessBtn = document.getElementById('exportSessCsvBtn');
+        if (exportSessBtn && activeSess) {
+          exportSessBtn.addEventListener('click', () => {
+            const recs = adminState.attRecords.filter((r) => r.sessionId === activeSess.id);
+            const rows = [
+              ['Week', 'Topic', 'Date', 'Student ID', 'Full Name', 'Section', 'Status', 'Method', 'Note', 'Checked In At'],
+              ...recs.map((r) => [r.week, r.topic, r.date, r.studentCode, r.fullName, r.section, r.status, r.method, r.note || '', r.checkedInAt || ''])
+            ];
+            downloadCsv(`4613240-attendance-week-${activeSess.week}-${activeSess.date}.csv`, rows);
+          });
+        }
+
+        // Export Semester Summary CSV
+        const exportSumBtn = document.getElementById('exportSummaryCsvBtn');
+        if (exportSumBtn) {
+          exportSumBtn.addEventListener('click', () => {
+            const totalSess = Math.max(adminState.attSessions.length, 1);
+            const rows = [
+              ['Student ID', 'Full Name', 'Section', 'Present', 'Late', 'Leave', 'Absent', 'Attendance %', 'Est. Score (10)', 'Exam Eligibility'],
+              ...roster.map((st) => {
+                const recs = adminState.attRecords.filter((r) => r.studentCode.toLowerCase() === st.studentCode.toLowerCase());
+                const p = recs.filter((r) => r.status === 'present').length;
+                const l = recs.filter((r) => r.status === 'late').length;
+                const lv = recs.filter((r) => r.status === 'leave').length;
+                const ab = recs.filter((r) => r.status === 'absent').length;
+                const rate = Math.min(100, Math.round(((p + l) / totalSess) * 100));
+                const score = Math.min(10, Number((((p + l * 0.75 + lv * 0.5) / totalSess) * 10).toFixed(1)));
+                return [st.studentCode, st.fullName, st.section, p, l, lv, ab, `${rate}%`, score, rate < 80 && adminState.attSessions.length >= 2 ? 'At Risk (<80%)' : 'Eligible'];
+              })
+            ];
+            downloadCsv('4613240-attendance-semester-summary.csv', rows);
+          });
+        }
+      } else if (adminState.activeTab === 'students') {
         panel.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
             <h3 class="card-title" style="margin-bottom: 0;">👩‍🎓 รายชื่อนักศึกษาที่ลงทะเบียน (${adminState.students.length} คน)</h3>
@@ -521,6 +1146,22 @@
           adminState.activeTab = btn.getAttribute('data-atab');
           renderAdminPanel();
         });
+      });
+
+      // Projector Modal Controls
+      const projModal = document.getElementById('projectorModal');
+      const closeProj = () => {
+        projModal.classList.remove('open');
+        projModal.setAttribute('aria-hidden', 'true');
+      };
+      document.getElementById('projectorClose').addEventListener('click', closeProj);
+      projModal.addEventListener('click', (e) => {
+        if (e.target === projModal) closeProj();
+      });
+      document.getElementById('projRefreshBtn').addEventListener('click', async () => {
+        await syncDataFromSource();
+        if (adminState.projectorSessionId) openProjectorModal(adminState.projectorSessionId);
+        renderAdminPanel();
       });
     });
   </script>

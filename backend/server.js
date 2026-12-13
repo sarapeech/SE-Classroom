@@ -101,7 +101,9 @@ function initDb() {
         }
       ],
       chapterLinks: {},
-      scores: []
+      scores: [],
+      attendanceSessions: [],
+      attendanceRecords: []
     };
     fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), 'utf8');
   }
@@ -109,7 +111,10 @@ function initDb() {
 
 function readDb() {
   initDb();
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (!Array.isArray(db.attendanceSessions)) db.attendanceSessions = [];
+  if (!Array.isArray(db.attendanceRecords)) db.attendanceRecords = [];
+  return db;
 }
 
 function writeDb(data) {
@@ -274,6 +279,223 @@ const server = http.createServer(async (req, res) => {
       if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
       const db = readDb();
       return sendJson(res, 200, { scores: db.scores });
+    }
+
+    // ==================== Attendance System Endpoints ====================
+    // List attendance sessions (PIN hidden for non-instructors)
+    if (pathname === '/api/attendance/sessions' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      const isInstructor = Boolean(user && user.role === 'instructor');
+      const db = readDb();
+      const sessions = db.attendanceSessions.map((s) => {
+        if (isInstructor) return s;
+        const { pin, ...publicSession } = s;
+        return publicSession;
+      });
+      return sendJson(res, 200, { sessions });
+    }
+
+    // Instructor Only: Create attendance session
+    if (pathname === '/api/attendance/sessions' && req.method === 'POST') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const { week, topic, date, section, pin, durationMin, lateAfterMin } = await parseBody(req);
+      const cleanPin = String(pin || Math.floor(100000 + Math.random() * 900000)).replace(/\D/g, '').slice(0, 6);
+      if (cleanPin.length < 4) return sendJson(res, 400, { error: 'PIN must be at least 4 digits' });
+      const now = Date.now();
+      const dur = Number(durationMin) || 0;
+      const session = {
+        id: 'att-sess-' + now,
+        week: Number(week) || 1,
+        topic: String(topic || `สัปดาห์ที่ ${week || 1}`).slice(0, 200),
+        date: String(date || new Date().toISOString().slice(0, 10)).slice(0, 20),
+        section: String(section || 'ทุกหมู่เรียน').slice(0, 40),
+        pin: cleanPin,
+        durationMin: dur,
+        lateAfterMin: Number(lateAfterMin) || 15,
+        isOpen: true,
+        openedAt: new Date(now).toISOString(),
+        closesAt: dur > 0 ? new Date(now + dur * 60 * 1000).toISOString() : null
+      };
+      const db = readDb();
+      db.attendanceSessions.unshift(session);
+      writeDb(db);
+      return sendJson(res, 201, { session });
+    }
+
+    // Instructor Only: Update / toggle attendance session
+    if (pathname.startsWith('/api/attendance/sessions/') && req.method === 'PUT') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const body = await parseBody(req);
+      const db = readDb();
+      const idx = db.attendanceSessions.findIndex((s) => s.id === id);
+      if (idx < 0) return sendJson(res, 404, { error: 'Session not found' });
+      const cur = db.attendanceSessions[idx];
+      if (typeof body.isOpen === 'boolean') {
+        cur.isOpen = body.isOpen;
+        if (body.isOpen) {
+          cur.openedAt = new Date().toISOString();
+          cur.closesAt = cur.durationMin > 0 ? new Date(Date.now() + cur.durationMin * 60 * 1000).toISOString() : null;
+        }
+      }
+      if (body.pin) cur.pin = String(body.pin).replace(/\D/g, '').slice(0, 6);
+      writeDb(db);
+      return sendJson(res, 200, { session: cur });
+    }
+
+    // Instructor Only: Delete attendance session
+    if (pathname.startsWith('/api/attendance/sessions/') && req.method === 'DELETE') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const db = readDb();
+      db.attendanceSessions = db.attendanceSessions.filter((s) => s.id !== id);
+      db.attendanceRecords = db.attendanceRecords.filter((r) => r.sessionId !== id);
+      writeDb(db);
+      return sendJson(res, 200, { deleted: id });
+    }
+
+    // Student Check-in with PIN
+    if (pathname === '/api/attendance/checkin' && req.method === 'POST') {
+      const { sessionId, pin, studentCode, fullName, section, email } = await parseBody(req);
+      const code = String(studentCode || '').trim();
+      const name = String(fullName || '').trim();
+      if (!sessionId || !pin || !code || !name) {
+        return sendJson(res, 400, { error: 'กรุณากรอกข้อมูลและรหัสเช็คชื่อให้ครบถ้วน' });
+      }
+      const db = readDb();
+      const session = db.attendanceSessions.find((s) => s.id === sessionId);
+      if (!session) return sendJson(res, 404, { error: 'ไม่พบรอบเช็คชื่อนี้' });
+      if (!session.isOpen) return sendJson(res, 400, { error: 'รอบเช็คชื่อนี้ปิดรับแล้ว' });
+      if (session.closesAt && Date.now() > new Date(session.closesAt).getTime()) {
+        session.isOpen = false;
+        writeDb(db);
+        return sendJson(res, 400, { error: 'หมดเวลาเช็คชื่อสำหรับรอบนี้แล้ว' });
+      }
+      if (String(pin).trim() !== String(session.pin).trim()) {
+        return sendJson(res, 401, { error: 'รหัสเช็คชื่อ (PIN) ไม่ถูกต้อง' });
+      }
+      const existing = db.attendanceRecords.find(
+        (r) => r.sessionId === sessionId && r.studentCode.toLowerCase() === code.toLowerCase()
+      );
+      if (existing) {
+        return sendJson(res, 409, { error: 'คุณได้เช็คชื่อในรอบนี้ไปแล้ว', record: existing });
+      }
+      const elapsedMin = (Date.now() - new Date(session.openedAt).getTime()) / 60000;
+      const status = session.lateAfterMin > 0 && elapsedMin > session.lateAfterMin ? 'late' : 'present';
+      const record = {
+        id: 'att-rec-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        sessionId: session.id,
+        week: session.week,
+        topic: session.topic,
+        date: session.date,
+        studentCode: code.slice(0, 30),
+        fullName: name.slice(0, 120),
+        section: String(section || '01').slice(0, 20),
+        email: String(email || '').slice(0, 120),
+        status,
+        method: 'pin',
+        note: '',
+        checkedInAt: new Date().toISOString()
+      };
+      db.attendanceRecords.unshift(record);
+      writeDb(db);
+      return sendJson(res, 201, { record });
+    }
+
+    // Student Leave Request
+    if (pathname === '/api/attendance/leave' && req.method === 'POST') {
+      const { week, topic, date, studentCode, fullName, section, leaveType, reason } = await parseBody(req);
+      const code = String(studentCode || '').trim();
+      const name = String(fullName || '').trim();
+      if (!code || !name || !reason) {
+        return sendJson(res, 400, { error: 'กรุณากรอกรหัสนักศึกษา ชื่อ-นามสกุล และเหตุผลการลา' });
+      }
+      const db = readDb();
+      const wk = Number(week) || 1;
+      const matchingSession = db.attendanceSessions.find((s) => s.week === wk);
+      const record = {
+        id: 'att-leave-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        sessionId: matchingSession ? matchingSession.id : `leave-w${wk}`,
+        week: wk,
+        topic: String(topic || (matchingSession ? matchingSession.topic : `สัปดาห์ที่ ${wk}`)).slice(0, 200),
+        date: String(date || new Date().toISOString().slice(0, 10)).slice(0, 20),
+        studentCode: code.slice(0, 30),
+        fullName: name.slice(0, 120),
+        section: String(section || '01').slice(0, 20),
+        status: 'leave',
+        method: 'leave-form',
+        note: `[${String(leaveType || 'ลา').slice(0, 30)}] ${String(reason).slice(0, 300)}`,
+        checkedInAt: new Date().toISOString()
+      };
+      db.attendanceRecords.unshift(record);
+      writeDb(db);
+      return sendJson(res, 201, { record });
+    }
+
+    // List attendance records (Instructor gets all; student can query by studentCode)
+    if (pathname === '/api/attendance/records' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      const db = readDb();
+      const studentCode = url.searchParams.get('studentCode');
+      if (user && user.role === 'instructor') {
+        return sendJson(res, 200, { records: db.attendanceRecords });
+      }
+      if (studentCode) {
+        const filtered = db.attendanceRecords.filter((r) => r.studentCode.toLowerCase() === studentCode.toLowerCase());
+        return sendJson(res, 200, { records: filtered });
+      }
+      return sendJson(res, 403, { error: 'Instructor permission or studentCode required' });
+    }
+
+    // Instructor Only: Manual roll-call / upsert attendance status
+    if (pathname === '/api/attendance/records' && req.method === 'PUT') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const { sessionId, week, topic, date, studentCode, fullName, section, status, note } = await parseBody(req);
+      const validStatuses = ['present', 'late', 'leave', 'absent'];
+      if (!sessionId || !studentCode || !validStatuses.includes(status)) {
+        return sendJson(res, 400, { error: 'Invalid attendance payload' });
+      }
+      const db = readDb();
+      const idx = db.attendanceRecords.findIndex(
+        (r) => r.sessionId === sessionId && r.studentCode.toLowerCase() === String(studentCode).toLowerCase()
+      );
+      if (idx >= 0) {
+        db.attendanceRecords[idx].status = status;
+        if (typeof note === 'string') db.attendanceRecords[idx].note = note.slice(0, 300);
+        db.attendanceRecords[idx].updatedAt = new Date().toISOString();
+      } else {
+        db.attendanceRecords.unshift({
+          id: 'att-rec-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          sessionId,
+          week: Number(week) || 1,
+          topic: String(topic || `สัปดาห์ที่ ${week || 1}`).slice(0, 200),
+          date: String(date || new Date().toISOString().slice(0, 20)),
+          studentCode: String(studentCode).trim().slice(0, 30),
+          fullName: String(fullName || studentCode).trim().slice(0, 120),
+          section: String(section || '01').slice(0, 20),
+          status,
+          method: 'manual',
+          note: String(note || '').slice(0, 300),
+          checkedInAt: new Date().toISOString()
+        });
+      }
+      writeDb(db);
+      return sendJson(res, 200, { ok: true, records: db.attendanceRecords });
+    }
+
+    // Instructor Only: Delete attendance record
+    if (pathname.startsWith('/api/attendance/records/') && req.method === 'DELETE') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const id = decodeURIComponent(pathname.split('/').pop());
+      const db = readDb();
+      db.attendanceRecords = db.attendanceRecords.filter((r) => r.id !== id);
+      writeDb(db);
+      return sendJson(res, 200, { deleted: id });
     }
 
     return sendJson(res, 404, { error: 'Endpoint not found' });

@@ -119,6 +119,97 @@ create policy "Instructors can delete announcements"
   to authenticated
   using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
 
+-- 5. Attendance Sessions Table (Instructor creates/manages sessions)
+create table if not exists public.se_attendance_sessions (
+  id uuid primary key default gen_random_uuid(),
+  week integer not null check (week between 1 and 17),
+  topic text not null,
+  session_date date not null default current_date,
+  section text not null default 'ทุกหมู่เรียน',
+  pin_code text not null check (char_length(pin_code) between 4 and 6),
+  duration_min integer not null default 30 check (duration_min >= 0),
+  late_after_min integer not null default 15 check (late_after_min >= 0),
+  is_open boolean not null default true,
+  opened_at timestamptz not null default now(),
+  closes_at timestamptz,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_se_att_sessions_week on public.se_attendance_sessions(week, session_date desc);
+create index if not exists idx_se_att_sessions_open on public.se_attendance_sessions(is_open) where is_open = true;
+
+alter table public.se_attendance_sessions enable row level security;
+
+create policy "Authenticated users can view attendance sessions"
+  on public.se_attendance_sessions for select
+  to authenticated
+  using (true);
+
+create policy "Instructors can insert attendance sessions"
+  on public.se_attendance_sessions for insert
+  to authenticated
+  with check (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
+create policy "Instructors can update attendance sessions"
+  on public.se_attendance_sessions for update
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
+create policy "Instructors can delete attendance sessions"
+  on public.se_attendance_sessions for delete
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
+-- 6. Attendance Records Table (Student check-in / leave + Instructor roll call)
+create table if not exists public.se_attendance_records (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references public.se_attendance_sessions(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete set null,
+  student_code text not null,
+  full_name text not null,
+  section text not null default '01',
+  status text not null check (status in ('present', 'late', 'leave', 'absent')),
+  method text not null default 'pin' check (method in ('pin', 'manual', 'leave-form')),
+  note text not null default '',
+  checked_in_at timestamptz not null default now(),
+  unique (session_id, student_code)
+);
+
+create index if not exists idx_se_att_records_session on public.se_attendance_records(session_id);
+create index if not exists idx_se_att_records_student on public.se_attendance_records(student_code);
+create index if not exists idx_se_att_records_user on public.se_attendance_records(user_id);
+
+alter table public.se_attendance_records enable row level security;
+
+create policy "Students read own attendance; instructors read all"
+  on public.se_attendance_records for select
+  to authenticated
+  using (
+    (select auth.uid()) = user_id
+    or exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid()))
+  );
+
+create policy "Students insert own attendance; instructors insert any"
+  on public.se_attendance_records for insert
+  to authenticated
+  with check (
+    (select auth.uid()) = user_id
+    or exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid()))
+  );
+
+create policy "Instructors can update attendance records"
+  on public.se_attendance_records for update
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
+create policy "Instructors can delete attendance records"
+  on public.se_attendance_records for delete
+  to authenticated
+  using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
+
 -- Explicit API Grants
 grant usage on schema public to anon, authenticated;
 grant select on public.se_announcements to anon, authenticated;
@@ -126,3 +217,5 @@ grant select, insert, update on public.se_students to authenticated;
 grant select, insert on public.se_quiz_scores to authenticated;
 grant insert, delete on public.se_announcements to authenticated;
 grant select on public.se_instructors to authenticated;
+grant select, insert, update, delete on public.se_attendance_sessions to authenticated;
+grant select, insert, update, delete on public.se_attendance_records to authenticated;

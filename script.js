@@ -7,6 +7,7 @@ const CONTENT = {
   th: {
     pageTitle: '4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) | มหาวิทยาลัยราชภัฏสงขลา',
     brandTitle: 'วิศวกรรมซอฟต์แวร์',
+    navAttendance: 'เช็คชื่อเข้าเรียน',
     navOverview: 'ภาพรวม',
     navOutcomes: 'ผลการเรียนรู้',
     navSyllabus: 'แผนการสอน',
@@ -51,9 +52,13 @@ const CONTENT = {
     badgeSemester: '📅 ภาคเรียนที่ 1/2569',
     badgeYear: '🎓 ชั้นปีที่ 3',
     badgeLocation: '🏛️ อาคาร 73',
+    ctaAttendance: '✅ เช็คชื่อเข้าเรียน',
     ctaSyllabus: 'ดูแผนการสอน 17 สัปดาห์',
     ctaAssessment: 'เกณฑ์การประเมินและคำนวณเกรด',
     ctaQr: '📱 QR Code ห้องเรียน',
+    attTag: 'ระบบเช็คชื่อเข้าเรียน • จิตพิสัย 10% (เกณฑ์เข้าเรียน ≥ 80%)',
+    attTitle: 'เช็คชื่อเข้าเรียนรายวิชาวิศวกรรมซอฟต์แวร์',
+    attSubtitle: 'เช็คชื่อด้วยรหัส PIN 6 หลักที่อาจารย์เปิดหน้าห้อง แจ้งลาเรียนออนไลน์ และตรวจสอบประวัติการเข้าเรียนได้ทันที',
     qrCardTitle: '📱 สแกน QR Code เข้าเว็บไซต์รายวิชา',
     qrZoomBtn: '🔍 ขยายฉายหน้าห้อง',
     qrDownloadBtn: '⬇️ ดาวน์โหลด QR',
@@ -681,6 +686,7 @@ const CONTENT = {
   en: {
     pageTitle: '4613240 Software Engineering | Songkhla Rajabhat University',
     brandTitle: 'Software Engineering',
+    navAttendance: 'Attendance',
     navOverview: 'Overview',
     navOutcomes: 'Outcomes',
     navSyllabus: 'Syllabus',
@@ -725,9 +731,13 @@ const CONTENT = {
     badgeSemester: '📅 Semester 1/2026 (2569)',
     badgeYear: '🎓 3rd Year',
     badgeLocation: '🏛️ Building 73',
+    ctaAttendance: '✅ Check-in Attendance',
     ctaSyllabus: 'Explore 17-Week Syllabus',
     ctaAssessment: 'Grading & Score Simulator',
     ctaQr: '📱 Classroom QR',
+    attTag: 'Classroom Attendance • 10% Participation (≥ 80% Required)',
+    attTitle: 'Software Engineering Attendance Check-in',
+    attSubtitle: 'Check in using the 6-digit classroom PIN, submit leave requests online, and track your attendance rate.',
     qrCardTitle: '📱 Scan QR Code to Open Course Site',
     qrZoomBtn: '🔍 Project Fullscreen',
     qrDownloadBtn: '⬇️ Download QR',
@@ -2824,9 +2834,12 @@ const CHAPTER_MODULES = {
 function loadGamify() {
   try {
     const raw = localStorage.getItem('se4613240_gamify');
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { completedChapters: [], quizBest: 0, flashFlips: 0, pokerReveals: 0, attendanceCheckins: 0, ...parsed };
+    }
   } catch (e) {}
-  return { completedChapters: [], quizBest: 0, flashFlips: 0, pokerReveals: 0 };
+  return { completedChapters: [], quizBest: 0, flashFlips: 0, pokerReveals: 0, attendanceCheckins: 0 };
 }
 
 function saveGamify() {
@@ -2871,7 +2884,8 @@ function syncStudentProgressToDirectory() {
     g.completedChapters.length * 80 +
     Math.min(g.quizBest, 8) * 25 +
     Math.min(g.flashFlips, 10) * 10 +
-    Math.min(g.pokerReveals, 5) * 20;
+    Math.min(g.pokerReveals, 5) * 20 +
+    Math.min(g.attendanceCheckins || 0, 15) * 25;
   const list = getRegisteredStudents();
   const idx = list.findIndex((s) => s.studentCode === stu.studentCode);
   if (idx >= 0) {
@@ -2907,6 +2921,9 @@ const state = {
   fontSize: localStorage.getItem('se4613240_fontSize') || 'md',
   gamify: loadGamify(),
   currentStudent: loadCurrentStudent(),
+  attTab: 'checkin',
+  attLookupCode: localStorage.getItem('se4613240_last_att_code') || '',
+  attFeedback: null,
   activeDomain: 0,
   activeChapterId: 'w1-2',
   chapterTabs: {},
@@ -4006,12 +4023,563 @@ function updateStudentAuthUI() {
   }
 }
 
+/* ==========================================================================
+   Classroom Attendance System (Student Front-Office)
+   Syncs with Live Backend API if connected, otherwise uses localStorage
+   ========================================================================== */
+const ATT_WEEK_TOPICS = [
+  { w: 1, th: 'สัปดาห์ที่ 1: บทที่ 1 แนวคิดพื้นฐานวิศวกรรมซอฟต์แวร์', en: 'Week 1: Ch.1 SE Principles & Process' },
+  { w: 2, th: 'สัปดาห์ที่ 2: บทที่ 1 SDLC, Agile & AI-Assisted SE', en: 'Week 2: Ch.1 SDLC, Agile & AI-Assisted SE' },
+  { w: 3, th: 'สัปดาห์ที่ 3: บทที่ 2 การบริหารโครงการและ Agile/Scrum', en: 'Week 3: Ch.2 Software Project Management' },
+  { w: 4, th: 'สัปดาห์ที่ 4: บทที่ 2 Planning Poker & Jira/Trello Lab', en: 'Week 4: Ch.2 Planning Poker & Jira/Trello Lab' },
+  { w: 5, th: 'สัปดาห์ที่ 5: บทที่ 3 การออกแบบซอฟต์แวร์และสถาปัตยกรรม', en: 'Week 5: Ch.3 Software Design & Architecture' },
+  { w: 6, th: 'สัปดาห์ที่ 6: บทที่ 3 หลักการ SOLID & Clean Code Lab', en: 'Week 6: Ch.3 SOLID Principles & Clean Code' },
+  { w: 7, th: 'สัปดาห์ที่ 7: บทที่ 4 Design Patterns (Creational/Structural)', en: 'Week 7: Ch.4 Design Patterns (Part 1)' },
+  { w: 8, th: 'สัปดาห์ที่ 8: บทที่ 4 Design Patterns & UML Diagram Lab', en: 'Week 8: Ch.4 Design Patterns & UML Lab' },
+  { w: 9, th: 'สัปดาห์ที่ 9: สอบกลางภาค (Midterm Exam)', en: 'Week 9: Midterm Examination' },
+  { w: 10, th: 'สัปดาห์ที่ 10: บทที่ 5 การทดสอบซอฟต์แวร์ (Unit & Integration)', en: 'Week 10: Ch.5 Software Testing (Unit/Integration)' },
+  { w: 11, th: 'สัปดาห์ที่ 11: บทที่ 5 API & E2E Testing (Postman/Playwright)', en: 'Week 11: Ch.5 API & E2E Testing Lab' },
+  { w: 12, th: 'สัปดาห์ที่ 12: บทที่ 6 การประกันคุณภาพ (SQA) & ISO/IEC 25010', en: 'Week 12: Ch.6 SQA & ISO/IEC 25010' },
+  { w: 13, th: 'สัปดาห์ที่ 13: บทที่ 6 Code Quality Audit & SonarQube Lab', en: 'Week 13: Ch.6 Code Quality & SonarQube Lab' },
+  { w: 14, th: 'สัปดาห์ที่ 14: บทที่ 7 CI/CD & DevOps (GitHub Actions)', en: 'Week 14: Ch.7 CI/CD & DevOps' },
+  { w: 15, th: 'สัปดาห์ที่ 15: บทที่ 8 การบำรุงรักษาซอฟต์แวร์ & Refactoring', en: 'Week 15: Ch.8 Maintenance & Refactoring' },
+  { w: 16, th: 'สัปดาห์ที่ 16: บทที่ 9 นำเสนอโครงงานกลุ่ม (Project Presentation)', en: 'Week 16: Ch.9 Group Project Presentations' },
+  { w: 17, th: 'สัปดาห์ที่ 17: สอบปลายภาค (Final Exam)', en: 'Week 17: Final Examination' }
+];
+
+function getLocalAttSessions() {
+  const raw = localStorage.getItem('se4613240_att_sessions');
+  if (raw !== null) {
+    try {
+      return JSON.parse(raw);
+    } catch {}
+  }
+  const seed = [
+    {
+      id: 'att-sess-demo-w1',
+      week: 1,
+      topic: ATT_WEEK_TOPICS[0].th,
+      date: new Date().toISOString().slice(0, 10),
+      section: 'ทุกหมู่เรียน',
+      pin: '461324',
+      durationMin: 0,
+      lateAfterMin: 15,
+      isOpen: true,
+      isDemoSeed: true,
+      openedAt: new Date().toISOString(),
+      closesAt: null
+    }
+  ];
+  localStorage.setItem('se4613240_att_sessions', JSON.stringify(seed));
+  return seed;
+}
+
+function getLocalAttRecords() {
+  try {
+    return JSON.parse(localStorage.getItem('se4613240_att_records') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalAttRecords(records) {
+  localStorage.setItem('se4613240_att_records', JSON.stringify(records));
+}
+
+function getAttStatusLabel(status, isTh) {
+  const map = {
+    present: isTh ? '✅ มาเรียน' : '✅ Present',
+    late: isTh ? '⏰ มาสาย' : '⏰ Late',
+    leave: isTh ? '📝 ลาเรียน' : '📝 Leave',
+    absent: isTh ? '❌ ขาดเรียน' : '❌ Absent'
+  };
+  return map[status] || status;
+}
+
+async function fetchAttendanceState(lookupCode) {
+  const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 1200);
+    const res = await fetch(`${apiUrl}/attendance/sessions`, { signal: ctrl.signal });
+    if (res.ok) {
+      const data = await res.json();
+      let records = [];
+      if (lookupCode) {
+        const r2 = await fetch(`${apiUrl}/attendance/records?studentCode=${encodeURIComponent(lookupCode)}`);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          records = d2.records || [];
+        }
+      }
+      return { mode: 'live', apiUrl, sessions: data.sessions || [], records };
+    }
+  } catch {}
+  const sessions = getLocalAttSessions();
+  const allRecords = getLocalAttRecords();
+  const records = lookupCode
+    ? allRecords.filter((r) => r.studentCode.toLowerCase() === lookupCode.toLowerCase())
+    : [];
+  return { mode: 'demo', apiUrl, sessions, records };
+}
+
+async function renderAttendanceSection() {
+  const container = document.getElementById('attendanceStudentApp');
+  if (!container) return;
+
+  const isTh = state.lang === 'th';
+  const stu = state.currentStudent;
+  const activeCode = stu ? stu.studentCode : state.attLookupCode;
+  const { mode, apiUrl, sessions, records } = await fetchAttendanceState(activeCode);
+
+  const now = Date.now();
+  const openSessions = sessions.filter((s) => s.isOpen && (!s.closesAt || new Date(s.closesAt).getTime() > now));
+
+  // Attendance stats for the active student
+  const counts = { present: 0, late: 0, leave: 0, absent: 0 };
+  records.forEach((r) => {
+    if (counts[r.status] !== undefined) counts[r.status] += 1;
+  });
+  const totalSessionsForRate = Math.max(sessions.length, records.length, 1);
+  const attendedEquivalent = counts.present + counts.late * 0.75 + counts.leave * 0.5;
+  const ratePct = records.length ? Math.min(100, Math.round(((counts.present + counts.late) / totalSessionsForRate) * 100)) : 0;
+  const estScore = records.length ? Math.min(10, Number(((attendedEquivalent / totalSessionsForRate) * 10).toFixed(1))) : 0;
+  const isAtRisk = sessions.length >= 2 && ratePct < 80;
+
+  const fbHtml = state.attFeedback
+    ? `<div class="att-msg ${state.attFeedback.ok ? 'ok' : 'err'}">${escapeHtmlSafe(state.attFeedback.msg)}</div>`
+    : '';
+
+  const openBannerHtml = openSessions.length
+    ? `
+      <div class="att-live-banner">
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--success);">
+            <span class="att-live-dot"></span>${isTh ? 'กำลังเปิดรับเช็คชื่อ' : 'Check-in Open Now'}
+          </div>
+          <div style="font-weight: 700; font-size: 0.95rem; margin-top: 2px;">${escapeHtmlSafe(openSessions[0].topic)}</div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">
+            📅 ${escapeHtmlSafe(openSessions[0].date)} • ${isTh ? 'หมู่เรียน' : 'Section'}: ${escapeHtmlSafe(openSessions[0].section || 'ทุกหมู่เรียน')}
+            ${openSessions[0].closesAt ? ` • ⏱️ ${isTh ? 'ปิดรับ' : 'Closes'} ${new Date(openSessions[0].closesAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}` : ''}
+          </div>
+        </div>
+        ${
+          openSessions[0].isDemoSeed && mode === 'demo'
+            ? `<span class="att-badge present" title="Demo PIN">Demo PIN: 461324</span>`
+            : `<span class="att-badge present">${isTh ? 'พร้อมเช็คชื่อ' : 'Active'}</span>`
+        }
+      </div>
+    `
+    : `
+      <div class="att-live-banner closed">
+        <div>
+          <div style="font-weight: 700; font-size: 0.92rem;">⏸️ ${isTh ? 'ยังไม่มีรอบเช็คชื่อที่เปิดอยู่ในขณะนี้' : 'No open check-in session right now'}</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+            ${isTh ? 'กรุณารออาจารย์เปิดรอบเช็คชื่อหน้าห้องเรียน หรือสามารถแจ้งลาเรียนในแท็บด้านข้างได้' : 'Please wait for the instructor to open a session, or submit a leave request.'}
+          </div>
+        </div>
+        <a href="admin.html" class="btn btn-secondary btn-xs">${isTh ? '🔐 อาจารย์เปิดรอบ' : '🔐 Instructor'}</a>
+      </div>
+    `;
+
+  const studentIdentityHtml = stu
+    ? `
+      <div class="att-stu-pill">
+        <div>
+          <strong>🎓 ${escapeHtmlSafe(stu.fullName)}</strong>
+          <span style="color: var(--text-muted); margin-left: 6px;">${escapeHtmlSafe(stu.studentCode)} (${isTh ? 'หมู่' : 'Sec'} ${escapeHtmlSafe(stu.section || '01')})</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs js-open-stu-auth">${isTh ? 'เปลี่ยนบัญชี' : 'Switch'}</button>
+      </div>
+    `
+    : `
+      <div class="att-form-row">
+        <div class="att-field">
+          <label for="attStuCode">${isTh ? 'รหัสนักศึกษา *' : 'Student ID *'}</label>
+          <input type="text" id="attStuCode" value="${escapeHtmlSafe(state.attLookupCode)}" placeholder="เช่น 664123456" required />
+        </div>
+        <div class="att-field">
+          <label for="attStuSec">${isTh ? 'หมู่เรียน' : 'Section'}</label>
+          <input type="text" id="attStuSec" value="01" placeholder="01" />
+        </div>
+      </div>
+      <div class="att-field">
+        <label for="attStuName">${isTh ? 'ชื่อ-นามสกุล *' : 'Full Name *'}</label>
+        <input type="text" id="attStuName" placeholder="${isTh ? 'เช่น นายสมชาย ใจดี' : 'e.g. Somchai Jaidee'}" required />
+      </div>
+    `;
+
+  const leftBodyHtml =
+    state.attTab === 'checkin'
+      ? `
+        ${openBannerHtml}
+        ${fbHtml}
+        <form id="attCheckinForm">
+          ${
+            openSessions.length > 1
+              ? `<div class="att-field">
+                  <label for="attSessionSelect">${isTh ? 'เลือกรอบเช็คชื่อ' : 'Select Session'}</label>
+                  <select id="attSessionSelect">
+                    ${openSessions.map((s) => `<option value="${escapeHtmlSafe(s.id)}">${escapeHtmlSafe(s.topic)} (${escapeHtmlSafe(s.date)})</option>`).join('')}
+                  </select>
+                </div>`
+              : `<input type="hidden" id="attSessionSelect" value="${openSessions[0] ? escapeHtmlSafe(openSessions[0].id) : ''}" />`
+          }
+          ${studentIdentityHtml}
+          <div class="att-field">
+            <label for="attPinInput">${isTh ? 'รหัสเช็คชื่อ 6 หลัก (PIN จากอาจารย์หน้าห้อง) *' : '6-Digit Classroom PIN *'}</label>
+            <input type="text" id="attPinInput" class="att-pin-input" inputmode="numeric" maxlength="6" placeholder="• • • • • •" required ${openSessions.length ? '' : 'disabled'} />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" ${openSessions.length ? '' : 'disabled'}>
+            ✅ ${isTh ? 'ยืนยันเช็คชื่อเข้าเรียน (+25 XP)' : 'Submit Attendance Check-in (+25 XP)'}
+          </button>
+        </form>
+      `
+      : `
+        ${fbHtml}
+        <form id="attLeaveForm">
+          ${studentIdentityHtml}
+          <div class="att-form-row">
+            <div class="att-field">
+              <label for="attLeaveWeek">${isTh ? 'สัปดาห์ที่ขอลา *' : 'Week *'}</label>
+              <select id="attLeaveWeek">
+                ${ATT_WEEK_TOPICS.map((w) => `<option value="${w.w}">${escapeHtmlSafe(isTh ? w.th : w.en)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="att-field">
+              <label for="attLeaveType">${isTh ? 'ประเภทการลา' : 'Leave Type'}</label>
+              <select id="attLeaveType">
+                <option value="ลาป่วย">${isTh ? '🤒 ลาป่วย (Sick Leave)' : '🤒 Sick Leave'}</option>
+                <option value="ลากิจ">${isTh ? '📋 ลากิจ (Personal Leave)' : '📋 Personal Leave'}</option>
+                <option value="ติดภารกิจมหาวิทยาลัย">${isTh ? '🏛️ กิจกรรมมหาวิทยาลัย (University Activity)' : '🏛️ University Activity'}</option>
+              </select>
+            </div>
+          </div>
+          <div class="att-field">
+            <label for="attLeaveReason">${isTh ? 'เหตุผลการลา / หมายเหตุ *' : 'Reason / Details *'}</label>
+            <textarea id="attLeaveReason" rows="3" placeholder="${isTh ? 'ระบุอาการหรือเหตุผลความจำเป็นในการลาเรียน...' : 'Provide reason for leave...'}" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            📩 ${isTh ? 'ส่งใบแจ้งลาเรียนให้อาจารย์' : 'Submit Leave Request'}
+          </button>
+        </form>
+      `;
+
+  container.innerHTML = `
+    <div class="att-grid">
+      <!-- Left: Check-in & Leave Request -->
+      <div class="card">
+        <div class="tabs-bar" style="margin-bottom: 16px;">
+          <button type="button" class="tab-btn ${state.attTab === 'checkin' ? 'active' : ''}" data-atttab="checkin" style="flex: 1;">
+            🔑 ${isTh ? 'เช็คชื่อด้วย PIN' : 'PIN Check-in'}
+          </button>
+          <button type="button" class="tab-btn ${state.attTab === 'leave' ? 'active' : ''}" data-atttab="leave" style="flex: 1;">
+            📝 ${isTh ? 'แจ้งลาเรียน' : 'Leave Request'}
+          </button>
+        </div>
+        ${leftBodyHtml}
+      </div>
+
+      <!-- Right: My Attendance History & 80% Eligibility -->
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
+          <h3 class="card-title" style="margin-bottom: 0;">📊 ${isTh ? 'สถิติและประวัติการเข้าเรียนของฉัน' : 'My Attendance Summary'}</h3>
+          <span class="att-badge ${mode === 'live' ? 'present' : 'leave'}">${mode === 'live' ? '🟢 Live API' : '🟡 Local Sync'}</span>
+        </div>
+
+        ${
+          !stu
+            ? `<form id="attLookupForm" style="display: flex; gap: 8px; margin-bottom: 14px;">
+                <input type="text" id="attLookupInput" value="${escapeHtmlSafe(activeCode)}" placeholder="${isTh ? 'ค้นหาด้วยรหัสนักศึกษา เช่น 664123456' : 'Look up by Student ID'}" style="flex: 1; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+                <button type="submit" class="btn btn-secondary btn-xs">🔍 ${isTh ? 'ดูประวัติ' : 'Lookup'}</button>
+              </form>`
+            : ''
+        }
+
+        <div class="att-kpi-grid">
+          <div class="att-kpi"><div class="att-kpi-val" style="color: var(--success);">${counts.present}</div><div class="att-kpi-lbl">${isTh ? 'มาเรียน' : 'Present'}</div></div>
+          <div class="att-kpi"><div class="att-kpi-val" style="color: #d97706;">${counts.late}</div><div class="att-kpi-lbl">${isTh ? 'มาสาย' : 'Late'}</div></div>
+          <div class="att-kpi"><div class="att-kpi-val" style="color: #2563eb;">${counts.leave}</div><div class="att-kpi-lbl">${isTh ? 'ลาเรียน' : 'Leave'}</div></div>
+          <div class="att-kpi"><div class="att-kpi-val" style="color: #dc2626;">${counts.absent}</div><div class="att-kpi-lbl">${isTh ? 'ขาดเรียน' : 'Absent'}</div></div>
+        </div>
+
+        <div class="att-progress-wrap">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 700;">
+            <span>${isTh ? 'อัตราการเข้าเรียน (เกณฑ์ ≥ 80%)' : 'Attendance Rate (≥ 80% Required)'}</span>
+            <span style="color: ${isAtRisk ? '#dc2626' : 'var(--success)'};">${ratePct}% • ${isTh ? 'จิตพิสัยคาดการณ์' : 'Est.'} ${estScore}/10</span>
+          </div>
+          <div class="att-progress-track">
+            <div class="att-progress-fill ${isAtRisk ? 'warn' : ''}" style="width: ${ratePct}%;"></div>
+          </div>
+          <div style="font-size: 0.78rem; color: ${isAtRisk ? '#dc2626' : 'var(--text-muted)'};">
+            ${
+              !activeCode
+                ? isTh
+                  ? 'กรุณาเข้าสู่ระบบหรือเช็คชื่อครั้งแรกเพื่อดูสถิติส่วนตัว'
+                  : 'Sign in or check in once to track your personal stats.'
+                : isAtRisk
+                  ? isTh
+                    ? '⚠️ อัตราการเข้าเรียนต่ำกว่า 80% โปรดเข้าเรียนสม่ำเสมอหรือติดต่ออาจารย์ผู้สอน'
+                    : '⚠️ Below 80% threshold. Please contact your instructor.'
+                  : isTh
+                    ? '✅ สถานะการเข้าเรียนอยู่ในเกณฑ์ปกติ'
+                    : '✅ Attendance standing is on track.'
+            }
+          </div>
+        </div>
+
+        ${
+          records.length
+            ? `<div class="schedule-table-wrap" style="max-height: 270px; overflow-y: auto;">
+                <table class="schedule-table">
+                  <thead><tr><th>${isTh ? 'สัปดาห์/หัวข้อ' : 'Week / Topic'}</th><th>${isTh ? 'สถานะ' : 'Status'}</th><th>${isTh ? 'เวลาบันทึก' : 'Recorded'}</th></tr></thead>
+                  <tbody>
+                    ${records
+                      .map(
+                        (r) => `
+                        <tr>
+                          <td>
+                            <div style="font-weight: 600; font-size: 0.84rem;">${escapeHtmlSafe(r.topic || `สัปดาห์ที่ ${r.week}`)}</div>
+                            ${r.note ? `<div style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtmlSafe(r.note)}</div>` : ''}
+                          </td>
+                          <td><span class="att-badge ${escapeHtmlSafe(r.status)}">${getAttStatusLabel(r.status, isTh)}</span></td>
+                          <td style="font-size: 0.78rem; white-space: nowrap;">${r.checkedInAt ? new Date(r.checkedInAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : escapeHtmlSafe(r.date || '-')}</td>
+                        </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>`
+            : `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 14px 0;">
+                ${isTh ? 'ยังไม่มีประวัติการเช็คชื่อสำหรับรหัสนี้' : 'No attendance records found yet.'}
+              </p>`
+        }
+      </div>
+    </div>
+  `;
+
+  // Tab switchers
+  container.querySelectorAll('[data-atttab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.attTab = btn.getAttribute('data-atttab');
+      state.attFeedback = null;
+      renderAttendanceSection();
+    });
+  });
+
+  // Switch student account button
+  container.querySelectorAll('.js-open-stu-auth').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stuBtn = document.getElementById('studentAuthBtn');
+      if (stuBtn) stuBtn.click();
+    });
+  });
+
+  // Lookup form
+  const lookupForm = document.getElementById('attLookupForm');
+  if (lookupForm) {
+    lookupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.attLookupCode = document.getElementById('attLookupInput').value.trim();
+      localStorage.setItem('se4613240_last_att_code', state.attLookupCode);
+      renderAttendanceSection();
+    });
+  }
+
+  // Helper to ensure student appears in local directory if not registered
+  function ensureStudentInDirectory(studentCode, fullName, section) {
+    const dir = getRegisteredStudents();
+    if (!dir.some((s) => s.studentCode.toLowerCase() === studentCode.toLowerCase())) {
+      dir.unshift({
+        id: 'stu-' + Date.now(),
+        studentCode,
+        fullName,
+        section: section || '01',
+        email: '-',
+        xp: 25,
+        completedCount: 0,
+        registeredAt: new Date().toISOString()
+      });
+      saveRegisteredStudents(dir);
+    }
+  }
+
+  // PIN Check-in Form
+  const checkinForm = document.getElementById('attCheckinForm');
+  if (checkinForm) {
+    checkinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sessionId = document.getElementById('attSessionSelect').value;
+      const pin = document.getElementById('attPinInput').value.trim();
+      const studentCode = stu ? stu.studentCode : document.getElementById('attStuCode').value.trim();
+      const fullName = stu ? stu.fullName : document.getElementById('attStuName').value.trim();
+      const section = stu ? stu.section || '01' : (document.getElementById('attStuSec')?.value.trim() || '01');
+      const email = stu ? stu.email || '' : '';
+
+      if (!sessionId || !pin || !studentCode || !fullName) {
+        state.attFeedback = { ok: false, msg: isTh ? 'กรุณากรอกข้อมูลและรหัส PIN ให้ครบถ้วน' : 'Please fill in all required fields and PIN.' };
+        return renderAttendanceSection();
+      }
+
+      if (mode === 'live') {
+        try {
+          const res = await fetch(`${apiUrl}/attendance/checkin`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId, pin, studentCode, fullName, section, email })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            state.attFeedback = { ok: false, msg: data.error || 'Check-in failed' };
+            return renderAttendanceSection();
+          }
+          state.attLookupCode = studentCode;
+          localStorage.setItem('se4613240_last_att_code', studentCode);
+          state.gamify.attendanceCheckins = (state.gamify.attendanceCheckins || 0) + 1;
+          saveGamify();
+          renderQuestHud();
+          syncStudentProgressToDirectory();
+          state.attFeedback = {
+            ok: true,
+            msg: isTh
+              ? `✅ เช็คชื่อสำเร็จ! สถานะ: ${getAttStatusLabel(data.record.status, true)} (+25 XP)`
+              : `✅ Checked in! Status: ${getAttStatusLabel(data.record.status, false)} (+25 XP)`
+          };
+          return renderAttendanceSection();
+        } catch {
+          state.attFeedback = { ok: false, msg: isTh ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' : 'Server connection failed.' };
+          return renderAttendanceSection();
+        }
+      }
+
+      // Local Static Demo Mode
+      const allSessions = getLocalAttSessions();
+      const target = allSessions.find((s) => s.id === sessionId);
+      if (!target || !target.isOpen) {
+        state.attFeedback = { ok: false, msg: isTh ? 'รอบเช็คชื่อนี้ปิดรับแล้ว' : 'This session is closed.' };
+        return renderAttendanceSection();
+      }
+      if (target.closesAt && Date.now() > new Date(target.closesAt).getTime()) {
+        state.attFeedback = { ok: false, msg: isTh ? 'หมดเวลาเช็คชื่อสำหรับรอบนี้แล้ว' : 'Check-in window has expired.' };
+        return renderAttendanceSection();
+      }
+      if (String(pin) !== String(target.pin)) {
+        state.attFeedback = { ok: false, msg: isTh ? '❌ รหัสเช็คชื่อ (PIN) ไม่ถูกต้อง กรุณาตรวจสอบกับอาจารย์หน้าห้อง' : '❌ Invalid PIN code.' };
+        return renderAttendanceSection();
+      }
+      const allRecs = getLocalAttRecords();
+      if (allRecs.some((r) => r.sessionId === sessionId && r.studentCode.toLowerCase() === studentCode.toLowerCase())) {
+        state.attFeedback = { ok: false, msg: isTh ? '⚠️ รหัสนักศึกษานี้ได้เช็คชื่อในรอบนี้ไปแล้ว' : '⚠️ You have already checked in for this session.' };
+        return renderAttendanceSection();
+      }
+      const elapsedMin = (Date.now() - new Date(target.openedAt).getTime()) / 60000;
+      const status = target.lateAfterMin > 0 && elapsedMin > target.lateAfterMin ? 'late' : 'present';
+      allRecs.unshift({
+        id: 'att-rec-' + Date.now(),
+        sessionId: target.id,
+        week: target.week,
+        topic: target.topic,
+        date: target.date,
+        studentCode,
+        fullName,
+        section,
+        email,
+        status,
+        method: 'pin',
+        note: '',
+        checkedInAt: new Date().toISOString()
+      });
+      saveLocalAttRecords(allRecs);
+      ensureStudentInDirectory(studentCode, fullName, section);
+      state.attLookupCode = studentCode;
+      localStorage.setItem('se4613240_last_att_code', studentCode);
+      state.gamify.attendanceCheckins = (state.gamify.attendanceCheckins || 0) + 1;
+      saveGamify();
+      renderQuestHud();
+      syncStudentProgressToDirectory();
+      state.attFeedback = {
+        ok: true,
+        msg: isTh
+          ? `✅ เช็คชื่อสำเร็จ! สถานะ: ${getAttStatusLabel(status, true)} (+25 XP)`
+          : `✅ Checked in! Status: ${getAttStatusLabel(status, false)} (+25 XP)`
+      };
+      renderAttendanceSection();
+    });
+  }
+
+  // Leave Request Form
+  const leaveForm = document.getElementById('attLeaveForm');
+  if (leaveForm) {
+    leaveForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const week = Number(document.getElementById('attLeaveWeek').value) || 1;
+      const leaveType = document.getElementById('attLeaveType').value;
+      const reason = document.getElementById('attLeaveReason').value.trim();
+      const studentCode = stu ? stu.studentCode : document.getElementById('attStuCode').value.trim();
+      const fullName = stu ? stu.fullName : document.getElementById('attStuName').value.trim();
+      const section = stu ? stu.section || '01' : (document.getElementById('attStuSec')?.value.trim() || '01');
+      const wkObj = ATT_WEEK_TOPICS.find((x) => x.w === week);
+      const topic = wkObj ? wkObj.th : `สัปดาห์ที่ ${week}`;
+      const date = new Date().toISOString().slice(0, 10);
+
+      if (!studentCode || !fullName || !reason) {
+        state.attFeedback = { ok: false, msg: isTh ? 'กรุณากรอกข้อมูลและเหตุผลการลาให้ครบถ้วน' : 'Please fill in all fields.' };
+        return renderAttendanceSection();
+      }
+
+      if (mode === 'live') {
+        try {
+          const res = await fetch(`${apiUrl}/attendance/leave`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ week, topic, date, studentCode, fullName, section, leaveType, reason })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            state.attFeedback = { ok: false, msg: data.error || 'Leave request failed' };
+            return renderAttendanceSection();
+          }
+          state.attLookupCode = studentCode;
+          localStorage.setItem('se4613240_last_att_code', studentCode);
+          state.attFeedback = { ok: true, msg: isTh ? '📩 ส่งใบแจ้งลาเรียนเรียบร้อยแล้ว อาจารย์จะเห็นบันทึกในระบบหลังบ้าน' : '📩 Leave request submitted.' };
+          return renderAttendanceSection();
+        } catch {}
+      }
+
+      const allSessions = getLocalAttSessions();
+      const matched = allSessions.find((s) => s.week === week);
+      const allRecs = getLocalAttRecords();
+      allRecs.unshift({
+        id: 'att-leave-' + Date.now(),
+        sessionId: matched ? matched.id : `leave-w${week}`,
+        week,
+        topic,
+        date,
+        studentCode,
+        fullName,
+        section,
+        status: 'leave',
+        method: 'leave-form',
+        note: `[${leaveType}] ${reason}`,
+        checkedInAt: new Date().toISOString()
+      });
+      saveLocalAttRecords(allRecs);
+      ensureStudentInDirectory(studentCode, fullName, section);
+      state.attLookupCode = studentCode;
+      localStorage.setItem('se4613240_last_att_code', studentCode);
+      state.attFeedback = { ok: true, msg: isTh ? '📩 ส่งใบแจ้งลาเรียนเรียบร้อยแล้ว อาจารย์จะเห็นบันทึกในระบบหลังบ้าน' : '📩 Leave request submitted.' };
+      renderAttendanceSection();
+    });
+  }
+}
+
 function renderAll() {
   renderStaticTexts();
   updateStudentAuthUI();
   renderQuestHud();
   syncStudentProgressToDirectory();
   renderAnnouncementsBanner();
+  renderAttendanceSection();
   renderDomains();
   renderSyllabus();
   renderChaptersHub();
@@ -4478,6 +5046,7 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('se4613240_current_student', JSON.stringify(state.currentStudent));
     syncStudentProgressToDirectory();
     updateStudentAuthUI();
+    renderAttendanceSection();
     regForm.reset();
     showStuMsg(state.lang === 'th' ? '✅ ลงทะเบียนสำเร็จ! ยินดีต้อนรับเข้าสู่ห้องเรียน' : '✅ Registration successful! Welcome to SE Classroom.', true);
     setTimeout(() => renderStuModalView(), 900);
@@ -4499,6 +5068,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.currentStudent = { studentCode: found.studentCode, fullName: found.fullName, section: found.section, email: found.email };
     localStorage.setItem('se4613240_current_student', JSON.stringify(state.currentStudent));
     updateStudentAuthUI();
+    renderAttendanceSection();
     loginForm.reset();
     renderStuModalView();
   });
@@ -4507,6 +5077,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.currentStudent = null;
     localStorage.removeItem('se4613240_current_student');
     updateStudentAuthUI();
+    renderAttendanceSection();
     renderStuModalView();
   });
 
