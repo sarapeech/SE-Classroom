@@ -3340,6 +3340,133 @@ img {
 }
 
 /* ==========================================================================
+   Teaching Evaluation Form (SKRU 34-Item Likert Scale + Log)
+   ========================================================================== */
+.eval-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.eval-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+  font-size: 0.88rem;
+}
+
+.eval-section-block {
+  margin-bottom: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.eval-section-head {
+  padding: 12px 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.96rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.eval-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.eval-row:nth-child(even) {
+  background: var(--surface-muted);
+}
+
+.eval-num {
+  font-weight: 700;
+  color: var(--primary);
+  text-align: center;
+  font-size: 0.86rem;
+}
+
+.eval-text {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.eval-scale-group {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.eval-score-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: all var(--transition);
+}
+
+.eval-score-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.eval-score-btn.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+
+[data-theme="dark"] .eval-score-btn.selected {
+  color: #0b1120;
+}
+
+.eval-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+
+@media (max-width: 720px) {
+  .eval-row {
+    grid-template-columns: 28px 1fr;
+  }
+  .eval-scale-group {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+}
+
+/* ==========================================================================
    QR Code Card & Classroom Projector Modal
    ========================================================================== */
 .qr-inline-box {

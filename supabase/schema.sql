@@ -244,6 +244,38 @@ create policy "Instructors can delete activity logs"
   to authenticated
   using (exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid())));
 
+-- 8. Teaching Evaluation Responses & Access Logs (Official SKRU 34-Item Form)
+create table if not exists public.se_evaluations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  student_code text not null,
+  student_name text not null,
+  section text not null default '01',
+  gpax numeric(3,2),
+  answers jsonb not null,
+  overall_mean numeric(4,2) not null,
+  comment text not null default '',
+  submitted_at timestamptz not null default now()
+);
+
+create index if not exists idx_se_evaluations_code on public.se_evaluations(student_code);
+create index if not exists idx_se_evaluations_submitted on public.se_evaluations(submitted_at desc);
+
+alter table public.se_evaluations enable row level security;
+
+create policy "Students can submit evaluation"
+  on public.se_evaluations for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Students read own evaluation; instructors read all"
+  on public.se_evaluations for select
+  to authenticated
+  using (
+    (select auth.uid()) = user_id
+    or exists (select 1 from public.se_instructors i where i.user_id = (select auth.uid()))
+  );
+
 -- Explicit API Grants
 grant usage on schema public to anon, authenticated;
 grant select on public.se_announcements to anon, authenticated;
@@ -255,3 +287,4 @@ grant select, insert, update, delete on public.se_attendance_sessions to authent
 grant select, insert, update, delete on public.se_attendance_records to authenticated;
 grant insert on public.se_activity_logs to anon, authenticated;
 grant select, delete on public.se_activity_logs to authenticated;
+grant select, insert on public.se_evaluations to authenticated;

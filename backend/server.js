@@ -700,6 +700,63 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
+    // ==================== Teaching Evaluation & evaluation.log ====================
+    if (pathname === '/api/evaluations' && req.method === 'POST') {
+      const body = await parseBody(req);
+      if (!body.studentCode || !body.answers) {
+        return sendJson(res, 400, { error: 'studentCode and answers are required' });
+      }
+      const db = readDb();
+      if (!Array.isArray(db.evaluations)) db.evaluations = [];
+      const rec = {
+        id: body.id || 'eval-' + Date.now(),
+        studentCode: String(body.studentCode).slice(0, 40),
+        studentName: String(body.studentName || '').slice(0, 120),
+        section: String(body.section || '01').slice(0, 20),
+        gpax: body.gpax ? Number(body.gpax) : null,
+        answers: body.answers,
+        overallMean: Number(body.overallMean) || 0,
+        comment: String(body.comment || '').slice(0, 1000),
+        submittedAt: body.submittedAt || new Date().toISOString()
+      };
+      db.evaluations.unshift(rec);
+      writeDb(db);
+
+      const evalLogFile = path.join(DATA_DIR, 'evaluation.log');
+      const logLine = `[${rec.submittedAt}] ACTION=submit_evaluation STUDENT_ID=${rec.studentCode} NAME="${rec.studentName}" SEC=${rec.section} MEAN=${rec.overallMean} IP=${ip}\n`;
+      fs.appendFileSync(evalLogFile, logLine, 'utf8');
+      appendActivityLog({
+        source: 'front-office',
+        category: 'evaluation',
+        action: 'submit_evaluation',
+        detail: `ส่งแบบประเมินการสอน 34 ข้อ (Mean=${rec.overallMean})`,
+        actor: rec.studentName,
+        actorCode: rec.studentCode,
+        page: 'index.html#evaluation',
+        ip
+      });
+      return sendJson(res, 201, { ok: true, evaluation: rec });
+    }
+
+    if (pathname === '/api/evaluations' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const db = readDb();
+      return sendJson(res, 200, { evaluations: db.evaluations || [] });
+    }
+
+    if (pathname === '/api/evaluations/log/download' && req.method === 'GET') {
+      const user = getAuthUser(req);
+      if (!user || user.role !== 'instructor') return sendJson(res, 403, { error: 'Instructor permission required' });
+      const evalLogFile = path.join(DATA_DIR, 'evaluation.log');
+      const content = fs.existsSync(evalLogFile) ? fs.readFileSync(evalLogFile, 'utf8') : '# No evaluation logs yet\n';
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="evaluation.log"');
+      res.setHeader('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+      res.writeHead(200);
+      return res.end(content);
+    }
+
     return sendJson(res, 404, { error: 'Endpoint not found' });
   } catch (err) {
     return sendJson(res, 400, { error: err.message || 'Bad Request' });

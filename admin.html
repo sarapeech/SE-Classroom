@@ -96,6 +96,7 @@
         <button type="button" class="tab-btn" data-atab="announcements">📢 จัดการประกาศหน้าเว็บ</button>
         <button type="button" class="tab-btn" data-atab="links">📎 ลิงก์สไลด์/ใบงานรายบท</button>
         <button type="button" class="tab-btn" data-atab="scores">📊 คะแนน Quiz นักศึกษา</button>
+        <button type="button" class="tab-btn" data-atab="evaluation">⭐ ผลการประเมินการสอน</button>
         <button type="button" class="tab-btn" data-atab="logs">📜 บันทึกกิจกรรม (Logfile)</button>
         <button type="button" class="tab-btn" data-atab="security">🛡️ ศูนย์ความปลอดภัย & Backend</button>
       </div>
@@ -174,6 +175,8 @@
       attSessions: [],
       attRecords: [],
       deadlines: [],
+      evaluations: [],
+      evalLogs: [],
       logs: [],
       logFilterCat: 'all',
       logSearch: ''
@@ -252,6 +255,8 @@
       ];
       adminState.chapterLinks = JSON.parse(localStorage.getItem('se4613240_chapter_links') || '{}');
       adminState.scores = JSON.parse(localStorage.getItem('se4613240_scores') || '[]');
+      adminState.evaluations = JSON.parse(localStorage.getItem('se4613240_evaluations') || '[]');
+      adminState.evalLogs = JSON.parse(localStorage.getItem('se4613240_eval_logs') || '[]');
       const rawSess = localStorage.getItem('se4613240_att_sessions');
       if (rawSess !== null) {
         adminState.attSessions = JSON.parse(rawSess);
@@ -1216,6 +1221,235 @@
           const a = document.createElement('a');
           a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
           a.download = '4613240-quiz-scores.csv';
+          a.click();
+        });
+      } else if (adminState.activeTab === 'evaluation') {
+        const EVAL_SCHEMA = [
+          {
+            key: 'self',
+            title: 'เกณฑ์การประเมินตนเองของนักศึกษา',
+            items: [
+              'นักศึกษาตั้งใจและเข้าเรียนตามเวลาที่กำหนดอยู่ในระดับใด',
+              'นักศึกษาเข้าใจวัตถุประสงค์ของการศึกษารายวิชานี้ในระดับใด',
+              'นักศึกษามีความรู้ "ก่อน" เรียนรายวิชานี้ระดับใด',
+              'นักศึกษามีการวางแผนการดำเนินการศึกษาของนักศึกษาอย่างมีระบบตลอดภาคการศึกษาอยู่ในระดับใด',
+              'นักศึกษามีความสามารถประยุกต์ใช้สื่อประกอบการเรียนอย่างมีประสิทธิภาพและประสิทธิผลในระดับใด',
+              'หลังจากเรียนรายวิชานี้แล้ว นักศึกษาสามารถนำความรู้ไปประยุกต์ใช้เพื่อประกอบอาชีพในอนาคตได้ในระดับใด',
+              'นักศึกษามีความพร้อมของอุปกรณ์เทคโนโลยีสารสนเทศเพื่อการเรียนส่วนตัวของนักศึกษาระดับใด',
+              'ระดับความพร้อมของการเข้าถึงสัญญาณอินเตอร์เน็ตของนักศึกษา',
+              'นักศึกษามีความสามารถในการใช้โปรแกรมการเรียนการสอนออนไลน์ได้ในระดับใด',
+              'สภาพแวดล้อมในการเรียนออนไลน์ในที่พักของนักศึกษา',
+              'นักศึกษามีความรู้ "หลัง" เรียนรายวิชานี้ระดับใด',
+              'นักศึกษามีความสุขในการเรียนรายวิชานี้ระดับใด'
+            ]
+          },
+          {
+            key: 'instructor',
+            title: 'เกณฑ์การประเมินผู้สอน',
+            items: [
+              'อาจารย์มีการเข้าสอนตรงเวลา',
+              'อาจารย์มีการแจ้งแนวการสอน แนะนำแหล่งค้นคว้า และสื่อต่าง ๆ เพื่อประกอบการเรียนการสอน',
+              'กระบวนการสอนมีเนื้อหาที่เหมาะสม ครอบคลุมเนื้อหาครบตามแนวการเรียน',
+              'นักศึกษามีความเข้าใจเนื้อหาที่อาจารย์สอนระดับใด',
+              'อาจารย์มีการสอดแทรกคุณธรรมและจริยธรรมในเนื้อหาระหว่างสอน',
+              'อาจารย์มีเทคนิคการจัดการเรียนการสอน สื่อประกอบการสอน หรือวิธีการสอนที่น่าสนใจทั้งภาคทฤษฎี/ปฏิบัติ',
+              'อาจารย์มีการสอนให้คิดวิเคราะห์และแก้ปัญหา พร้อมทั้งมีการเชื่อมโยงกับวิชาอื่นที่เกี่ยวข้อง',
+              'อาจารย์มีการเปิดโอกาสให้นักศึกษามีส่วนร่วมในการแลกเปลี่ยน ซักถาม แสดงความคิดเห็น หรือสะท้อนกลับ',
+              'ระดับการประยุกต์ใช้สื่อ/เทคโนโลยีในการสอนทั้งในรูปแบบเรียนตามปกติและออนไลน์ของอาจารย์',
+              'อาจารย์มีความใส่ใจในการประเมินผลความรู้ความเข้าใจของผู้เรียนอย่างต่อเนื่อง',
+              'อาจารย์มีการประเมินผลระหว่างเรียนด้วยวิธีการที่หลากหลาย มากกว่า 1 วิธี',
+              'อาจารย์มีการแจ้งผลการประเมินระหว่างเรียนให้ทราบก่อนการเพิ่มถอนรายวิชา',
+              'อาจารย์มีการจัดกิจกรรมการเรียนรู้ประกอบการจัดการเรียนการสอนที่เหมาะสมกับรายวิชาในระดับใด',
+              'อาจารย์มีความเสมอภาคและยุติธรรมกับนักศึกษาทุกคนเท่าเทียมกัน'
+            ]
+          },
+          {
+            key: 'support',
+            title: 'สิ่งสนับสนุนการเรียนการสอน',
+            items: [
+              'คุณภาพของสัญญาณอินเตอร์เน็ตภายในมหาวิทยาลัยที่ให้บริการ',
+              'ความพอเพียงของแหล่งสืบค้นข้อมูลทางวิชาการที่มหาวิทยาลัยจัดสรรให้',
+              'ความเหมาะสมของโปรแกรมคอมพิวเตอร์/สิ่งสนับสนุนการเรียนในห้องปฏิบัติการ/ภาคสนาม',
+              'ระดับคุณภาพห้องเรียน/ห้องปฏิบัติการของรายวิชานี้',
+              'ระดับคุณภาพโต๊ะ เก้าอี้ ที่ใช้ภายในห้องเรียน/ห้องปฏิบัติการของรายวิชานี้',
+              'ระดับคุณภาพของเครื่องปรับอากาศภายในห้องเรียน',
+              'ระดับคุณภาพกระดาน และเครื่องฉายภาพโปรเจคเตอร์',
+              'ระดับคุณภาพความปลอดภัยของชีวิตและทรัพย์สินภายในมหาวิทยาลัยของนักศึกษา'
+            ]
+          }
+        ];
+
+        const evals = adminState.evaluations || [];
+        const elogs = adminState.evalLogs || [];
+        const calcStats = (nums) => {
+          if (!nums.length) return { mean: 0, sd: 0 };
+          const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+          const variance = nums.reduce((s, x) => s + Math.pow(x - mean, 2), 0) / nums.length;
+          return { mean, sd: Math.sqrt(variance) };
+        };
+        const getLevelText = (m) => {
+          if (!evals.length) return '-';
+          if (m >= 4.51) return 'มากที่สุด (รับรองมาตรฐาน)';
+          if (m >= 3.51) return 'มาก (รับรองมาตรฐาน)';
+          if (m >= 2.51) return 'ปานกลาง (รับรองมาตรฐาน)';
+          if (m >= 1.51) return 'น้อย (ไม่ได้มาตรฐาน)';
+          return 'น้อยที่สุด (ไม่ได้มาตรฐาน)';
+        };
+
+        const allFlatVals = evals.flatMap((e) => Object.values(e.answers || {}).map(Number).filter(Boolean));
+        const overall = calcStats(allFlatVals);
+        const gpaxVals = evals.map((e) => Number(e.gpax)).filter((v) => !Number.isNaN(v) && v > 0);
+        const gpaxAvg = gpaxVals.length ? (gpaxVals.reduce((a, b) => a + b, 0) / gpaxVals.length).toFixed(2) : '-';
+        const regCount = adminState.students.length;
+        const pctResp = regCount > 0 ? Math.round((evals.length / regCount) * 100) : 0;
+
+        let tableRowsHtml = '';
+        const csvSummaryRows = [['หมวด', 'ข้อ', 'รายการ', 'Mean', 'SD', '1', '2', '3', '4', '5']];
+
+        EVAL_SCHEMA.forEach((sec) => {
+          tableRowsHtml += `<tr style="background: var(--primary-soft);"><td colspan="9" style="text-align: left; font-weight: 700; color: var(--primary);">${sec.title}</td></tr>`;
+          const secVals = [];
+          const secFreq = [0, 0, 0, 0, 0];
+          sec.items.forEach((label, idx) => {
+            const qKey = `${sec.key}_${idx + 1}`;
+            const vals = evals.map((e) => Number(e.answers?.[qKey])).filter((v) => v >= 1 && v <= 5);
+            const freq = [1, 2, 3, 4, 5].map((n) => vals.filter((v) => v === n).length);
+            vals.forEach((v) => { secVals.push(v); secFreq[v - 1] += 1; });
+            const st = calcStats(vals);
+            csvSummaryRows.push([sec.title, idx + 1, label, vals.length ? st.mean.toFixed(2) : '-', vals.length ? st.sd.toFixed(2) : '-', ...freq]);
+            tableRowsHtml += `<tr>
+              <td style="text-align:center;font-weight:700;">${idx + 1}</td>
+              <td>${escapeHtml(label)}</td>
+              <td style="text-align:center;font-weight:700;">${vals.length ? st.mean.toFixed(2) : '-'}</td>
+              <td style="text-align:center;">${vals.length ? st.sd.toFixed(2) : '-'}</td>
+              ${freq.map((f) => `<td style="text-align:center;">${f}</td>`).join('')}
+            </tr>`;
+          });
+          const secSt = calcStats(secVals);
+          csvSummaryRows.push([sec.title, 'รวม', 'รวมหมวด', secVals.length ? secSt.mean.toFixed(2) : '-', secVals.length ? secSt.sd.toFixed(2) : '-', ...secFreq]);
+          tableRowsHtml += `<tr style="background: var(--bg-alt); font-weight: 700;">
+            <td colspan="2" style="text-align: right;">รวม (${sec.title})</td>
+            <td style="text-align:center;color:var(--primary);">${secVals.length ? secSt.mean.toFixed(2) : '-'}</td>
+            <td style="text-align:center;">${secVals.length ? secSt.sd.toFixed(2) : '-'}</td>
+            ${secFreq.map((f) => `<td style="text-align:center;">${f}</td>`).join('')}
+          </tr>`;
+        });
+
+        const comments = evals.filter((e) => e.comment);
+
+        panel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <div>
+              <h3 class="card-title" style="margin-bottom:2px;">⭐ ผลการประเมินการสอนของอาจารย์โดยนักศึกษา (มาตรฐาน มรภ.สงขลา)</h3>
+              <div style="font-size:0.84rem;color:var(--text-muted);">รายวิชา: 4613240 วิศวกรรมซอฟต์แวร์ • ภาคการศึกษาที่ 1/2569 • ประเภทผู้เรียน: ปกติ</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="dlEvalLogBtn" class="btn btn-primary btn-xs">⬇️ ดาวน์โหลด evaluation.log</button>
+              <button type="button" id="dlEvalCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export Mean/SD (CSV)</button>
+              <button type="button" id="dlEvalLogCsvBtn" class="btn btn-secondary btn-xs">⬇️ Export Log นักศึกษา (CSV)</button>
+            </div>
+          </div>
+
+          <div class="sec-grid" style="margin-bottom: 18px;">
+            <div class="sec-card"><div style="font-size:0.78rem;color:var(--text-muted);">นักศึกษาลงทะเบียน / ผู้ประเมิน</div><div style="font-size:1.3rem;font-weight:700;color:var(--primary);">${evals.length} / ${regCount} คน (${pctResp}%)</div></div>
+            <div class="sec-card"><div style="font-size:0.78rem;color:var(--text-muted);">ค่าเฉลี่ยรวม (Mean ± SD)</div><div style="font-size:1.3rem;font-weight:700;color:var(--primary);">${allFlatVals.length ? `${overall.mean.toFixed(2)} ± ${overall.sd.toFixed(2)}` : '-'}</div></div>
+            <div class="sec-card"><div style="font-size:0.78rem;color:var(--text-muted);">ผลการจัดการศึกษา</div><div style="font-size:0.95rem;font-weight:700;color:var(--success);margin-top:4px;">${getLevelText(overall.mean)}</div></div>
+            <div class="sec-card"><div style="font-size:0.78rem;color:var(--text-muted);">GPAX เฉลี่ยผู้ตอบ</div><div style="font-size:1.3rem;font-weight:700;">${gpaxAvg}</div></div>
+          </div>
+
+          <div class="schedule-table-wrap" style="margin-bottom: 20px;">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">No.</th>
+                  <th>รายการประเมิน (34 ข้อ)</th>
+                  <th style="text-align:center;">Mean</th>
+                  <th style="text-align:center;">SD</th>
+                  <th style="text-align:center;">1</th>
+                  <th style="text-align:center;">2</th>
+                  <th style="text-align:center;">3</th>
+                  <th style="text-align:center;">4</th>
+                  <th style="text-align:center;">5</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div class="admin-grid-2" style="margin-bottom: 20px;">
+            <div class="sec-card">
+              <h4 style="margin-bottom:10px;">💬 ความคิดเห็นเพิ่มเติม (${comments.length})</h4>
+              ${
+                comments.length
+                  ? comments.map((c) => `<div style="padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;font-size:0.86rem;"><strong>${escapeHtml(c.studentCode)} (${escapeHtml(c.studentName)}):</strong> ${escapeHtml(c.comment)}</div>`).join('')
+                  : '<p style="font-size:0.84rem;color:var(--text-muted);">ยังไม่มีความคิดเห็นเพิ่มเติม</p>'
+              }
+            </div>
+            <div class="sec-card">
+              <h4 style="margin-bottom:10px;">📏 เกณฑ์ค่าระดับความพึงพอใจ (มรภ.สงขลา)</h4>
+              <table class="grade-table" style="font-size:0.82rem;">
+                <thead><tr><th>ระดับ</th><th>คะแนน</th><th>ค่าเฉลี่ย</th><th>ผล</th></tr></thead>
+                <tbody>
+                  <tr><td>มากที่สุด</td><td>5</td><td>4.51 - 5.00</td><td>รับรองมาตรฐาน</td></tr>
+                  <tr><td>มาก</td><td>4</td><td>3.51 - 4.50</td><td>รับรองมาตรฐาน</td></tr>
+                  <tr><td>ปานกลาง</td><td>3</td><td>2.51 - 3.50</td><td>รับรองมาตรฐาน</td></tr>
+                  <tr><td>น้อย</td><td>2</td><td>1.51 - 2.50</td><td>ไม่ได้มาตรฐาน</td></tr>
+                  <tr><td>น้อยที่สุด</td><td>1</td><td>1.00 - 1.50</td><td>ไม่ได้มาตรฐาน</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom:10px;">📜 Logfile การเข้าประเมินของนักศึกษาแต่ละคน (${elogs.length} รายการ)</h4>
+          <div class="schedule-table-wrap">
+            <table class="schedule-table">
+              <thead><tr><th>วัน-เวลา</th><th>รหัสนักศึกษา</th><th>ชื่อ-นามสกุล</th><th>หมู่เรียน</th><th>กิจกรรม</th><th>Mean</th><th>สถานะ</th></tr></thead>
+              <tbody>
+                ${
+                  elogs.length
+                    ? elogs
+                        .map(
+                          (lg) => `<tr>
+                            <td style="white-space:nowrap;">${new Date(lg.timestamp).toLocaleString('th-TH')}</td>
+                            <td><strong>${escapeHtml(lg.studentCode)}</strong></td>
+                            <td>${escapeHtml(lg.studentName)}</td>
+                            <td>Sec. ${escapeHtml(lg.section || '01')}</td>
+                            <td><code>${escapeHtml(lg.action)}</code></td>
+                            <td>${lg.overallMean !== null && lg.overallMean !== undefined ? Number(lg.overallMean).toFixed(2) : '-'}</td>
+                            <td>${escapeHtml(lg.status)}</td>
+                          </tr>`
+                        )
+                        .join('')
+                    : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">ยังไม่มีบันทึกการเข้าประเมิน</td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        document.getElementById('dlEvalLogBtn').addEventListener('click', () => {
+          const lines = elogs.map((lg) => `[${lg.timestamp}] ACTION=${lg.action} STUDENT_ID=${lg.studentCode} NAME="${lg.studentName}" SEC=${lg.section || '01'} MEAN=${lg.overallMean ?? '-'} STATUS="${lg.status}"`);
+          const blob = new Blob([lines.join('\n') || '# No evaluation logs yet\n'], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'evaluation.log';
+          a.click();
+        });
+
+        document.getElementById('dlEvalCsvBtn').addEventListener('click', () => {
+          const csv = csvSummaryRows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+          a.download = '4613240-evaluation-summary-mean-sd.csv';
+          a.click();
+        });
+
+        document.getElementById('dlEvalLogCsvBtn').addEventListener('click', () => {
+          const rows = [['Timestamp', 'Student ID', 'Full Name', 'Section', 'Action', 'Mean', 'Status'], ...elogs.map((lg) => [lg.timestamp, lg.studentCode, lg.studentName, lg.section, lg.action, lg.overallMean ?? '', lg.status])];
+          const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a');
+          a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+          a.download = '4613240-evaluation-student-log.csv';
           a.click();
         });
       } else if (adminState.activeTab === 'logs') {

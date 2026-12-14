@@ -17,7 +17,11 @@ const CONTENT = {
     navInteractive: 'Interactive Lab',
     navAssessment: 'การประเมินผล',
     navResources: 'เครื่องมือและเอกสาร',
+    navEvaluation: 'ประเมินการสอน',
     navContact: 'ติดต่อผู้สอน',
+    evalTag: 'แบบประเมินการสอน • มาตรฐาน มรภ.สงขลา',
+    evalTitle: '⭐ แบบประเมินการสอนของอาจารย์โดยนักศึกษา',
+    evalSubtitle: 'ประเมินตนเองของนักศึกษา (12 ข้อ), ประเมินผู้สอน (14 ข้อ), และสิ่งสนับสนุนการเรียนการสอน (8 ข้อ) ระดับ 1–5 พร้อมบันทึก Log การเข้าประเมิน',
     navAdmin: '🔐 หลังบ้านอาจารย์',
     studentAuthBtn: '👤 ลงทะเบียน / เข้าสู่ระบบ',
     stuModalTitle: 'ลงทะเบียน / เข้าสู่ระบบนักศึกษา',
@@ -704,7 +708,11 @@ const CONTENT = {
     navInteractive: 'Interactive Lab',
     navAssessment: 'Assessment',
     navResources: 'Resources',
+    navEvaluation: 'Course Evaluation',
     navContact: 'Contact',
+    evalTag: 'Teaching Evaluation • SKRU Standard',
+    evalTitle: '⭐ Student Teaching Evaluation Form',
+    evalSubtitle: 'Self-Evaluation (12 items), Instructor Evaluation (14 items), and Learning Support (8 items) on a 1–5 scale with individual student log tracking.',
     navAdmin: '🔐 Instructor Portal',
     studentAuthBtn: '👤 Student Sign Up / Login',
     stuModalTitle: 'Student Registration & Login',
@@ -5307,6 +5315,349 @@ function renderTutorSection() {
   }
 }
 
+/* ==========================================================================
+   Teaching Evaluation Form (Official SKRU 34-Item Standard + Student Logfile)
+   ========================================================================== */
+const EVAL_SECTIONS = [
+  {
+    key: 'self',
+    titleTh: 'ส่วนที่ 1: เกณฑ์การประเมินตนเองของนักศึกษา (12 ข้อ)',
+    titleEn: 'Part 1: Student Self-Evaluation (12 Items)',
+    items: [
+      'นักศึกษาตั้งใจและเข้าเรียนตามเวลาที่กำหนดอยู่ในระดับใด',
+      'นักศึกษาเข้าใจวัตถุประสงค์ของการศึกษารายวิชานี้ในระดับใด',
+      'นักศึกษามีความรู้ "ก่อน" เรียนรายวิชานี้ระดับใด',
+      'นักศึกษามีการวางแผนการดำเนินการศึกษาของนักศึกษาอย่างมีระบบตลอดภาคการศึกษาอยู่ในระดับใด',
+      'นักศึกษามีความสามารถประยุกต์ใช้สื่อประกอบการเรียนอย่างมีประสิทธิภาพและประสิทธิผลในระดับใด',
+      'หลังจากเรียนรายวิชานี้แล้ว นักศึกษาสามารถนำความรู้ไปประยุกต์ใช้เพื่อประกอบอาชีพในอนาคตได้ในระดับใด',
+      'นักศึกษามีความพร้อมของอุปกรณ์เทคโนโลยีสารสนเทศเพื่อการเรียนส่วนตัวของนักศึกษาระดับใด',
+      'ระดับความพร้อมของการเข้าถึงสัญญาณอินเตอร์เน็ตของนักศึกษา',
+      'นักศึกษามีความสามารถในการใช้โปรแกรมการเรียนการสอนออนไลน์ได้ในระดับใด',
+      'สภาพแวดล้อมในการเรียนออนไลน์ในที่พักของนักศึกษา',
+      'นักศึกษามีความรู้ "หลัง" เรียนรายวิชานี้ระดับใด',
+      'นักศึกษามีความสุขในการเรียนรายวิชานี้ระดับใด'
+    ]
+  },
+  {
+    key: 'instructor',
+    titleTh: 'ส่วนที่ 2: เกณฑ์การประเมินผู้สอน (14 ข้อ)',
+    titleEn: 'Part 2: Instructor Evaluation (14 Items)',
+    items: [
+      'อาจารย์มีการเข้าสอนตรงเวลา',
+      'อาจารย์มีการแจ้งแนวการสอน แนะนำแหล่งค้นคว้า และสื่อต่าง ๆ เพื่อประกอบการเรียนการสอน',
+      'กระบวนการสอนมีเนื้อหาที่เหมาะสม ครอบคลุมเนื้อหาครบตามแนวการเรียน',
+      'นักศึกษามีความเข้าใจเนื้อหาที่อาจารย์สอนระดับใด',
+      'อาจารย์มีการสอดแทรกคุณธรรมและจริยธรรมในเนื้อหาระหว่างสอน',
+      'อาจารย์มีเทคนิคการจัดการเรียนการสอน สื่อประกอบการสอน หรือวิธีการสอนที่น่าสนใจทั้งภาคทฤษฎี/ปฏิบัติ',
+      'อาจารย์มีการสอนให้คิดวิเคราะห์และแก้ปัญหา พร้อมทั้งมีการเชื่อมโยงกับวิชาอื่นที่เกี่ยวข้อง',
+      'อาจารย์มีการเปิดโอกาสให้นักศึกษามีส่วนร่วมในการแลกเปลี่ยน ซักถาม แสดงความคิดเห็น หรือสะท้อนกลับ',
+      'ระดับการประยุกต์ใช้สื่อ/เทคโนโลยีในการสอนทั้งในรูปแบบเรียนตามปกติและออนไลน์ของอาจารย์',
+      'อาจารย์มีความใส่ใจในการประเมินผลความรู้ความเข้าใจของผู้เรียนอย่างต่อเนื่อง',
+      'อาจารย์มีการประเมินผลระหว่างเรียนด้วยวิธีการที่หลากหลาย มากกว่า 1 วิธี',
+      'อาจารย์มีการแจ้งผลการประเมินระหว่างเรียนให้ทราบก่อนการเพิ่มถอนรายวิชา',
+      'อาจารย์มีการจัดกิจกรรมการเรียนรู้ประกอบการจัดการเรียนการสอนที่เหมาะสมกับรายวิชาในระดับใด',
+      'อาจารย์มีความเสมอภาคและยุติธรรมกับนักศึกษาทุกคนเท่าเทียมกัน'
+    ]
+  },
+  {
+    key: 'support',
+    titleTh: 'ส่วนที่ 3: สิ่งสนับสนุนการเรียนการสอน (8 ข้อ)',
+    titleEn: 'Part 3: Learning Support & Facilities (8 Items)',
+    items: [
+      'คุณภาพของสัญญาณอินเตอร์เน็ตภายในมหาวิทยาลัยที่ให้บริการ',
+      'ความพอเพียงของแหล่งสืบค้นข้อมูลทางวิชาการที่มหาวิทยาลัยจัดสรรให้ (หนังสือ ตำรา สิ่งพิมพ์ สื่ออิเล็กทรอนิกส์ และฐานข้อมูลออนไลน์ของมหาวิทยาลัย)',
+      'ความเหมาะสมของโปรแกรมคอมพิวเตอร์/สิ่งสนับสนุนการเรียนในห้องปฏิบัติการ/ภาคสนาม สำหรับการจัดการเรียนการสอนที่อาจารย์/มหาวิทยาลัยให้บริการ (Google Meet, Zoom, MS Teams)',
+      'ระดับคุณภาพห้องเรียน/ห้องปฏิบัติการของรายวิชานี้ เช่น ความสะอาด การถ่ายเทของอากาศภายในห้อง และความสมบูรณ์พร้อมใช้งาน เป็นต้น',
+      'ระดับคุณภาพโต๊ะ เก้าอี้ ที่ใช้ภายในห้องเรียน/ห้องปฏิบัติการของรายวิชานี้',
+      'ระดับคุณภาพของเครื่องปรับอากาศภายในห้องเรียน',
+      'ระดับคุณภาพกระดาน และเครื่องฉายภาพโปรเจคเตอร์',
+      'ระดับคุณภาพความปลอดภัยของชีวิตและทรัพย์สินภายในมหาวิทยาลัยของนักศึกษา'
+    ]
+  }
+];
+
+const EVAL_TOTAL_ITEMS = EVAL_SECTIONS.reduce((sum, s) => sum + s.items.length, 0); // 34
+const evalDraft = {
+  answers: {},
+  comment: '',
+  gpax: '',
+  section: '01',
+  studentCode: '',
+  studentName: '',
+  submitted: false,
+  visitLogged: false
+};
+
+function getEvalSatisfaction(mean) {
+  if (mean >= 4.51) return { level: 'มากที่สุด', status: 'รับรองมาตรฐาน', ok: true };
+  if (mean >= 3.51) return { level: 'มาก', status: 'รับรองมาตรฐาน', ok: true };
+  if (mean >= 2.51) return { level: 'ปานกลาง', status: 'รับรองมาตรฐาน', ok: true };
+  if (mean >= 1.51) return { level: 'น้อย', status: 'ไม่ได้มาตรฐาน', ok: false };
+  return { level: 'น้อยที่สุด', status: 'ไม่ได้มาตรฐาน', ok: false };
+}
+
+function appendEvalLog(action, detailObj = {}) {
+  const stu = state.currentStudent;
+  const entry = {
+    id: 'evlog-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    timestamp: new Date().toISOString(),
+    action, // 'open_form' | 'submit_evaluation'
+    studentCode: detailObj.studentCode || (stu ? stu.studentCode : evalDraft.studentCode || 'Guest'),
+    studentName: detailObj.studentName || (stu ? stu.fullName : evalDraft.studentName || 'ผู้เยี่ยมชม'),
+    section: detailObj.section || (stu ? stu.section : evalDraft.section || '01'),
+    overallMean: detailObj.overallMean ?? null,
+    status: detailObj.status || (action === 'submit_evaluation' ? 'ประเมินสำเร็จ' : 'เข้าดูแบบประเมิน')
+  };
+  try {
+    const logs = JSON.parse(localStorage.getItem('se4613240_eval_logs') || '[]');
+    logs.unshift(entry);
+    localStorage.setItem('se4613240_eval_logs', JSON.stringify(logs.slice(0, 1000)));
+  } catch {}
+
+  if (typeof logActivity === 'function') {
+    logActivity('evaluation', action, `${entry.studentCode} (${entry.studentName}) Sec.${entry.section} ${entry.overallMean ? `Mean=${entry.overallMean}` : ''}`);
+  }
+  return entry;
+}
+
+function renderEvaluationSection() {
+  const app = document.getElementById('evaluationApp');
+  if (!app) return;
+  const isTh = state.lang === 'th';
+  const stu = state.currentStudent;
+
+  const curCode = stu ? stu.studentCode : evalDraft.studentCode;
+  const curName = stu ? stu.fullName : evalDraft.studentName;
+  const curSec = stu ? stu.section || '01' : evalDraft.section;
+
+  const savedList = JSON.parse(localStorage.getItem('se4613240_evaluations') || '[]');
+  const alreadySubmitted = curCode && savedList.find((e) => e.studentCode === curCode);
+
+  if (alreadySubmitted || evalDraft.submitted) {
+    const rec = alreadySubmitted || savedList[0];
+    const sat = getEvalSatisfaction(rec ? rec.overallMean : 5);
+    app.innerHTML = `
+      <div class="eval-card" style="text-align: center; padding: 36px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 10px;">🎉</div>
+        <h3 style="font-size: 1.35rem; margin-bottom: 8px;">${isTh ? 'บันทึกผลการประเมินการสอนเรียบร้อยแล้ว!' : 'Teaching Evaluation Submitted!'}</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 14px;">
+          ${isTh ? `ผู้ประเมิน: <strong>${escapeHtmlSafe(rec?.studentName || curName)}</strong> (${escapeHtmlSafe(rec?.studentCode || curCode)}) • Sec. ${escapeHtmlSafe(rec?.section || curSec)}` : `Submitted by: <strong>${escapeHtmlSafe(rec?.studentName || curName)}</strong> (${escapeHtmlSafe(rec?.studentCode || curCode)})`}
+        </p>
+        <div style="display: inline-flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 18px;">
+          <span class="tag tag-hours">Mean รวม: <strong>${rec ? Number(rec.overallMean).toFixed(2) : '-'}</strong> / 5.00</span>
+          <span class="tag" style="background: var(--success-soft); color: var(--success);">ระดับ: ${sat.level} (${sat.status})</span>
+          <span class="tag tag-ai">📜 บันทึก Logfile แล้ว</span>
+        </div>
+        <div>
+          <button type="button" id="evalNewBtn" class="btn btn-secondary btn-xs">${isTh ? 'ประเมินในนามนักศึกษาคนอื่น / ทำใหม่' : 'Submit Another Response'}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('evalNewBtn').addEventListener('click', () => {
+      evalDraft.submitted = false;
+      evalDraft.answers = {};
+      evalDraft.comment = '';
+      if (!stu) {
+        evalDraft.studentCode = '';
+        evalDraft.studentName = '';
+      }
+      renderEvaluationSection();
+    });
+    return;
+  }
+
+  const answeredCount = Object.keys(evalDraft.answers).length;
+
+  app.innerHTML = `
+    <div class="eval-card">
+      <div class="eval-meta-bar">
+        <div>
+          <strong>${isTh ? 'รายวิชา:' : 'Course:'}</strong> 4613240 วิศวกรรมซอฟต์แวร์ (Software Engineering) • <strong>${isTh ? 'ภาคเรียน:' : 'Term:'}</strong> 1/2569 • <strong>${isTh ? 'ประเภทผู้เรียน:' : 'Type:'}</strong> ปกติ
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="quiz-progress-pill">${isTh ? 'ตอบแล้ว' : 'Answered'}: ${answeredCount} / ${EVAL_TOTAL_ITEMS}</span>
+          <button type="button" id="evalFillAll5" class="btn btn-secondary btn-xs" title="กรอกคะแนน 5 ทุกข้อเพื่อทดสอบรวดเร็ว">⚡ ${isTh ? 'ให้ 5 ทุกข้อ' : 'Quick Fill 5'}</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">${isTh ? 'รหัสนักศึกษา *' : 'Student ID *'}</label>
+          <input type="text" id="evalCode" value="${escapeHtmlSafe(curCode)}" placeholder="เช่น 664123456" ${stu ? 'readonly' : ''} style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">${isTh ? 'ชื่อ-นามสกุล *' : 'Full Name *'}</label>
+          <input type="text" id="evalName" value="${escapeHtmlSafe(curName)}" placeholder="เช่น นายสมชาย ใจดี" ${stu ? 'readonly' : ''} style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">${isTh ? 'หมู่เรียน (Sec.)' : 'Section'}</label>
+          <input type="text" id="evalSec" value="${escapeHtmlSafe(curSec)}" placeholder="01" style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px;">GPAX (${isTh ? 'ถ้ามี' : 'Optional'})</label>
+          <input type="number" id="evalGpax" value="${escapeHtmlSafe(evalDraft.gpax)}" step="0.01" min="0" max="4" placeholder="เช่น 3.25" style="width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit;" />
+        </div>
+      </div>
+
+      <div class="eval-legend-bar">
+        <strong>${isTh ? 'ระดับความพึงพอใจ:' : 'Scale:'}</strong>
+        <span><strong>5</strong> = มากที่สุด (4.51–5.00)</span>
+        <span><strong>4</strong> = มาก (3.51–4.50)</span>
+        <span><strong>3</strong> = ปานกลาง (2.51–3.50)</span>
+        <span><strong>2</strong> = น้อย (1.51–2.50)</span>
+        <span><strong>1</strong> = น้อยที่สุด (1.00–1.50)</span>
+      </div>
+
+      <form id="evalForm">
+        ${EVAL_SECTIONS.map((sec) => {
+          const secAnswered = sec.items.filter((_, idx) => evalDraft.answers[`${sec.key}_${idx + 1}`]).length;
+          return `
+            <div class="eval-section-block">
+              <div class="eval-section-head">
+                <span>${isTh ? sec.titleTh : sec.titleEn}</span>
+                <span style="font-size: 0.78rem;">${secAnswered}/${sec.items.length}</span>
+              </div>
+              ${sec.items
+                .map((txt, idx) => {
+                  const qId = `${sec.key}_${idx + 1}`;
+                  const chosen = evalDraft.answers[qId];
+                  return `
+                    <div class="eval-row">
+                      <span class="eval-num">${idx + 1}</span>
+                      <span class="eval-text">${txt}</span>
+                      <div class="eval-scale-group" role="radiogroup" aria-label="${qId}">
+                        ${[1, 2, 3, 4, 5]
+                          .map(
+                            (v) =>
+                              `<button type="button" class="eval-score-btn ${chosen === v ? 'selected' : ''}" data-eq="${qId}" data-val="${v}">${v}</button>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>`;
+                })
+                .join('')}
+            </div>`;
+        }).join('')}
+
+        <div style="margin-bottom: 16px;">
+          <label for="evalComment" style="display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px;">💬 ${isTh ? 'ความคิดเห็นเพิ่มเติม / ข้อเสนอแนะต่อการจัดการเรียนการสอน' : 'Additional Comments & Suggestions'}</label>
+          <textarea id="evalComment" rows="3" placeholder="${isTh ? 'พิมพ์ข้อเสนอแนะที่เป็นประโยชน์ต่อการพัฒนาการเรียนการสอน...' : 'Share constructive feedback...'}" style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.9rem;">${escapeHtmlSafe(evalDraft.comment)}</textarea>
+        </div>
+
+        <div id="evalErr" style="display: none; padding: 10px 14px; border-radius: 8px; background: rgba(239,68,68,0.12); color: #dc2626; font-size: 0.86rem; font-weight: 600; margin-bottom: 12px;"></div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <span style="font-size: 0.82rem; color: var(--text-muted);">🛡️ ${isTh ? 'ระบบจะบันทึก Log การเข้าประเมินและคะแนนลงฐานข้อมูลอัตโนมัติ (+50 XP)' : 'Evaluation & individual access log are recorded automatically (+50 XP).'}</span>
+          <button type="submit" class="btn btn-primary">✅ ${isTh ? 'ส่งแบบประเมินการสอน (34 ข้อ)' : 'Submit Evaluation (34 Items)'}</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  // Sync draft inputs
+  const syncInputs = () => {
+    if (!stu) {
+      evalDraft.studentCode = document.getElementById('evalCode').value.trim();
+      evalDraft.studentName = document.getElementById('evalName').value.trim();
+    }
+    evalDraft.section = document.getElementById('evalSec').value.trim() || '01';
+    evalDraft.gpax = document.getElementById('evalGpax').value.trim();
+    evalDraft.comment = document.getElementById('evalComment').value;
+  };
+
+  app.querySelectorAll('.eval-score-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      syncInputs();
+      if (!evalDraft.visitLogged) {
+        evalDraft.visitLogged = true;
+        appendEvalLog('open_form');
+      }
+      evalDraft.answers[btn.getAttribute('data-eq')] = Number(btn.getAttribute('data-val'));
+      renderEvaluationSection();
+    });
+  });
+
+  document.getElementById('evalFillAll5').addEventListener('click', () => {
+    syncInputs();
+    EVAL_SECTIONS.forEach((sec) => {
+      sec.items.forEach((_, idx) => {
+        evalDraft.answers[`${sec.key}_${idx + 1}`] = 5;
+      });
+    });
+    renderEvaluationSection();
+  });
+
+  document.getElementById('evalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    syncInputs();
+    const errEl = document.getElementById('evalErr');
+    errEl.style.display = 'none';
+
+    const code = stu ? stu.studentCode : evalDraft.studentCode;
+    const name = stu ? stu.fullName : evalDraft.studentName;
+    if (!code || !name) {
+      errEl.textContent = isTh ? 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุลก่อนส่งแบบประเมิน' : 'Please enter Student ID and Full Name.';
+      errEl.style.display = 'block';
+      return;
+    }
+    if (Object.keys(evalDraft.answers).length < EVAL_TOTAL_ITEMS) {
+      errEl.textContent = isTh
+        ? `กรุณาประเมินให้ครบทั้ง ${EVAL_TOTAL_ITEMS} ข้อ (ตอนนี้ตอบแล้ว ${Object.keys(evalDraft.answers).length}/${EVAL_TOTAL_ITEMS} ข้อ)`
+        : `Please answer all ${EVAL_TOTAL_ITEMS} items (${Object.keys(evalDraft.answers).length}/${EVAL_TOTAL_ITEMS} answered).`;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const vals = Object.values(evalDraft.answers);
+    const overallMean = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+    const secMeans = {};
+    EVAL_SECTIONS.forEach((sec) => {
+      const sv = sec.items.map((_, idx) => evalDraft.answers[`${sec.key}_${idx + 1}`]);
+      secMeans[sec.key] = Number((sv.reduce((a, b) => a + b, 0) / sv.length).toFixed(2));
+    });
+
+    const record = {
+      id: 'eval-' + Date.now(),
+      studentCode: code,
+      studentName: name,
+      section: evalDraft.section || '01',
+      gpax: evalDraft.gpax ? Number(evalDraft.gpax) : null,
+      answers: { ...evalDraft.answers },
+      sectionMeans: secMeans,
+      overallMean,
+      comment: evalDraft.comment.trim(),
+      submittedAt: new Date().toISOString()
+    };
+
+    // Save locally
+    const list = JSON.parse(localStorage.getItem('se4613240_evaluations') || '[]');
+    list.unshift(record);
+    localStorage.setItem('se4613240_evaluations', JSON.stringify(list));
+
+    // Write dedicated Evaluation Logfile entry
+    appendEvalLog('submit_evaluation', {
+      studentCode: code,
+      studentName: name,
+      section: record.section,
+      overallMean,
+      status: 'ส่งแบบประเมินสำเร็จ'
+    });
+
+    // Sync to Backend API if online
+    const apiUrl = localStorage.getItem('se4613240_api_url') || 'http://localhost:3000/api';
+    try {
+      await fetch(`${apiUrl}/evaluations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      });
+    } catch {}
+
+    evalDraft.submitted = true;
+    renderEvaluationSection();
+  });
+}
+
 function renderAll() {
   renderStaticTexts();
   updateStudentAuthUI();
@@ -5320,6 +5671,7 @@ function renderAll() {
   renderSyllabus();
   renderChaptersHub();
   renderInteractiveLab();
+  renderEvaluationSection();
   renderAssessment();
   renderResources();
   renderChatQuickChips();

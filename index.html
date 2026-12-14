@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213-15" />
+  <link rel="stylesheet" href="styles.css?v=20261214-1" />
 </head>
 <body>
   <!-- Left Sidebar Navigation -->
@@ -35,6 +35,7 @@
         <li><a href="#interactive"><span class="sidebar-icon" aria-hidden="true">🎮</span><span data-i18n="navInteractive">Interactive Lab</span></a></li>
         <li><a href="#assessment"><span class="sidebar-icon" aria-hidden="true">📊</span><span data-i18n="navAssessment">การประเมินผล</span></a></li>
         <li><a href="#resources"><span class="sidebar-icon" aria-hidden="true">🛠️</span><span data-i18n="navResources">เครื่องมือและเอกสาร</span></a></li>
+        <li><a href="#evaluation"><span class="sidebar-icon" aria-hidden="true">⭐</span><span data-i18n="navEvaluation">ประเมินการสอน</span></a></li>
         <li><a href="#contact"><span class="sidebar-icon" aria-hidden="true">👩‍🏫</span><span data-i18n="navContact">ติดต่อผู้สอน</span></a></li>
       </ul>
     </nav>
@@ -483,6 +484,21 @@
       </div>
     </section>
 
+    <!-- Section 5.5: Student Teaching Evaluation Form (SKRU 34 Items) -->
+    <section id="evaluation" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="evalTag">แบบประเมินการสอน • มาตรฐาน มรภ.สงขลา</span>
+          <h2 class="section-title" data-i18n="evalTitle">⭐ แบบประเมินการสอนของอาจารย์โดยนักศึกษา</h2>
+          <p class="section-subtitle" data-i18n="evalSubtitle">
+            ประเมินตนเองของนักศึกษา (12 ข้อ), ประเมินผู้สอน (14 ข้อ), และสิ่งสนับสนุนการเรียนการสอน (8 ข้อ) ระดับ 1–5 พร้อมบันทึก Log การเข้าประเมิน
+          </p>
+        </div>
+
+        <div id="evaluationApp"></div>
+      </div>
+    </section>
+
     <!-- Section 6: Instructor & Contact -->
     <section id="contact" class="section section-alt">
       <div class="container">
@@ -751,6 +767,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261213-17"></script>
+  <script src="script.js?v=20261214-1"></script>
 </body>
 </html>
